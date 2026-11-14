@@ -1,0 +1,5157 @@
+{
+ "fuente": "http://sismo.sgc.gov.co:8080/fdsnws/station/1/query?network=CM&level=channel&format=text",
+ "red": "CM",
+ "sondas": [
+  "2026-11-11T15:00:00",
+  "2026-10-13T15:00:00",
+  "2026-08-10T12:35:00"
+ ],
+ "estaciones": {
+  "ACH1": {
+   "lat": 3.9422,
+   "lon": -73.6711,
+   "elev": 491.0,
+   "sitio": "Acacias, Meta, Colombia",
+   "km_medellin": 331,
+   "velocidad": {
+    "ubicacion": "00",
+    "canal": "HHZ",
+    "hz": 100.0,
+    "sensibilidad": 480399000.0,
+    "sensor": "Trillium 120P, 120 s, 1201 V/m/s-Taurus, 40 Vpp (g",
+    "desde": "2021-07-22"
+   },
+   "aceleracion": {
+    "ubicacion": "10",
+    "canal": "HNZ",
+    "hz": 200.0,
+    "sensibilidad": 408000.0,
+    "sensor": "Titan, DC to 430 Hz, 20V differential full scale v",
+    "desde": "2018-03-05"
+   },
+   "hoy": false,
+   "archivo": {
+    "2026-11-11T15:00:00": [
+     "00.HHZ",
+     "10.HNZ"
+    ],
+    "2026-10-13T15:00:00": [
+     "00.HHZ",
+     "10.HNZ"
+    ],
+    "2026-08-10T12:35:00": []
+   }
+  },
+  "ACH6": {
+   "lat": 3.8974,
+   "lon": -73.78122,
+   "elev": 566.0,
+   "sitio": "Acacias, Meta, Colombia",
+   "km_medellin": 328,
+   "velocidad": {
+    "ubicacion": "30",
+    "canal": "HHZ",
+    "hz": 100.0,
+    "sensibilidad": 808298000.0,
+    "sensor": "CMG40T, 60 s, 2000 V/m/s-Guralp, Minimus",
+    "desde": "2023-07-13"
+   },
+   "aceleracion": null,
+   "hoy": false,
+   "archivo": {
+    "2026-11-11T15:00:00": [],
+    "2026-10-13T15:00:00": [
+     "30.HHZ"
+    ],
+    "2026-08-10T12:35:00": [
+     "30.HHZ"
+    ]
+   }
+  },
+  "AGAM": {
+   "lat": 5.092,
+   "lon": -75.264,
+   "elev": 2947.7,
+   "sitio": "Aguacatal, Volcan Cerro Bravo, Colombia",
+   "km_medellin": 133,
+   "velocidad": {
+    "ubicacion": "",
+    "canal": "HHZ",
+    "hz": 100.0,
+    "sensibilidad": 726103000.0,
+    "sensor": "RT151A, 60 s, 2000 V/m/s-RT130S, gain 1, 100 sps",
+    "desde": "2019-11-27"
+   },
+   "aceleracion": null,
+   "hoy": false,
+   "archivo": {
+    "2026-11-11T15:00:00": [],
+    "2026-10-13T15:00:00": [],
+    "2026-08-10T12:35:00": [
+     ".HHZ"
+    ]
+   }
+  },
+  "AGCC": {
+   "lat": 8.5121,
+   "lon": -73.585,
+   "elev": 457.0,
+   "sitio": "Aguachica, Cesar, Colombia",
+   "km_medellin": 333,
+   "velocidad": {
+    "ubicacion": "00",
+    "canal": "HHZ",
+    "hz": 100.0,
+    "sensibilidad": 480399000.0,
+    "sensor": "Trillium 120P, 120 s, 1201 V/m/s-Taurus, 40 Vpp (g",
+    "desde": "2019-12-01"
+   },
+   "aceleracion": null,
+   "hoy": false,
+   "archivo": {
+    "2026-11-11T15:00:00": [],
+    "2026-10-13T15:00:00": [
+     "00.HHZ"
+    ],
+    "2026-08-10T12:35:00": [
+     "00.HHZ"
+    ]
+   }
+  },
+  "ANIM": {
+   "lat": 4.4853,
+   "lon": -75.398,
+   "elev": 2364.0,
+   "sitio": "Anillo, Volcan Cerro Machin, Colombia",
+   "km_medellin": 197,
+   "velocidad": {
+    "ubicacion": "",
+    "canal": "HHZ",
+    "hz": 100.0,
+    "sensibilidad": 247073000.0,
+    "sensor": "CMG-40T, 30 s, 800 V/m/s-DM-24 Mk3 Fixed Gain, gai",
+    "desde": "2014-08-08"
+   },
+   "aceleracion": null,
+   "hoy": false,
+   "archivo": {
+    "2026-11-11T15:00:00": [
+     ".HHZ"
+    ],
+    "2026-10-13T15:00:00": [
+     ".HHZ"
+    ],
+    "2026-08-10T12:35:00": [
+     ".HHZ"
+    ]
+   }
+  },
+  "APAC": {
+   "lat": 7.90001,
+   "lon": -76.58018,
+   "elev": 103.9,
+   "sitio": "Apartado, Antioquia, Colombia",
+   "km_medellin": 215,
+   "velocidad": {
+    "ubicacion": "00",
+    "canal": "HHZ",
+    "hz": 100.0,
+    "sensibilidad": 624930000.0,
+    "sensor": "STS-2.5, 120s, 1500 V/m/s-Q330SR, gain 1, 100 sps,",
+    "desde": "2016-12-02"
+   },
+   "aceleracion": {
+    "ubicacion": "10",
+    "canal": "HNZ",
+    "hz": 200.0,
+    "sensibilidad": 427694.0,
+    "sensor": "Episensor, DC to >200 Hz,  20V differential full s",
+    "desde": "2026-04-02"
+   },
+   "hoy": false,
+   "archivo": {
+    "2026-11-11T15:00:00": [],
+    "2026-10-13T15:00:00": [],
+    "2026-08-10T12:35:00": [
+     "00.HHZ",
+     "10.HNZ"
+    ]
+   }
+  },
+  "ARAMC": {
+   "lat": 3.3492,
+   "lon": -73.9433,
+   "elev": 665.0,
+   "sitio": "San Juan de Arama, Meta, Colombia",
+   "km_medellin": 369,
+   "velocidad": {
+    "ubicacion": "00",
+    "canal": "HHZ",
+    "hz": 100.0,
+    "sensibilidad": 296399000.0,
+    "sensor": "Trillium Compact, 120 s, 754 V/m/s-Taurus, 40 Vpp",
+    "desde": "2020-01-22"
+   },
+   "aceleracion": null,
+   "hoy": false,
+   "archivo": {
+    "2026-11-11T15:00:00": [],
+    "2026-10-13T15:00:00": [
+     "00.HHZ"
+    ],
+    "2026-08-10T12:35:00": [
+     "00.HHZ"
+    ]
+   }
+  },
+  "ARAUC": {
+   "lat": 7.06499,
+   "lon": -70.70726,
+   "elev": 129.0,
+   "sitio": "Arauca, Arauca, Colombia",
+   "km_medellin": 544,
+   "velocidad": {
+    "ubicacion": "20",
+    "canal": "EHZ",
+    "hz": 100.0,
+    "sensibilidad": 775602000.0,
+    "sensor": "CMG-6T, 1s-100Hz, 2400 V/m/s-DM-24 Mk3 Fixed Gain,",
+    "desde": "2024-06-03"
+   },
+   "aceleracion": {
+    "ubicacion": "10",
+    "canal": "HNZ",
+    "hz": 200.0,
+    "sensibilidad": 317297.0,
+    "sensor": "CMG-5T, DC_100 s,  0.255 V/m/s**2, 4g clip level,",
+    "desde": "2022-09-08"
+   },
+   "hoy": false,
+   "archivo": {
+    "2026-11-11T15:00:00": [],
+    "2026-10-13T15:00:00": [
+     "10.HNZ",
+     "20.EHZ"
+    ],
+    "2026-08-10T12:35:00": [
+     "10.HNZ",
+     "20.EHZ"
+    ]
+   }
+  },
+  "ARGC": {
+   "lat": 9.857669,
+   "lon": -74.245833,
+   "elev": 187.0,
+   "sitio": "Ariguani, Magdalena, Colombia",
+   "km_medellin": 427,
+   "velocidad": {
+    "ubicacion": "00",
+    "canal": "HHZ",
+    "hz": 100.0,
+    "sensibilidad": 621146000.0,
+    "sensor": "STS-2.5, 120s, 1500 V/m/s-Q330SR, gain 1, 100 sps,",
+    "desde": "2015-08-26"
+   },
+   "aceleracion": {
+    "ubicacion": "10",
+    "canal": "HNZ",
+    "hz": 200.0,
+    "sensibilidad": 427812.0,
+    "sensor": "CMG-5T, DC_100 s,  0.255 V/m/s**2, 4g clip level,",
+    "desde": "2016-11-24"
+   },
+   "hoy": true,
+   "archivo": {
+    "2026-11-11T15:00:00": [
+     "00.HHZ",
+     "10.HNZ"
+    ],
+    "2026-10-13T15:00:00": [
+     "00.HHZ",
+     "10.HNZ"
+    ],
+    "2026-08-10T12:35:00": [
+     "00.HHZ",
+     "10.HNZ"
+    ]
+   }
+  },
+  "ARMEC": {
+   "lat": 4.556,
+   "lon": -75.66,
+   "elev": 1554.0,
+   "sitio": "Armenia, Quindio, Colombia",
+   "km_medellin": 188,
+   "velocidad": null,
+   "aceleracion": {
+    "ubicacion": "10",
+    "canal": "HNZ",
+    "hz": 200.0,
+    "sensibilidad": 424778.0,
+    "sensor": "GEObit GEO-A200, DC-200 Hz, 2 clip level, 40Vp ful",
+    "desde": "2026-02-17"
+   },
+   "hoy": false,
+   "archivo": {
+    "2026-11-11T15:00:00": [],
+    "2026-10-13T15:00:00": [
+     "10.HNZ"
+    ],
+    "2026-08-10T12:35:00": [
+     "10.HNZ"
+    ]
+   }
+  },
+  "BAR2": {
+   "lat": 6.592,
+   "lon": -73.182,
+   "elev": 1864.0,
+   "sitio": "Barichara, Santander, Colombia",
+   "km_medellin": 266,
+   "velocidad": {
+    "ubicacion": "00",
+    "canal": "HHZ",
+    "hz": 100.0,
+    "sensibilidad": 845900000.0,
+    "sensor": "RTcolt, 120 s, 2000 V/m/s-Q330SR, gain 1, 100 sps,",
+    "desde": "2021-09-17"
+   },
+   "aceleracion": {
+    "ubicacion": "10",
+    "canal": "HNZ",
+    "hz": 200.0,
+    "sensibilidad": 427812.0,
+    "sensor": "CMG-5T, DC_100 s,  0.255 V/m/s**2, 4g clip level,",
+    "desde": "2018-07-31"
+   },
+   "hoy": false,
+   "archivo": {
+    "2026-11-11T15:00:00": [
+     "00.HHZ",
+     "10.HNZ",
+     "20.EHZ"
+    ],
+    "2026-10-13T15:00:00": [
+     "00.HHZ",
+     "10.HNZ",
+     "20.EHZ"
+    ],
+    "2026-08-10T12:35:00": [
+     "10.HNZ"
+    ]
+   }
+  },
+  "BBAC": {
+   "lat": 2.0215,
+   "lon": -77.246833,
+   "elev": 1713.0,
+   "sitio": "Balboa, Cauca - Colombia",
+   "km_medellin": 506,
+   "velocidad": {
+    "ubicacion": "00",
+    "canal": "HHZ",
+    "hz": 100.0,
+    "sensibilidad": 625853000.0,
+    "sensor": "STS-2, 120 s, 1500 V/m/s, generation 3 electronics",
+    "desde": "2021-10-14"
+   },
+   "aceleracion": null,
+   "hoy": false,
+   "archivo": {
+    "2026-11-11T15:00:00": [],
+    "2026-10-13T15:00:00": [
+     "00.HHZ"
+    ],
+    "2026-08-10T12:35:00": [
+     "00.HHZ"
+    ]
+   }
+  },
+  "BELO": {
+   "lat": 3.0489,
+   "lon": -75.8102,
+   "elev": 2518.0,
+   "sitio": "La Bella, Planadas, Tolima",
+   "km_medellin": 357,
+   "velocidad": {
+    "ubicacion": "00",
+    "canal": "HHZ",
+    "hz": 100.0,
+    "sensibilidad": 983859000.0,
+    "sensor": "CMG-6T, 30s-100Hz, 2400 V/m/s-Guralp minimus",
+    "desde": "2020-11-12"
+   },
+   "aceleracion": null,
+   "hoy": false,
+   "archivo": {
+    "2026-11-11T15:00:00": [],
+    "2026-10-13T15:00:00": [],
+    "2026-08-10T12:35:00": []
+   }
+  },
+  "BET": {
+   "lat": 2.7225,
+   "lon": -75.417833,
+   "elev": 540.0,
+   "sitio": "Embalse de Betania",
+   "km_medellin": 392,
+   "velocidad": {
+    "ubicacion": "20",
+    "canal": "EHZ",
+    "hz": 100.0,
+    "sensibilidad": 1103120000.0,
+    "sensor": "CMG-6T, 1s-100Hz, 2400 V/m/s-Q330SR, gain 1, 100 s",
+    "desde": "2022-04-21"
+   },
+   "aceleracion": {
+    "ubicacion": "10",
+    "canal": "HNZ",
+    "hz": 200.0,
+    "sensibilidad": 427694.0,
+    "sensor": "Episensor, DC to >200 Hz,  20V differential full s",
+    "desde": "2015-05-03"
+   },
+   "hoy": false,
+   "archivo": {
+    "2026-11-11T15:00:00": [
+     "10.HNZ",
+     "20.EHZ"
+    ],
+    "2026-10-13T15:00:00": [
+     "10.HNZ",
+     "20.EHZ"
+    ],
+    "2026-08-10T12:35:00": [
+     "10.HNZ",
+     "20.EHZ"
+    ]
+   }
+  },
+  "BLMC": {
+   "lat": 7.70682,
+   "lon": -72.59933,
+   "elev": 996.0,
+   "sitio": "Bochalema, Norte de Santander, Colombia",
+   "km_medellin": 365,
+   "velocidad": {
+    "ubicacion": "30",
+    "canal": "HHZ",
+    "hz": 100.0,
+    "sensibilidad": 866314000.0,
+    "sensor": "CMG40T, 60 s, 2000 V/m/s-Guralp, Minimus",
+    "desde": "2025-10-18"
+   },
+   "aceleracion": {
+    "ubicacion": "10",
+    "canal": "HNZ",
+    "hz": 200.0,
+    "sensibilidad": 443780.0,
+    "sensor": "SIGMA, DC to 418 Hz, 20V differential full scale v",
+    "desde": "2025-10-18"
+   },
+   "hoy": false,
+   "archivo": {
+    "2026-11-11T15:00:00": [],
+    "2026-10-13T15:00:00": [
+     "10.HNZ",
+     "30.HHZ"
+    ],
+    "2026-08-10T12:35:00": [
+     "30.HHZ"
+    ]
+   }
+  },
+  "BODP": {
+   "lat": 1.154236,
+   "lon": -77.094483,
+   "elev": 3495.0,
+   "sitio": "Bordoncillo, Narino, Colombia",
+   "km_medellin": 591,
+   "velocidad": {
+    "ubicacion": "00",
+    "canal": "HHZ",
+    "hz": 100.0,
+    "sensibilidad": 729318000.0,
+    "sensor": "RT151A, 30 s, 2000 V/m/s-RT130S, gain 1, 100 sps",
+    "desde": "2023-09-28"
+   },
+   "aceleracion": null,
+   "hoy": false,
+   "archivo": {
+    "2026-11-11T15:00:00": [],
+    "2026-10-13T15:00:00": [],
+    "2026-08-10T12:35:00": [
+     "00.HHZ"
+    ]
+   }
+  },
+  "BOG": {
+   "lat": 4.641,
+   "lon": -74.08,
+   "elev": 2584.0,
+   "sitio": "Bogota, SGC",
+   "km_medellin": 243,
+   "velocidad": null,
+   "aceleracion": {
+    "ubicacion": "10",
+    "canal": "HNZ",
+    "hz": 200.0,
+    "sensibilidad": 427694.0,
+    "sensor": "DC",
+    "desde": "2017-09-05"
+   },
+   "hoy": false,
+   "archivo": {
+    "2026-11-11T15:00:00": [
+     "10.HNZ",
+     "11.HNZ"
+    ],
+    "2026-10-13T15:00:00": [
+     "10.HNZ",
+     "11.HNZ"
+    ],
+    "2026-08-10T12:35:00": [
+     "10.HNZ",
+     "11.HNZ"
+    ]
+   }
+  },
+  "BRJC": {
+   "lat": 6.9732,
+   "lon": -73.74416,
+   "elev": 108.0,
+   "sitio": "Barrancabermeja, Santander, Colombia",
+   "km_medellin": 217,
+   "velocidad": {
+    "ubicacion": "00",
+    "canal": "HHZ",
+    "hz": 100.0,
+    "sensibilidad": 473908000.0,
+    "sensor": "Trillium 120P, 120 s, 1201 V/m/s-Centaur, 40 vpp (",
+    "desde": "2021-09-15"
+   },
+   "aceleracion": {
+    "ubicacion": "10",
+    "canal": "HNZ",
+    "hz": 200.0,
+    "sensibilidad": 427819.0,
+    "sensor": "Episensor, DC to >200 Hz,  2.5V single-ended full",
+    "desde": "2020-09-20"
+   },
+   "hoy": false,
+   "archivo": {
+    "2026-11-11T15:00:00": [],
+    "2026-10-13T15:00:00": [
+     "00.HHZ",
+     "10.HNZ"
+    ],
+    "2026-08-10T12:35:00": []
+   }
+  },
+  "CANAP": {
+   "lat": 4.5502,
+   "lon": -74.5141,
+   "elev": 602.0,
+   "sitio": "Anapoima, Cundinamarca, Colombia",
+   "km_medellin": 222,
+   "velocidad": null,
+   "aceleracion": {
+    "ubicacion": "10",
+    "canal": "HNZ",
+    "hz": 200.0,
+    "sensibilidad": 855110.0,
+    "sensor": "LK-307-115, DC to 200 Hz, 20Vp single-ended full s",
+    "desde": "2025-06-05"
+   },
+   "hoy": false,
+   "archivo": {
+    "2026-11-11T15:00:00": [],
+    "2026-10-13T15:00:00": [
+     "10.HNZ"
+    ],
+    "2026-08-10T12:35:00": [
+     "10.HNZ"
+    ]
+   }
+  },
+  "CANSE": {
+   "lat": 5.2614,
+   "lon": -75.8126,
+   "elev": 1932.0,
+   "sitio": "Anserma, Caldas, Colombia",
+   "km_medellin": 113,
+   "velocidad": null,
+   "aceleracion": {
+    "ubicacion": "10",
+    "canal": "HNZ",
+    "hz": 200.0,
+    "sensibilidad": 424778.0,
+    "sensor": "GEObit GEO-A200, DC-200 Hz, 2 clip level, 40Vp ful",
+    "desde": "2026-02-20"
+   },
+   "hoy": false,
+   "archivo": {
+    "2026-11-11T15:00:00": [
+     "10.HNZ"
+    ],
+    "2026-10-13T15:00:00": [
+     "10.HNZ"
+    ],
+    "2026-08-10T12:35:00": [
+     "10.HNZ"
+    ]
+   }
+  },
+  "CAP2": {
+   "lat": 8.644522,
+   "lon": -77.360388,
+   "elev": 221.0,
+   "sitio": "Capurgana, Choco, Colombia",
+   "km_medellin": 332,
+   "velocidad": null,
+   "aceleracion": {
+    "ubicacion": "10",
+    "canal": "HNZ",
+    "hz": 200.0,
+    "sensibilidad": 427694.0,
+    "sensor": "Episensor, DC to >200 Hz,  20V differential full s",
+    "desde": "2026-04-13"
+   },
+   "hoy": false,
+   "archivo": {
+    "2026-11-11T15:00:00": [],
+    "2026-10-13T15:00:00": [],
+    "2026-08-10T12:35:00": []
+   }
+  },
+  "CBETA": {
+   "lat": 2.70578,
+   "lon": -75.46513,
+   "elev": 559.0,
+   "sitio": "Embalse Betania, Huila, Colombia",
+   "km_medellin": 394,
+   "velocidad": null,
+   "aceleracion": {
+    "ubicacion": "10",
+    "canal": "HNZ",
+    "hz": 200.0,
+    "sensibilidad": 855110.0,
+    "sensor": "LK-307-115, DC to 200 Hz, 20Vp single-ended full s",
+    "desde": "2025-06-04"
+   },
+   "hoy": false,
+   "archivo": {
+    "2026-11-11T15:00:00": [
+     "10.HNZ"
+    ],
+    "2026-10-13T15:00:00": [
+     "10.HNZ"
+    ],
+    "2026-08-10T12:35:00": [
+     "10.HNZ"
+    ]
+   }
+  },
+  "CBOC": {
+   "lat": 5.864333,
+   "lon": -76.012167,
+   "elev": 1401.0,
+   "sitio": "Ciudad Bolivar, Antioquia, Colombia",
+   "km_medellin": 65,
+   "velocidad": {
+    "ubicacion": "00",
+    "canal": "HHZ",
+    "hz": 100.0,
+    "sensibilidad": 833321000.0,
+    "sensor": "RT151, 120 s, 2000 V/m/s-Q330SR, gain 1, 100 sps,",
+    "desde": "2013-08-05"
+   },
+   "aceleracion": null,
+   "hoy": false,
+   "archivo": {
+    "2026-11-11T15:00:00": [
+     "00.HHZ"
+    ],
+    "2026-10-13T15:00:00": [
+     "00.HHZ"
+    ],
+    "2026-08-10T12:35:00": [
+     "00.HHZ"
+    ]
+   }
+  },
+  "CBOCA": {
+   "lat": 4.7817,
+   "lon": -75.6455,
+   "elev": 1529.0,
+   "sitio": "Pereira, Risaralda, Colombia",
+   "km_medellin": 163,
+   "velocidad": null,
+   "aceleracion": {
+    "ubicacion": "10",
+    "canal": "HNZ",
+    "hz": 200.0,
+    "sensibilidad": 855110.0,
+    "sensor": "LK-307-115, DC to 200 Hz, 20Vp single-ended full s",
+    "desde": "2025-09-29"
+   },
+   "hoy": false,
+   "archivo": {
+    "2026-11-11T15:00:00": [],
+    "2026-10-13T15:00:00": [
+     "10.HNZ"
+    ],
+    "2026-08-10T12:35:00": [
+     "10.HNZ"
+    ]
+   }
+  },
+  "CBUCF": {
+   "lat": 7.07126,
+   "lon": -73.073456,
+   "elev": 1147.0,
+   "sitio": "Floridablanca, Santander, Colombia",
+   "km_medellin": 290,
+   "velocidad": null,
+   "aceleracion": {
+    "ubicacion": "10",
+    "canal": "HNZ",
+    "hz": 200.0,
+    "sensibilidad": 506092.0,
+    "sensor": "SIGMA, DC to 418 Hz, 20V differential full scale v",
+    "desde": "2025-11-21"
+   },
+   "hoy": false,
+   "archivo": {
+    "2026-11-11T15:00:00": [
+     "10.HNZ"
+    ],
+    "2026-10-13T15:00:00": [
+     "10.HNZ"
+    ],
+    "2026-08-10T12:35:00": []
+   }
+  },
+  "CBUGA": {
+   "lat": 3.8912,
+   "lon": -76.2843,
+   "elev": 1049.0,
+   "sitio": "Buga, Valle del cauca, Colombia",
+   "km_medellin": 274,
+   "velocidad": null,
+   "aceleracion": {
+    "ubicacion": "10",
+    "canal": "HNZ",
+    "hz": 200.0,
+    "sensibilidad": 318800.0,
+    "sensor": "CMG-5T, DC_100 s,  0.255 V/m/s**2, 4g clip level,",
+    "desde": "2025-11-23"
+   },
+   "hoy": false,
+   "archivo": {
+    "2026-11-11T15:00:00": [
+     "10.HNZ"
+    ],
+    "2026-10-13T15:00:00": [
+     "10.HNZ"
+    ],
+    "2026-08-10T12:35:00": [
+     "10.HNZ"
+    ]
+   }
+  },
+  "CBUIS": {
+   "lat": 7.1415,
+   "lon": -73.119,
+   "elev": 1015.0,
+   "sitio": "Bucaramanga, Santander, Colombia",
+   "km_medellin": 288,
+   "velocidad": null,
+   "aceleracion": {
+    "ubicacion": "10",
+    "canal": "HNZ",
+    "hz": 200.0,
+    "sensibilidad": 428446.0,
+    "sensor": "Episensor, DC to >200 Hz,  20V differential full s",
+    "desde": "2021-04-27"
+   },
+   "hoy": false,
+   "archivo": {
+    "2026-11-11T15:00:00": [
+     "10.HNZ"
+    ],
+    "2026-10-13T15:00:00": [
+     "10.HNZ"
+    ],
+    "2026-08-10T12:35:00": [
+     "10.HNZ"
+    ]
+   }
+  },
+  "CCALA": {
+   "lat": 4.50898,
+   "lon": -75.62762,
+   "elev": 1795.0,
+   "sitio": "Calarca, Quindio, Colombia",
+   "km_medellin": 193,
+   "velocidad": null,
+   "aceleracion": {
+    "ubicacion": "10",
+    "canal": "HNZ",
+    "hz": 200.0,
+    "sensibilidad": 317327.0,
+    "sensor": "CMG-5T, DC_100 s,  0.255 V/m/s**2, 4g clip level,",
+    "desde": "2024-10-26"
+   },
+   "hoy": false,
+   "archivo": {
+    "2026-11-11T15:00:00": [
+     "10.HNZ"
+    ],
+    "2026-10-13T15:00:00": [],
+    "2026-08-10T12:35:00": [
+     "10.HNZ"
+    ]
+   }
+  },
+  "CCUC2": {
+   "lat": 7.8975,
+   "lon": -72.4873,
+   "elev": 320.0,
+   "sitio": "Cucuta, Norte de Santander, Colombia",
+   "km_medellin": 386,
+   "velocidad": null,
+   "aceleracion": {
+    "ubicacion": "10",
+    "canal": "HNZ",
+    "hz": 200.0,
+    "sensibilidad": 428446.0,
+    "sensor": "Episensor, DC to >200 Hz,  20V differential full s",
+    "desde": "2026-08-12"
+   },
+   "hoy": false,
+   "archivo": {
+    "2026-11-11T15:00:00": [],
+    "2026-10-13T15:00:00": [
+     "10.HNZ"
+    ],
+    "2026-08-10T12:35:00": []
+   }
+  },
+  "CCUC3": {
+   "lat": 7.8711,
+   "lon": -72.5044,
+   "elev": 439.0,
+   "sitio": "Cucuta, Norte de Santander, Colombia",
+   "km_medellin": 383,
+   "velocidad": null,
+   "aceleracion": {
+    "ubicacion": "10",
+    "canal": "HNZ",
+    "hz": 200.0,
+    "sensibilidad": 428446.0,
+    "sensor": "Episensor, DC to >200 Hz,  20V differential full s",
+    "desde": "2022-02-16"
+   },
+   "hoy": false,
+   "archivo": {
+    "2026-11-11T15:00:00": [],
+    "2026-10-13T15:00:00": [
+     "10.HNZ"
+    ],
+    "2026-08-10T12:35:00": [
+     "10.HNZ"
+    ]
+   }
+  },
+  "CDAGU": {
+   "lat": 3.657,
+   "lon": -76.708,
+   "elev": 990.0,
+   "sitio": "Dagua, Valle del Cauca, Colombia",
+   "km_medellin": 315,
+   "velocidad": null,
+   "aceleracion": {
+    "ubicacion": "10",
+    "canal": "HNZ",
+    "hz": 200.0,
+    "sensibilidad": 428400.0,
+    "sensor": "Episensor, DC to >200 Hz,  2.5V single-ended full",
+    "desde": "1994-08-31"
+   },
+   "hoy": false,
+   "archivo": {
+    "2026-11-11T15:00:00": [],
+    "2026-10-13T15:00:00": [],
+    "2026-08-10T12:35:00": []
+   }
+  },
+  "CECAL": {
+   "lat": 3.8813,
+   "lon": -76.5595,
+   "elev": 1425.0,
+   "sitio": "Embalse Calima, Valle del Cauca, Colombia",
+   "km_medellin": 285,
+   "velocidad": null,
+   "aceleracion": {
+    "ubicacion": "10",
+    "canal": "HNZ",
+    "hz": 200.0,
+    "sensibilidad": 428400.0,
+    "sensor": "Episensor, DC to >200 Hz,  2.5V single-ended full",
+    "desde": "1998-12-07"
+   },
+   "hoy": false,
+   "archivo": {
+    "2026-11-11T15:00:00": [],
+    "2026-10-13T15:00:00": [],
+    "2026-08-10T12:35:00": []
+   }
+  },
+  "CFQNE": {
+   "lat": 5.4673,
+   "lon": -73.735,
+   "elev": 2564.0,
+   "sitio": "Fuquene, Cundinamarca, Colombia",
+   "km_medellin": 220,
+   "velocidad": null,
+   "aceleracion": {
+    "ubicacion": "10",
+    "canal": "HNZ",
+    "hz": 200.0,
+    "sensibilidad": 855110.0,
+    "sensor": "LK-307-115, DC to 200 Hz, 20Vp single-ended full s",
+    "desde": "2025-05-07"
+   },
+   "hoy": false,
+   "archivo": {
+    "2026-11-11T15:00:00": [
+     "10.HNZ"
+    ],
+    "2026-10-13T15:00:00": [
+     "10.HNZ"
+    ],
+    "2026-08-10T12:35:00": []
+   }
+  },
+  "CGARZ": {
+   "lat": 2.1903,
+   "lon": -75.6052,
+   "elev": 970.0,
+   "sitio": "Garzon, Huila, Colombia",
+   "km_medellin": 451,
+   "velocidad": null,
+   "aceleracion": {
+    "ubicacion": "10",
+    "canal": "HNZ",
+    "hz": 200.0,
+    "sensibilidad": 408000.0,
+    "sensor": "Titan, DC to 430 Hz, 20V differential full scale v",
+    "desde": "2023-09-25"
+   },
+   "hoy": false,
+   "archivo": {
+    "2026-11-11T15:00:00": [],
+    "2026-10-13T15:00:00": [
+     "10.HNZ"
+    ],
+    "2026-08-10T12:35:00": [
+     "10.HNZ"
+    ]
+   }
+  },
+  "CGENO": {
+   "lat": 4.2466,
+   "lon": -75.7872,
+   "elev": 1513.0,
+   "sitio": "Genova, Quindio, Colombia",
+   "km_medellin": 224,
+   "velocidad": null,
+   "aceleracion": {
+    "ubicacion": "10",
+    "canal": "HNZ",
+    "hz": 200.0,
+    "sensibilidad": 855110.0,
+    "sensor": "LK-307-115, DC to 200 Hz, 20Vp single-ended full s",
+    "desde": "2025-07-08"
+   },
+   "hoy": false,
+   "archivo": {
+    "2026-11-11T15:00:00": [],
+    "2026-10-13T15:00:00": [
+     "10.HNZ"
+    ],
+    "2026-08-10T12:35:00": []
+   }
+  },
+  "CGUAD": {
+   "lat": 5.0648,
+   "lon": -74.5903,
+   "elev": 1080.0,
+   "sitio": "Guaduas, Cundinamarca, Colombia",
+   "km_medellin": 170,
+   "velocidad": null,
+   "aceleracion": {
+    "ubicacion": "10",
+    "canal": "HNZ",
+    "hz": 200.0,
+    "sensibilidad": 855110.0,
+    "sensor": "LK-307-115, DC to 200 Hz, 20Vp single-ended full s",
+    "desde": "2025-06-03"
+   },
+   "hoy": false,
+   "archivo": {
+    "2026-11-11T15:00:00": [],
+    "2026-10-13T15:00:00": [
+     "10.HNZ"
+    ],
+    "2026-08-10T12:35:00": [
+     "10.HNZ"
+    ]
+   }
+  },
+  "CGUAG": {
+   "lat": 11.5378,
+   "lon": -72.9028,
+   "elev": 28.0,
+   "sitio": "Riohacha, Guajira, Colombia",
+   "km_medellin": 657,
+   "velocidad": null,
+   "aceleracion": {
+    "ubicacion": "10",
+    "canal": "HNZ",
+    "hz": 200.0,
+    "sensibilidad": 425557.0,
+    "sensor": "Integrated accelerometer Fortimus",
+    "desde": "2026-04-22"
+   },
+   "hoy": false,
+   "archivo": {
+    "2026-11-11T15:00:00": [
+     "10.HNZ"
+    ],
+    "2026-10-13T15:00:00": [
+     "10.HNZ"
+    ],
+    "2026-08-10T12:35:00": [
+     "10.HNZ"
+    ]
+   }
+  },
+  "CGUAP": {
+   "lat": 2.574056,
+   "lon": -77.885268,
+   "elev": 38.0,
+   "sitio": "Guapi, Cauca, Colombia",
+   "km_medellin": 483,
+   "velocidad": null,
+   "aceleracion": {
+    "ubicacion": "10",
+    "canal": "HNZ",
+    "hz": 200.0,
+    "sensibilidad": 425557.0,
+    "sensor": "Integrated accelerometer Fortimus",
+    "desde": "2026-07-22"
+   },
+   "hoy": false,
+   "archivo": {
+    "2026-11-11T15:00:00": [],
+    "2026-10-13T15:00:00": [],
+    "2026-08-10T12:35:00": [
+     "10.HNZ"
+    ]
+   }
+  },
+  "CHI": {
+   "lat": 4.6295,
+   "lon": -73.7371,
+   "elev": 3140.0,
+   "sitio": "Chingaza, Cundinamarca, Colombia",
+   "km_medellin": 271,
+   "velocidad": {
+    "ubicacion": "00",
+    "canal": "HHZ",
+    "hz": 100.0,
+    "sensibilidad": 622854000.0,
+    "sensor": "STS-2.5, 120s, 1500 V/m/s-Q330SR, gain 1, 100 sps,",
+    "desde": "2019-10-23"
+   },
+   "aceleracion": {
+    "ubicacion": "10",
+    "canal": "HNZ",
+    "hz": 200.0,
+    "sensibilidad": 428446.0,
+    "sensor": "Episensor, DC to >200 Hz,  20V differential full s",
+    "desde": "2024-07-16"
+   },
+   "hoy": false,
+   "archivo": {
+    "2026-11-11T15:00:00": [
+     "00.HHZ",
+     "10.HNZ"
+    ],
+    "2026-10-13T15:00:00": [
+     "00.HHZ",
+     "10.HNZ"
+    ],
+    "2026-08-10T12:35:00": [
+     "00.HHZ",
+     "10.HNZ"
+    ]
+   }
+  },
+  "CIBA3": {
+   "lat": 4.4318,
+   "lon": -75.1881,
+   "elev": 1082.0,
+   "sitio": "Colegio Champagnat, Ibague, Tolima, Colombia",
+   "km_medellin": 206,
+   "velocidad": null,
+   "aceleracion": {
+    "ubicacion": "10",
+    "canal": "HNZ",
+    "hz": 200.0,
+    "sensibilidad": 424778.0,
+    "sensor": "GEObit GEO-A200, DC-200 Hz, 2 clip level, 40Vp ful",
+    "desde": "2026-02-19"
+   },
+   "hoy": false,
+   "archivo": {
+    "2026-11-11T15:00:00": [
+     "10.HNZ"
+    ],
+    "2026-10-13T15:00:00": [
+     "10.HNZ"
+    ],
+    "2026-08-10T12:35:00": [
+     "10.HNZ"
+    ]
+   }
+  },
+  "CIPIA": {
+   "lat": 0.805,
+   "lon": -77.581,
+   "elev": 2722.0,
+   "sitio": "Ipiales, Narino, Colombia",
+   "km_medellin": 645,
+   "velocidad": null,
+   "aceleracion": {
+    "ubicacion": "10",
+    "canal": "HNZ",
+    "hz": 200.0,
+    "sensibilidad": 428400.0,
+    "sensor": "Episensor, DC to >200 Hz,  2.5V single-ended full",
+    "desde": "2014-10-22"
+   },
+   "hoy": false,
+   "archivo": {
+    "2026-11-11T15:00:00": [],
+    "2026-10-13T15:00:00": [],
+    "2026-08-10T12:35:00": []
+   }
+  },
+  "CIRS": {
+   "lat": 4.6428,
+   "lon": -75.6059,
+   "elev": 1980.0,
+   "sitio": "Circasia, Quindio, Colombia",
+   "km_medellin": 179,
+   "velocidad": {
+    "ubicacion": "30",
+    "canal": "HHZ",
+    "hz": 100.0,
+    "sensibilidad": 301239000.0,
+    "sensor": "Trillium Compact, 20 s, 753 V/m/s-Taurus Family, 4",
+    "desde": "2022-07-17"
+   },
+   "aceleracion": {
+    "ubicacion": "10",
+    "canal": "HNZ",
+    "hz": 200.0,
+    "sensibilidad": 424778.0,
+    "sensor": "GEObit GEO-A200, DC-200 Hz, 2 clip level, 40Vp ful",
+    "desde": "2026-07-18"
+   },
+   "hoy": false,
+   "archivo": {
+    "2026-11-11T15:00:00": [
+     "10.HNZ"
+    ],
+    "2026-10-13T15:00:00": [
+     "30.HHZ"
+    ],
+    "2026-08-10T12:35:00": [
+     "10.HNZ",
+     "30.HHZ"
+    ]
+   }
+  },
+  "CLBC": {
+   "lat": 3.377599,
+   "lon": -74.801202,
+   "elev": 785.0,
+   "sitio": "Colombia, Huila, Colombia",
+   "km_medellin": 330,
+   "velocidad": {
+    "ubicacion": "20",
+    "canal": "EHZ",
+    "hz": 100.0,
+    "sensibilidad": 153393000.0,
+    "sensor": "GS-1LF, 1 s, 365.3 V/m/s-Q330SR, gain 1, 100 sps,",
+    "desde": "2019-02-08"
+   },
+   "aceleracion": {
+    "ubicacion": "10",
+    "canal": "HNZ",
+    "hz": 200.0,
+    "sensibilidad": 428446.0,
+    "sensor": "Episensor, DC to >200 Hz,  20V differential full s",
+    "desde": "2019-02-08"
+   },
+   "hoy": false,
+   "archivo": {
+    "2026-11-11T15:00:00": [],
+    "2026-10-13T15:00:00": [
+     "10.HNZ",
+     "20.EHZ"
+    ],
+    "2026-08-10T12:35:00": [
+     "10.HNZ",
+     "20.EHZ"
+    ]
+   }
+  },
+  "CLEJA": {
+   "lat": 3.536269,
+   "lon": -74.041429,
+   "elev": 749.0,
+   "sitio": "Lejanias, Meta, Colombia",
+   "km_medellin": 346,
+   "velocidad": null,
+   "aceleracion": {
+    "ubicacion": "10",
+    "canal": "HNZ",
+    "hz": 200.0,
+    "sensibilidad": 408000.0,
+    "sensor": "Titan, DC to 430 Hz, 20V differential full scale v",
+    "desde": "2019-12-26"
+   },
+   "hoy": false,
+   "archivo": {
+    "2026-11-11T15:00:00": [],
+    "2026-10-13T15:00:00": [
+     "10.HNZ"
+    ],
+    "2026-08-10T12:35:00": [
+     "10.HNZ"
+    ]
+   }
+  },
+  "CMONT": {
+   "lat": 8.8043,
+   "lon": -75.8513,
+   "elev": 28.0,
+   "sitio": "Monteria, Cordoba, Colombia",
+   "km_medellin": 286,
+   "velocidad": null,
+   "aceleracion": {
+    "ubicacion": "10",
+    "canal": "HNZ",
+    "hz": 200.0,
+    "sensibilidad": 427819.0,
+    "sensor": "Episensor, DC to >200 Hz,  2.5V single-ended full",
+    "desde": "2023-06-11"
+   },
+   "hoy": false,
+   "archivo": {
+    "2026-11-11T15:00:00": [],
+    "2026-10-13T15:00:00": [
+     "10.HNZ"
+    ],
+    "2026-08-10T12:35:00": [
+     "10.HNZ"
+    ]
+   }
+  },
+  "CNEIV": {
+   "lat": 2.9391,
+   "lon": -75.2731,
+   "elev": 514.0,
+   "sitio": "Neiva, Huila, Colombia",
+   "km_medellin": 369,
+   "velocidad": null,
+   "aceleracion": {
+    "ubicacion": "10",
+    "canal": "HNZ",
+    "hz": 200.0,
+    "sensibilidad": 855110.0,
+    "sensor": "LK-307-115, DC to 200 Hz, 20Vp single-ended full s",
+    "desde": "2025-09-30"
+   },
+   "hoy": false,
+   "archivo": {
+    "2026-11-11T15:00:00": [
+     "10.HNZ"
+    ],
+    "2026-10-13T15:00:00": [
+     "10.HNZ"
+    ],
+    "2026-08-10T12:35:00": [
+     "10.HNZ"
+    ]
+   }
+  },
+  "CONO": {
+   "lat": 2.327667,
+   "lon": -76.397,
+   "elev": 4294.0,
+   "sitio": "Volcan Purace, Cauca, Colombia",
+   "km_medellin": 446,
+   "velocidad": {
+    "ubicacion": "00",
+    "canal": "HHZ",
+    "hz": 100.0,
+    "sensibilidad": 1838010000.0,
+    "sensor": "CMG-3ESP, 60 s, 2000 V/m/s-DM-24 Mk3 Fixed Gain, g",
+    "desde": "2022-12-13"
+   },
+   "aceleracion": null,
+   "hoy": false,
+   "archivo": {
+    "2026-11-11T15:00:00": [],
+    "2026-10-13T15:00:00": [],
+    "2026-08-10T12:35:00": []
+   }
+  },
+  "CPAM3": {
+   "lat": 7.36444,
+   "lon": -72.66475,
+   "elev": 2422.5,
+   "sitio": "Pamplona, Norte de Santander, Colombia",
+   "km_medellin": 344,
+   "velocidad": {
+    "ubicacion": "20",
+    "canal": "EHZ",
+    "hz": 100.0,
+    "sensibilidad": 153393000.0,
+    "sensor": "GS-1LF, 1 s, 365.3 V/m/s-Q330SR, gain 1, 100 sps,",
+    "desde": "2025-10-15"
+   },
+   "aceleracion": {
+    "ubicacion": "10",
+    "canal": "HNZ",
+    "hz": 200.0,
+    "sensibilidad": 428446.0,
+    "sensor": "Episensor, DC to >200 Hz,  20V differential full s",
+    "desde": "2022-12-05"
+   },
+   "hoy": false,
+   "archivo": {
+    "2026-11-11T15:00:00": [
+     "10.HNZ",
+     "20.EHZ"
+    ],
+    "2026-10-13T15:00:00": [
+     "10.HNZ",
+     "20.EHZ"
+    ],
+    "2026-08-10T12:35:00": [
+     "10.HNZ",
+     "20.EHZ"
+    ]
+   }
+  },
+  "CPAMP": {
+   "lat": 7.379,
+   "lon": -72.6372,
+   "elev": 2384.0,
+   "sitio": "Pamplona, Norte de Santander, Colombia",
+   "km_medellin": 347,
+   "velocidad": null,
+   "aceleracion": {
+    "ubicacion": "10",
+    "canal": "HNZ",
+    "hz": 200.0,
+    "sensibilidad": 316636.0,
+    "sensor": "CMG-5T, DC_100 s,  0.255 V/m/s**2, 4g clip level,",
+    "desde": "2021-04-03"
+   },
+   "hoy": false,
+   "archivo": {
+    "2026-11-11T15:00:00": [],
+    "2026-10-13T15:00:00": [
+     "10.HNZ"
+    ],
+    "2026-08-10T12:35:00": []
+   }
+  },
+  "CPAS3": {
+   "lat": 2.40078,
+   "lon": -77.278028,
+   "elev": 2562.0,
+   "sitio": "Pasto, Narino, Colombia",
+   "km_medellin": 468,
+   "velocidad": null,
+   "aceleracion": {
+    "ubicacion": "10",
+    "canal": "HNZ",
+    "hz": 200.0,
+    "sensibilidad": 408000.0,
+    "sensor": "Titan, DC to 430 Hz, 20V differential full scale v",
+    "desde": "2020-09-07"
+   },
+   "hoy": false,
+   "archivo": {
+    "2026-11-11T15:00:00": [
+     "10.HNZ"
+    ],
+    "2026-10-13T15:00:00": [
+     "10.HNZ"
+    ],
+    "2026-08-10T12:35:00": [
+     "10.HNZ"
+    ]
+   }
+  },
+  "CPAS6": {
+   "lat": 1.230753,
+   "lon": -77.288194,
+   "elev": 2504.0,
+   "sitio": "Pasto, Narino, Colombia",
+   "km_medellin": 590,
+   "velocidad": null,
+   "aceleracion": {
+    "ubicacion": "10",
+    "canal": "HNZ",
+    "hz": 200.0,
+    "sensibilidad": 408000.0,
+    "sensor": "Titan, DC to 430 Hz, 20V differential full scale v",
+    "desde": "2020-08-28"
+   },
+   "hoy": false,
+   "archivo": {
+    "2026-11-11T15:00:00": [],
+    "2026-10-13T15:00:00": [],
+    "2026-08-10T12:35:00": [
+     "10.HNZ"
+    ]
+   }
+  },
+  "CPER4": {
+   "lat": 4.808364,
+   "lon": -75.723686,
+   "elev": 1331.0,
+   "sitio": "Parque del Cafe",
+   "km_medellin": 161,
+   "velocidad": null,
+   "aceleracion": {
+    "ubicacion": "10",
+    "canal": "HNZ",
+    "hz": 200.0,
+    "sensibilidad": 427554.0,
+    "sensor": "LK-307-115, DC to 200 Hz, 20Vp single-ended full s",
+    "desde": "2021-01-01"
+   },
+   "hoy": false,
+   "archivo": {
+    "2026-11-11T15:00:00": [],
+    "2026-10-13T15:00:00": [],
+    "2026-08-10T12:35:00": []
+   }
+  },
+  "CPLA1": {
+   "lat": 6.2902,
+   "lon": -74.9391,
+   "elev": 1008.0,
+   "sitio": "San Carlos, Antioquia, Colombia",
+   "km_medellin": 69,
+   "velocidad": null,
+   "aceleracion": {
+    "ubicacion": "10",
+    "canal": "HNZ",
+    "hz": 200.0,
+    "sensibilidad": 320472.0,
+    "sensor": "CMG-5T, DC_100 s,  0.255 V/m/s**2, 4g clip level,",
+    "desde": "2022-09-19"
+   },
+   "hoy": false,
+   "archivo": {
+    "2026-11-11T15:00:00": [],
+    "2026-10-13T15:00:00": [
+     "10.HNZ"
+    ],
+    "2026-08-10T12:35:00": []
+   }
+  },
+  "CPLAT": {
+   "lat": 2.3849,
+   "lon": -75.9069,
+   "elev": 1094.0,
+   "sitio": "La Plata, Huila, Colombia",
+   "km_medellin": 431,
+   "velocidad": null,
+   "aceleracion": {
+    "ubicacion": "10",
+    "canal": "HNZ",
+    "hz": 200.0,
+    "sensibilidad": 855110.0,
+    "sensor": "LK-307-115, DC to 200 Hz, 20Vp single-ended full s",
+    "desde": "2025-09-30"
+   },
+   "hoy": false,
+   "archivo": {
+    "2026-11-11T15:00:00": [],
+    "2026-10-13T15:00:00": [
+     "10.HNZ"
+    ],
+    "2026-08-10T12:35:00": [
+     "10.HNZ"
+    ]
+   }
+  },
+  "CPMGU": {
+   "lat": 0.805,
+   "lon": -77.581,
+   "elev": 2722.0,
+   "sitio": "Buesaco, Narino, Colombia",
+   "km_medellin": 645,
+   "velocidad": null,
+   "aceleracion": {
+    "ubicacion": "10",
+    "canal": "HNZ",
+    "hz": 200.0,
+    "sensibilidad": 428400.0,
+    "sensor": "Episensor, DC to >200 Hz,  2.5V single-ended full",
+    "desde": "2001-11-30"
+   },
+   "hoy": false,
+   "archivo": {
+    "2026-11-11T15:00:00": [],
+    "2026-10-13T15:00:00": [],
+    "2026-08-10T12:35:00": []
+   }
+  },
+  "CPOP2": {
+   "lat": 2.457279,
+   "lon": -76.591682,
+   "elev": 1772.0,
+   "sitio": "Popayan Invias, Cauca, Colombia",
+   "km_medellin": 437,
+   "velocidad": null,
+   "aceleracion": {
+    "ubicacion": "10",
+    "canal": "HNZ",
+    "hz": 200.0,
+    "sensibilidad": 855110.0,
+    "sensor": "LK-307-115, DC to 200 Hz, 20Vp single-ended full s",
+    "desde": "2025-09-25"
+   },
+   "hoy": false,
+   "archivo": {
+    "2026-11-11T15:00:00": [],
+    "2026-10-13T15:00:00": [
+     "10.HNZ"
+    ],
+    "2026-08-10T12:35:00": [
+     "10.HNZ"
+    ]
+   }
+  },
+  "CPOP3": {
+   "lat": 2.481364,
+   "lon": -76.560367,
+   "elev": 1880.0,
+   "sitio": "Popayan, Cauca, Colombia",
+   "km_medellin": 433,
+   "velocidad": null,
+   "aceleracion": {
+    "ubicacion": "10",
+    "canal": "HNZ",
+    "hz": 200.0,
+    "sensibilidad": 408000.0,
+    "sensor": "Titan, DC to 430 Hz, 20V differential full scale v",
+    "desde": "2019-02-04"
+   },
+   "hoy": false,
+   "archivo": {
+    "2026-11-11T15:00:00": [],
+    "2026-10-13T15:00:00": [],
+    "2026-08-10T12:35:00": [
+     "10.HNZ"
+    ]
+   }
+  },
+  "CPOP6": {
+   "lat": 2.4403,
+   "lon": -76.61242,
+   "elev": 1773.0,
+   "sitio": "Popayan, Cauca, Colombia",
+   "km_medellin": 439,
+   "velocidad": null,
+   "aceleracion": {
+    "ubicacion": "10",
+    "canal": "HNZ",
+    "hz": 200.0,
+    "sensibilidad": 408000.0,
+    "sensor": "Titan, DC to 430 Hz, 20V differential full scale v",
+    "desde": "2020-02-26"
+   },
+   "hoy": false,
+   "archivo": {
+    "2026-11-11T15:00:00": [],
+    "2026-10-13T15:00:00": [],
+    "2026-08-10T12:35:00": []
+   }
+  },
+  "CPOP7": {
+   "lat": 2.40078,
+   "lon": -76.62981,
+   "elev": 1832.0,
+   "sitio": "Popayan, Cauca, Colombia",
+   "km_medellin": 444,
+   "velocidad": null,
+   "aceleracion": {
+    "ubicacion": "10",
+    "canal": "HNZ",
+    "hz": 200.0,
+    "sensibilidad": 408000.0,
+    "sensor": "Titan, DC to 430 Hz, 20V differential full scale v",
+    "desde": "2020-02-26"
+   },
+   "hoy": false,
+   "archivo": {
+    "2026-11-11T15:00:00": [],
+    "2026-10-13T15:00:00": [],
+    "2026-08-10T12:35:00": []
+   }
+  },
+  "CPRAD": {
+   "lat": 3.754564,
+   "lon": -74.890312,
+   "elev": 309.3,
+   "sitio": "Prado, Tolima, Colombia",
+   "km_medellin": 287,
+   "velocidad": null,
+   "aceleracion": {
+    "ubicacion": "10",
+    "canal": "HNZ",
+    "hz": 200.0,
+    "sensibilidad": 424778.0,
+    "sensor": "GEObit GEO-A200, DC-200 Hz, 2 clip level, 40Vp ful",
+    "desde": "2026-02-24"
+   },
+   "hoy": false,
+   "archivo": {
+    "2026-11-11T15:00:00": [
+     "10.HNZ"
+    ],
+    "2026-10-13T15:00:00": [
+     "10.HNZ"
+    ],
+    "2026-08-10T12:35:00": [
+     "10.HNZ"
+    ]
+   }
+  },
+  "CPTEJ": {
+   "lat": 3.2283,
+   "lon": -76.4144,
+   "elev": 995.0,
+   "sitio": "Puerto Tejada, Cauca, Colombia",
+   "km_medellin": 349,
+   "velocidad": null,
+   "aceleracion": {
+    "ubicacion": "10",
+    "canal": "HNZ",
+    "hz": 200.0,
+    "sensibilidad": 455549.0,
+    "sensor": "SIGMA, DC to 418 Hz, 20V differential full scale v",
+    "desde": "2024-07-18"
+   },
+   "hoy": false,
+   "archivo": {
+    "2026-11-11T15:00:00": [],
+    "2026-10-13T15:00:00": [
+     "10.HNZ"
+    ],
+    "2026-08-10T12:35:00": [
+     "10.HNZ"
+    ]
+   }
+  },
+  "CQUET": {
+   "lat": 4.3284,
+   "lon": -73.86109,
+   "elev": 1486.0,
+   "sitio": "Quetame, Cundinamarca, Colombia",
+   "km_medellin": 285,
+   "velocidad": null,
+   "aceleracion": {
+    "ubicacion": "10",
+    "canal": "HNZ",
+    "hz": 200.0,
+    "sensibilidad": 408000.0,
+    "sensor": "Titan, DC to 430 Hz, 20V differential full scale v",
+    "desde": "2023-02-16"
+   },
+   "hoy": false,
+   "archivo": {
+    "2026-11-11T15:00:00": [
+     "10.HNZ"
+    ],
+    "2026-10-13T15:00:00": [
+     "10.HNZ"
+    ],
+    "2026-08-10T12:35:00": [
+     "10.HNZ"
+    ]
+   }
+  },
+  "CRICA": {
+   "lat": 1.2156,
+   "lon": -77.9975,
+   "elev": 1200.0,
+   "sitio": "Ricaurte, Narino, Colombia",
+   "km_medellin": 621,
+   "velocidad": null,
+   "aceleracion": {
+    "ubicacion": "10",
+    "canal": "HNZ",
+    "hz": 200.0,
+    "sensibilidad": 428400.0,
+    "sensor": "Episensor, DC to >200 Hz,  2.5V single-ended full",
+    "desde": "2006-07-09"
+   },
+   "hoy": false,
+   "archivo": {
+    "2026-11-11T15:00:00": [],
+    "2026-10-13T15:00:00": [],
+    "2026-08-10T12:35:00": []
+   }
+  },
+  "CRJC": {
+   "lat": 11.020012,
+   "lon": -72.8816,
+   "elev": 827.0,
+   "sitio": "Cerrejon, Guajira, Colombia",
+   "km_medellin": 607,
+   "velocidad": {
+    "ubicacion": "00",
+    "canal": "HHZ",
+    "hz": 100.0,
+    "sensibilidad": 618418000.0,
+    "sensor": "STS-2, 120 s, 1500 V/m/s, generation 3 electronics",
+    "desde": "2019-03-06"
+   },
+   "aceleracion": null,
+   "hoy": true,
+   "archivo": {
+    "2026-11-11T15:00:00": [],
+    "2026-10-13T15:00:00": [
+     "00.HHZ"
+    ],
+    "2026-08-10T12:35:00": [
+     "00.HHZ"
+    ]
+   }
+  },
+  "CRU": {
+   "lat": 1.568,
+   "lon": -76.951,
+   "elev": 2761.0,
+   "sitio": "La Cruz, Narino, Colombia",
+   "km_medellin": 543,
+   "velocidad": {
+    "ubicacion": "20",
+    "canal": "EHZ",
+    "hz": 100.0,
+    "sensibilidad": 747056000.0,
+    "sensor": "CMG-6T, 1s-100Hz, 2400 V/m/s-DM-24 Mk3 Fixed Gain,",
+    "desde": "2026-02-25"
+   },
+   "aceleracion": {
+    "ubicacion": "10",
+    "canal": "HNZ",
+    "hz": 200.0,
+    "sensibilidad": 313460.0,
+    "sensor": "CMG-5T, DC_100 s,  0.255 V/m/s**2, 4g clip level,",
+    "desde": "2026-02-25"
+   },
+   "hoy": false,
+   "archivo": {
+    "2026-11-11T15:00:00": [],
+    "2026-10-13T15:00:00": [],
+    "2026-08-10T12:35:00": [
+     "10.HNZ",
+     "20.EHZ"
+    ]
+   }
+  },
+  "CSAGU": {
+   "lat": 1.8786,
+   "lon": -76.27589,
+   "elev": 1648.0,
+   "sitio": "San Agustin, Huila, Colombia",
+   "km_medellin": 492,
+   "velocidad": {
+    "ubicacion": "20",
+    "canal": "EHZ",
+    "hz": 100.0,
+    "sensibilidad": 153393000.0,
+    "sensor": "GS-1LF, 1 s, 365.3 V/m/s-Q330SR, gain 1, 100 sps,",
+    "desde": "2022-09-14"
+   },
+   "aceleracion": {
+    "ubicacion": "10",
+    "canal": "HNZ",
+    "hz": 200.0,
+    "sensibilidad": 428446.0,
+    "sensor": "Episensor, DC to >200 Hz,  20V differential full s",
+    "desde": "2022-09-14"
+   },
+   "hoy": false,
+   "archivo": {
+    "2026-11-11T15:00:00": [],
+    "2026-10-13T15:00:00": [
+     "10.HNZ",
+     "20.EHZ"
+    ],
+    "2026-08-10T12:35:00": [
+     "10.HNZ",
+     "20.EHZ"
+    ]
+   }
+  },
+  "CSAL1": {
+   "lat": 2.94065,
+   "lon": -76.70527,
+   "elev": 1164.0,
+   "sitio": "Embalse Salvajina, Cauca, Colombia",
+   "km_medellin": 389,
+   "velocidad": null,
+   "aceleracion": {
+    "ubicacion": "10",
+    "canal": "HNZ",
+    "hz": 200.0,
+    "sensibilidad": 428400.0,
+    "sensor": "Episensor, DC to >200 Hz,  2.5V single-ended full",
+    "desde": "2022-03-08"
+   },
+   "hoy": false,
+   "archivo": {
+    "2026-11-11T15:00:00": [],
+    "2026-10-13T15:00:00": [],
+    "2026-08-10T12:35:00": []
+   }
+  },
+  "CSAMA": {
+   "lat": 1.3352,
+   "lon": -77.5912,
+   "elev": 1560.0,
+   "sitio": "Samaniego, Narino, Colombia",
+   "km_medellin": 591,
+   "velocidad": null,
+   "aceleracion": {
+    "ubicacion": "10",
+    "canal": "HNZ",
+    "hz": 200.0,
+    "sensibilidad": 428400.0,
+    "sensor": "Episensor, DC to >200 Hz,  2.5V single-ended full",
+    "desde": "1996-09-16"
+   },
+   "hoy": false,
+   "archivo": {
+    "2026-11-11T15:00:00": [],
+    "2026-10-13T15:00:00": [],
+    "2026-08-10T12:35:00": []
+   }
+  },
+  "CSAMU": {
+   "lat": 5.5647,
+   "lon": -76.6187,
+   "elev": 99.0,
+   "sitio": "Samurindo, Choco, Colombia",
+   "km_medellin": 139,
+   "velocidad": null,
+   "aceleracion": {
+    "ubicacion": "10",
+    "canal": "HNZ",
+    "hz": 200.0,
+    "sensibilidad": 502018.0,
+    "sensor": "SIGMA, DC to 418 Hz, 20V differential full scale v",
+    "desde": "2024-07-17"
+   },
+   "hoy": false,
+   "archivo": {
+    "2026-11-11T15:00:00": [],
+    "2026-10-13T15:00:00": [
+     "10.HNZ"
+    ],
+    "2026-08-10T12:35:00": []
+   }
+  },
+  "CSARD": {
+   "lat": 8.055833,
+   "lon": -72.79472,
+   "elev": 578.0,
+   "sitio": "Sardinata, Norte de Santander, Colombia",
+   "km_medellin": 366,
+   "velocidad": null,
+   "aceleracion": {
+    "ubicacion": "10",
+    "canal": "HNZ",
+    "hz": 200.0,
+    "sensibilidad": 425915.0,
+    "sensor": "0",
+    "desde": "2022-12-07"
+   },
+   "hoy": false,
+   "archivo": {
+    "2026-11-11T15:00:00": [],
+    "2026-10-13T15:00:00": [
+     "10.HNZ"
+    ],
+    "2026-08-10T12:35:00": []
+   }
+  },
+  "CSLUI": {
+   "lat": 5.9992,
+   "lon": -74.9389,
+   "elev": 419.0,
+   "sitio": "San Luis, Antioquia, Colombia",
+   "km_medellin": 75,
+   "velocidad": null,
+   "aceleracion": {
+    "ubicacion": "10",
+    "canal": "HNZ",
+    "hz": 200.0,
+    "sensibilidad": 428400.0,
+    "sensor": "Episensor, DC to >200 Hz,  2.5V single-ended full",
+    "desde": "1996-03-12"
+   },
+   "hoy": false,
+   "archivo": {
+    "2026-11-11T15:00:00": [],
+    "2026-10-13T15:00:00": [],
+    "2026-08-10T12:35:00": []
+   }
+  },
+  "CTOCH": {
+   "lat": 3.624,
+   "lon": -76.091,
+   "elev": 1530.0,
+   "sitio": "El Toche, Valle del Cauca, Colombia",
+   "km_medellin": 297,
+   "velocidad": null,
+   "aceleracion": {
+    "ubicacion": "10",
+    "canal": "HNZ",
+    "hz": 200.0,
+    "sensibilidad": 428400.0,
+    "sensor": "Episensor, DC to >200 Hz,  2.5V single-ended full",
+    "desde": "1996-08-31"
+   },
+   "hoy": false,
+   "archivo": {
+    "2026-11-11T15:00:00": [],
+    "2026-10-13T15:00:00": [],
+    "2026-08-10T12:35:00": []
+   }
+  },
+  "CTRUJ": {
+   "lat": 4.219,
+   "lon": -76.322,
+   "elev": 1388.0,
+   "sitio": "Trujillo, Valle del Cauca, Colombia",
+   "km_medellin": 241,
+   "velocidad": null,
+   "aceleracion": {
+    "ubicacion": "10",
+    "canal": "HNZ",
+    "hz": 200.0,
+    "sensibilidad": 428446.0,
+    "sensor": "Episensor, DC to >200 Hz,  20V differential full s",
+    "desde": "2024-07-21"
+   },
+   "hoy": false,
+   "archivo": {
+    "2026-11-11T15:00:00": [],
+    "2026-10-13T15:00:00": [
+     "10.HNZ"
+    ],
+    "2026-08-10T12:35:00": [
+     "10.HNZ"
+    ]
+   }
+  },
+  "CTUN3": {
+   "lat": 5.5543,
+   "lon": -73.3585,
+   "elev": 2740.0,
+   "sitio": "Tunja, Boyaca, Colombia",
+   "km_medellin": 256,
+   "velocidad": null,
+   "aceleracion": {
+    "ubicacion": "10",
+    "canal": "HNZ",
+    "hz": 200.0,
+    "sensibilidad": 425915.0,
+    "sensor": "0",
+    "desde": "2023-02-10"
+   },
+   "hoy": false,
+   "archivo": {
+    "2026-11-11T15:00:00": [
+     "10.HNZ"
+    ],
+    "2026-10-13T15:00:00": [
+     "10.HNZ"
+    ],
+    "2026-08-10T12:35:00": [
+     "10.HNZ"
+    ]
+   }
+  },
+  "CUFI": {
+   "lat": 1.226,
+   "lon": -77.345,
+   "elev": 3653.0,
+   "sitio": "Cufino, Narino",
+   "km_medellin": 592,
+   "velocidad": null,
+   "aceleracion": {
+    "ubicacion": "10",
+    "canal": "HNZ",
+    "hz": 200.0,
+    "sensibilidad": 319569.0,
+    "sensor": "DC_100",
+    "desde": "2013-02-26"
+   },
+   "hoy": false,
+   "archivo": {
+    "2026-11-11T15:00:00": [
+     "10.HNZ"
+    ],
+    "2026-10-13T15:00:00": [
+     "10.HNZ"
+    ],
+    "2026-08-10T12:35:00": [
+     "10.HNZ"
+    ]
+   }
+  },
+  "CUIBA": {
+   "lat": 4.4499,
+   "lon": -75.2002,
+   "elev": 1130.0,
+   "sitio": "Universidad de Ibague, Tolima, Colombia",
+   "km_medellin": 204,
+   "velocidad": null,
+   "aceleracion": {
+    "ubicacion": "10",
+    "canal": "HNZ",
+    "hz": 200.0,
+    "sensibilidad": 424778.0,
+    "sensor": "GEObit GEO-A200, DC-200 Hz, 2 clip level, 40Vp ful",
+    "desde": "2026-02-21"
+   },
+   "hoy": false,
+   "archivo": {
+    "2026-11-11T15:00:00": [],
+    "2026-10-13T15:00:00": [
+     "10.HNZ"
+    ],
+    "2026-08-10T12:35:00": [
+     "10.HNZ"
+    ]
+   }
+  },
+  "CUM": {
+   "lat": 0.941,
+   "lon": -77.825,
+   "elev": 3420.0,
+   "sitio": "Cumbal, Narino, Colombia",
+   "km_medellin": 641,
+   "velocidad": {
+    "ubicacion": "20",
+    "canal": "EHZ",
+    "hz": 100.0,
+    "sensibilidad": 754934000.0,
+    "sensor": "CMG-6T, 1s-100Hz, 2400 V/m/s-DM-24 Mk3 Fixed Gain,",
+    "desde": "2021-10-21"
+   },
+   "aceleracion": {
+    "ubicacion": "10",
+    "canal": "HNZ",
+    "hz": 200.0,
+    "sensibilidad": 313589.0,
+    "sensor": "CMG-5T, DC_100 s,  0.255 V/m/s**2, 4g clip level,",
+    "desde": "2021-10-21"
+   },
+   "hoy": false,
+   "archivo": {
+    "2026-11-11T15:00:00": [
+     "10.HNZ",
+     "20.EHZ"
+    ],
+    "2026-10-13T15:00:00": [
+     "10.HNZ",
+     "20.EHZ"
+    ],
+    "2026-08-10T12:35:00": [
+     "10.HNZ",
+     "20.EHZ"
+    ]
+   }
+  },
+  "CVER": {
+   "lat": 4.5211,
+   "lon": -74.0738,
+   "elev": 3604.0,
+   "sitio": "Cerro Cruz Verde, Chipaque, Cundinamarca, Colombia",
+   "km_medellin": 253,
+   "velocidad": {
+    "ubicacion": "20",
+    "canal": "EHZ",
+    "hz": 100.0,
+    "sensibilidad": 250289000.0,
+    "sensor": "CMG-40T, 30 s, 800 V/m/s-DM-24 Mk3 Fixed Gain, gai",
+    "desde": "2025-11-29"
+   },
+   "aceleracion": {
+    "ubicacion": "10",
+    "canal": "HNZ",
+    "hz": 200.0,
+    "sensibilidad": 315005.0,
+    "sensor": "CMG-5T, DC_100 s,  0.255 V/m/s**2, 4g clip level,",
+    "desde": "2021-07-05"
+   },
+   "hoy": false,
+   "archivo": {
+    "2026-11-11T15:00:00": [],
+    "2026-10-13T15:00:00": [
+     "10.HNZ",
+     "20.EHZ"
+    ],
+    "2026-08-10T12:35:00": [
+     "10.HNZ",
+     "20.EHZ"
+    ]
+   }
+  },
+  "CVHER": {
+   "lat": 5.0324,
+   "lon": -75.1198,
+   "elev": 2030.0,
+   "sitio": "Villahermosa, Tolima, Colombia",
+   "km_medellin": 144,
+   "velocidad": null,
+   "aceleracion": {
+    "ubicacion": "10",
+    "canal": "HNZ",
+    "hz": 200.0,
+    "sensibilidad": 424778.0,
+    "sensor": "GEObit GEO-A200, DC-200 Hz, 2 clip level, 40Vp ful",
+    "desde": "2026-03-12"
+   },
+   "hoy": false,
+   "archivo": {
+    "2026-11-11T15:00:00": [],
+    "2026-10-13T15:00:00": [
+     "10.HNZ"
+    ],
+    "2026-08-10T12:35:00": [
+     "10.HNZ"
+    ]
+   }
+  },
+  "CVIL1": {
+   "lat": 4.1743,
+   "lon": -73.6366,
+   "elev": 463.0,
+   "sitio": "Villavicencio, Meta, Colombia",
+   "km_medellin": 314,
+   "velocidad": null,
+   "aceleracion": {
+    "ubicacion": "10",
+    "canal": "HNZ",
+    "hz": 200.0,
+    "sensibilidad": 428446.0,
+    "sensor": "Episensor, DC to >200 Hz,  20V differential full s",
+    "desde": "2024-10-07"
+   },
+   "hoy": false,
+   "archivo": {
+    "2026-11-11T15:00:00": [
+     "10.HNZ"
+    ],
+    "2026-10-13T15:00:00": [
+     "10.HNZ"
+    ],
+    "2026-08-10T12:35:00": [
+     "10.HNZ"
+    ]
+   }
+  },
+  "CYOPA": {
+   "lat": 5.3675,
+   "lon": -72.4125,
+   "elev": 407.0,
+   "sitio": "Yopal, Casanare, Colombia",
+   "km_medellin": 362,
+   "velocidad": null,
+   "aceleracion": {
+    "ubicacion": "10",
+    "canal": "HNZ",
+    "hz": 200.0,
+    "sensibilidad": 317555.0,
+    "sensor": "CMG-5T, DC_100 s,  0.255 V/m/s**2, 4g clip level,",
+    "desde": "2024-11-30"
+   },
+   "hoy": false,
+   "archivo": {
+    "2026-11-11T15:00:00": [],
+    "2026-10-13T15:00:00": [
+     "10.HNZ"
+    ],
+    "2026-08-10T12:35:00": [
+     "10.HNZ"
+    ]
+   }
+  },
+  "DANP": {
+   "lat": 1.180024,
+   "lon": -76.9813,
+   "elev": 2091.2,
+   "sitio": "Danta",
+   "km_medellin": 585,
+   "velocidad": null,
+   "aceleracion": {
+    "ubicacion": "10",
+    "canal": "HNZ",
+    "hz": 100.0,
+    "sensibilidad": 409831.0,
+    "sensor": "Guralp CMG-5T",
+    "desde": "2022-08-06"
+   },
+   "hoy": false,
+   "archivo": {
+    "2026-11-11T15:00:00": [],
+    "2026-10-13T15:00:00": [],
+    "2026-08-10T12:35:00": []
+   }
+  },
+  "DBB": {
+   "lat": 7.018,
+   "lon": -76.21,
+   "elev": 756.0,
+   "sitio": "Dabeiba, Antioquia, Colombia",
+   "km_medellin": 111,
+   "velocidad": {
+    "ubicacion": "00",
+    "canal": "HHZ",
+    "hz": 100.0,
+    "sensibilidad": 836516000.0,
+    "sensor": "RT151B, 120 s, 2000 V/m/s-Q330SR, gain 1, 100 sps,",
+    "desde": "2017-11-22"
+   },
+   "aceleracion": {
+    "ubicacion": "10",
+    "canal": "HNZ",
+    "hz": 200.0,
+    "sensibilidad": 317683.0,
+    "sensor": "CMG-5T, DC_100 s,  0.255 V/m/s**2, 4g clip level,",
+    "desde": "2017-11-25"
+   },
+   "hoy": false,
+   "archivo": {
+    "2026-11-11T15:00:00": [],
+    "2026-10-13T15:00:00": [
+     "00.HHZ",
+     "10.HNZ",
+     "20.EHZ"
+    ],
+    "2026-08-10T12:35:00": [
+     "00.HHZ",
+     "10.HNZ",
+     "20.EHZ"
+    ]
+   }
+  },
+  "DESM": {
+   "lat": 4.983,
+   "lon": -75.557,
+   "elev": 1605.0,
+   "sitio": "El Destierro, Volcan Nevado del Ruiz, Colombia",
+   "km_medellin": 141,
+   "velocidad": {
+    "ubicacion": "",
+    "canal": "HHZ",
+    "hz": 100.0,
+    "sensibilidad": 620348000.0,
+    "sensor": "CMG-6T, 60s-100Hz, 2000 V/m/s-DM-24 Mk3 Fixed Gain",
+    "desde": "2023-05-03"
+   },
+   "aceleracion": null,
+   "hoy": false,
+   "archivo": {
+    "2026-11-11T15:00:00": [],
+    "2026-10-13T15:00:00": [],
+    "2026-08-10T12:35:00": []
+   }
+  },
+  "DIAM": {
+   "lat": 4.9965,
+   "lon": -75.5591,
+   "elev": 1642.0,
+   "sitio": "El Diamante, Volcan Nevado del Ruiz, Colombia",
+   "km_medellin": 139,
+   "velocidad": {
+    "ubicacion": "",
+    "canal": "HHZ",
+    "hz": 100.0,
+    "sensibilidad": 751174000.0,
+    "sensor": "CMG-6T, 1s-100Hz, 2400 V/m/s-DM-24 Mk3 Fixed Gain,",
+    "desde": "2023-04-28"
+   },
+   "aceleracion": null,
+   "hoy": false,
+   "archivo": {
+    "2026-11-11T15:00:00": [],
+    "2026-10-13T15:00:00": [],
+    "2026-08-10T12:35:00": []
+   }
+  },
+  "DORAC": {
+   "lat": 3.7299,
+   "lon": -73.8528,
+   "elev": 824.0,
+   "sitio": "El Dorado, Meta, Colombia",
+   "km_medellin": 338,
+   "velocidad": {
+    "ubicacion": "00",
+    "canal": "HHZ",
+    "hz": 100.0,
+    "sensibilidad": 843769000.0,
+    "sensor": "RT151B, 120 s, 2000 V/m/s-Q8, gain 1, 100 sps, hig",
+    "desde": "2023-07-13"
+   },
+   "aceleracion": {
+    "ubicacion": "10",
+    "canal": "HNZ",
+    "hz": 200.0,
+    "sensibilidad": 427694.0,
+    "sensor": "Episensor, DC to >200 Hz,  20V differential full s",
+    "desde": "2023-07-13"
+   },
+   "hoy": false,
+   "archivo": {
+    "2026-11-11T15:00:00": [
+     "00.HHZ",
+     "10.HNZ"
+    ],
+    "2026-10-13T15:00:00": [
+     "00.HHZ",
+     "10.HNZ"
+    ],
+    "2026-08-10T12:35:00": [
+     "00.HHZ",
+     "10.HNZ"
+    ]
+   }
+  },
+  "ELAM": {
+   "lat": 4.861,
+   "lon": -75.401,
+   "elev": 4050.1,
+   "sitio": "El Aguila, Paramillo de Santa Rosa, Colombia",
+   "km_medellin": 155,
+   "velocidad": {
+    "ubicacion": "",
+    "canal": "HHZ",
+    "hz": 100.0,
+    "sensibilidad": 721602000.0,
+    "sensor": "RT151A, 60 s, 2000 V/m/s-RT130, gain 1, 100 sps",
+    "desde": "2014-06-20"
+   },
+   "aceleracion": null,
+   "hoy": false,
+   "archivo": {
+    "2026-11-11T15:00:00": [],
+    "2026-10-13T15:00:00": [],
+    "2026-08-10T12:35:00": [
+     ".HHZ"
+    ]
+   }
+  },
+  "EZVI": {
+   "lat": 7.7054,
+   "lon": -73.3344,
+   "elev": 319.0,
+   "sitio": "Vereda Vijagual, La Esperanza, Norte de Santander",
+   "km_medellin": 295,
+   "velocidad": {
+    "ubicacion": "00",
+    "canal": "HHZ",
+    "hz": 100.0,
+    "sensibilidad": 473907000.0,
+    "sensor": "Trillium 120P, 120 s, 1201 V/m/s-Taurus Family, 40",
+    "desde": "2021-11-20"
+   },
+   "aceleracion": null,
+   "hoy": false,
+   "archivo": {
+    "2026-11-11T15:00:00": [],
+    "2026-10-13T15:00:00": [
+     "00.HHZ"
+    ],
+    "2026-08-10T12:35:00": [
+     "00.HHZ"
+    ]
+   }
+  },
+  "FLND": {
+   "lat": 4.68555,
+   "lon": -75.6186,
+   "elev": 2035.0,
+   "sitio": "Filandia, Quindio, Colombia",
+   "km_medellin": 174,
+   "velocidad": {
+    "ubicacion": "30",
+    "canal": "HHZ",
+    "hz": 100.0,
+    "sensibilidad": 301239000.0,
+    "sensor": "Trillium Compact, 20 s, 753 V/m/s-Taurus Family, 4",
+    "desde": "2026-07-18"
+   },
+   "aceleracion": {
+    "ubicacion": "10",
+    "canal": "HNZ",
+    "hz": 200.0,
+    "sensibilidad": 424778.0,
+    "sensor": "GEObit GEO-A200, DC-200 Hz, 2 clip level, 40Vp ful",
+    "desde": "2026-07-18"
+   },
+   "hoy": false,
+   "archivo": {
+    "2026-11-11T15:00:00": [],
+    "2026-10-13T15:00:00": [
+     "10.HNZ",
+     "30.HHZ"
+    ],
+    "2026-08-10T12:35:00": [
+     "10.HNZ",
+     "30.HHZ"
+    ]
+   }
+  },
+  "FLO2": {
+   "lat": 1.582667,
+   "lon": -75.652667,
+   "elev": 365.0,
+   "sitio": "Florencia, Caqueta, Colombia",
+   "km_medellin": 519,
+   "velocidad": {
+    "ubicacion": "00",
+    "canal": "HHZ",
+    "hz": 100.0,
+    "sensibilidad": 626628000.0,
+    "sensor": "STS-2.5, 120s, 1500 V/m/s-Q330SR, gain 1, 100 sps,",
+    "desde": "2016-08-04"
+   },
+   "aceleracion": {
+    "ubicacion": "10",
+    "canal": "HNZ",
+    "hz": 200.0,
+    "sensibilidad": 499783.0,
+    "sensor": "SIGMA, DC to 418 Hz, 20V differential full scale v",
+    "desde": "2025-09-19"
+   },
+   "hoy": false,
+   "archivo": {
+    "2026-11-11T15:00:00": [
+     "00.HHZ",
+     "10.HNZ"
+    ],
+    "2026-10-13T15:00:00": [
+     "00.HHZ",
+     "10.HNZ"
+    ],
+    "2026-08-10T12:35:00": [
+     "00.HHZ",
+     "10.HNZ"
+    ]
+   }
+  },
+  "GARC": {
+   "lat": 2.186667,
+   "lon": -75.493167,
+   "elev": 1999.0,
+   "sitio": "Garzon, Huila, Colombia",
+   "km_medellin": 452,
+   "velocidad": {
+    "ubicacion": "00",
+    "canal": "HHZ",
+    "hz": 100.0,
+    "sensibilidad": 840352000.0,
+    "sensor": "RT151B, 120 s, 2000 V/m/s-Q330SR, gain 1, 100 sps,",
+    "desde": "2016-04-18"
+   },
+   "aceleracion": {
+    "ubicacion": "10",
+    "canal": "HNZ",
+    "hz": 200.0,
+    "sensibilidad": 427694.0,
+    "sensor": "Episensor, DC to >200 Hz,  20V differential full s",
+    "desde": "2015-05-03"
+   },
+   "hoy": false,
+   "archivo": {
+    "2026-11-11T15:00:00": [
+     "00.HHZ",
+     "10.HNZ"
+    ],
+    "2026-10-13T15:00:00": [
+     "00.HHZ",
+     "10.HNZ"
+    ],
+    "2026-08-10T12:35:00": [
+     "00.HHZ",
+     "10.HNZ"
+    ]
+   }
+  },
+  "GRPC": {
+   "lat": 2.96743,
+   "lon": -78.17288,
+   "elev": 13.0,
+   "sitio": "Isla Gorgona, Cauca, Colombia",
+   "km_medellin": 465,
+   "velocidad": {
+    "ubicacion": "00",
+    "canal": "HHZ",
+    "hz": 100.0,
+    "sensibilidad": 834066000.0,
+    "sensor": "RTcolt, 120 s, 2000 V/m/s-Q330SR, gain 1, 100 sps,",
+    "desde": "2026-07-23"
+   },
+   "aceleracion": {
+    "ubicacion": "10",
+    "canal": "HNZ",
+    "hz": 200.0,
+    "sensibilidad": 213784.0,
+    "sensor": "Episensor, DC to >200 Hz,  20V differential full s",
+    "desde": "2020-08-08"
+   },
+   "hoy": false,
+   "archivo": {
+    "2026-11-11T15:00:00": [],
+    "2026-10-13T15:00:00": [
+     "00.HHZ",
+     "10.HNZ",
+     "20.EHZ"
+    ],
+    "2026-08-10T12:35:00": [
+     "00.HHZ",
+     "10.HNZ",
+     "20.EHZ"
+    ]
+   }
+  },
+  "GUA": {
+   "lat": 2.545,
+   "lon": -72.627,
+   "elev": 217.0,
+   "sitio": "San Jose del Guaviare, Guaviare, Colombia",
+   "km_medellin": 525,
+   "velocidad": {
+    "ubicacion": "20",
+    "canal": "EHZ",
+    "hz": 100.0,
+    "sensibilidad": 754934000.0,
+    "sensor": "CMG-6T, 1s-100Hz, 2400 V/m/s-DM-24 Mk3 Fixed Gain,",
+    "desde": "2022-05-05"
+   },
+   "aceleracion": {
+    "ubicacion": "10",
+    "canal": "HNZ",
+    "hz": 200.0,
+    "sensibilidad": 322797.0,
+    "sensor": "CMG-5T, DC_100 s,  0.255 V/m/s**2, 4g clip level,",
+    "desde": "2022-05-05"
+   },
+   "hoy": false,
+   "archivo": {
+    "2026-11-11T15:00:00": [
+     "10.HNZ",
+     "20.EHZ"
+    ],
+    "2026-10-13T15:00:00": [
+     "10.HNZ",
+     "20.EHZ"
+    ],
+    "2026-08-10T12:35:00": [
+     "10.HNZ",
+     "20.EHZ"
+    ]
+   }
+  },
+  "GUAP": {
+   "lat": 1.064481,
+   "lon": -77.128331,
+   "elev": 2863.0,
+   "sitio": "Guayapungo, Narino, Colombia",
+   "km_medellin": 602,
+   "velocidad": {
+    "ubicacion": "00",
+    "canal": "HHZ",
+    "hz": 100.0,
+    "sensibilidad": 979510000.0,
+    "sensor": "CMG-6T, 30s-100Hz, 2400 V/m/s-DM-24 Mk3 Fixed Gain",
+    "desde": "2024-09-23"
+   },
+   "aceleracion": null,
+   "hoy": false,
+   "archivo": {
+    "2026-11-11T15:00:00": [],
+    "2026-10-13T15:00:00": [
+     "00.HHZ"
+    ],
+    "2026-08-10T12:35:00": [
+     "00.HHZ"
+    ]
+   }
+  },
+  "GUY2C": {
+   "lat": 5.224167,
+   "lon": -75.364667,
+   "elev": 3605.0,
+   "sitio": "Villamaria, Caldas, Colombia",
+   "km_medellin": 116,
+   "velocidad": {
+    "ubicacion": "00",
+    "canal": "HHZ",
+    "hz": 100.0,
+    "sensibilidad": 811475000.0,
+    "sensor": "CMG-3T, 120s to 100Hz, 2000 V/m/s-Guralp Minimus",
+    "desde": "2026-02-26"
+   },
+   "aceleracion": {
+    "ubicacion": "10",
+    "canal": "HNZ",
+    "hz": 200.0,
+    "sensibilidad": 424778.0,
+    "sensor": "GEObit GEO-A200, DC-200 Hz, 2 clip level, 40Vp ful",
+    "desde": "2026-02-26"
+   },
+   "hoy": false,
+   "archivo": {
+    "2026-11-11T15:00:00": [
+     "00.HHZ",
+     "10.HNZ"
+    ],
+    "2026-10-13T15:00:00": [
+     "00.HHZ",
+     "10.HNZ"
+    ],
+    "2026-08-10T12:35:00": [
+     "00.HHZ",
+     "10.HNZ"
+    ]
+   }
+  },
+  "HEL": {
+   "lat": 6.1909,
+   "lon": -75.529,
+   "elev": 2857.0,
+   "sitio": "Santa Helena, Medellin, Colombia",
+   "km_medellin": 8,
+   "velocidad": {
+    "ubicacion": "00",
+    "canal": "HHZ",
+    "hz": 100.0,
+    "sensibilidad": 994013000.0,
+    "sensor": "CMG-3ESP, 120 s, 2000 V/m/s-Q330SR, gain 1, 100 sp",
+    "desde": "2011-06-18"
+   },
+   "aceleracion": null,
+   "hoy": true,
+   "archivo": {
+    "2026-11-11T15:00:00": [
+     "00.HHZ"
+    ],
+    "2026-10-13T15:00:00": [
+     "00.HHZ"
+    ],
+    "2026-08-10T12:35:00": [
+     "00.HHZ"
+    ]
+   }
+  },
+  "HI5C": {
+   "lat": 7.15266,
+   "lon": -75.65836,
+   "elev": 840.0,
+   "sitio": "Hidroituango, Antioquia, Colombia",
+   "km_medellin": 101,
+   "velocidad": {
+    "ubicacion": "00",
+    "canal": "HHZ",
+    "hz": 100.0,
+    "sensibilidad": 835568000.0,
+    "sensor": "RT151B, 120 s, 2000 V/m/s-Q330SR, gain 1, 100 sps,",
+    "desde": "2018-05-29"
+   },
+   "aceleracion": null,
+   "hoy": false,
+   "archivo": {
+    "2026-11-11T15:00:00": [],
+    "2026-10-13T15:00:00": [],
+    "2026-08-10T12:35:00": []
+   }
+  },
+  "HI8C": {
+   "lat": 7.12551,
+   "lon": -75.6802,
+   "elev": 902.0,
+   "sitio": "Hidroituango, Antioquia, Colombia",
+   "km_medellin": 98,
+   "velocidad": {
+    "ubicacion": "00",
+    "canal": "HHZ",
+    "hz": 100.0,
+    "sensibilidad": 726884000.0,
+    "sensor": "RT151A, 60 s, 2000 V/m/s-RT130S, gain 1, 100 sps",
+    "desde": "2020-03-06"
+   },
+   "aceleracion": null,
+   "hoy": false,
+   "archivo": {
+    "2026-11-11T15:00:00": [],
+    "2026-10-13T15:00:00": [],
+    "2026-08-10T12:35:00": []
+   }
+  },
+  "IBA1C": {
+   "lat": 4.447,
+   "lon": -75.235,
+   "elev": 1289.0,
+   "sitio": "Ibague, Tolima, Colombia",
+   "km_medellin": 204,
+   "velocidad": null,
+   "aceleracion": {
+    "ubicacion": "10",
+    "canal": "HNZ",
+    "hz": 200.0,
+    "sensibilidad": 424778.0,
+    "sensor": "GEObit GEO-A200, DC-200 Hz, 2 clip level, 40Vp ful",
+    "desde": "2026-02-23"
+   },
+   "hoy": false,
+   "archivo": {
+    "2026-11-11T15:00:00": [],
+    "2026-10-13T15:00:00": [
+     "10.HNZ"
+    ],
+    "2026-08-10T12:35:00": [
+     "10.HNZ"
+    ]
+   }
+  },
+  "JAMC": {
+   "lat": 3.2148,
+   "lon": -76.67345,
+   "elev": 1760.0,
+   "sitio": "Jamundi, Valle del Cauca, Colombia",
+   "km_medellin": 359,
+   "velocidad": {
+    "ubicacion": "00",
+    "canal": "HHZ",
+    "hz": 100.0,
+    "sensibilidad": 622928000.0,
+    "sensor": "STS-2, 120 s, 1500 V/m/s, generation 3 electronics",
+    "desde": "2016-12-16"
+   },
+   "aceleracion": {
+    "ubicacion": "10",
+    "canal": "HNZ",
+    "hz": 200.0,
+    "sensibilidad": 426974.0,
+    "sensor": "CMG-5T, DC_100 s,  0.255 V/m/s**2, 4g clip level,",
+    "desde": "2016-12-16"
+   },
+   "hoy": false,
+   "archivo": {
+    "2026-11-11T15:00:00": [
+     "00.HHZ",
+     "10.HNZ"
+    ],
+    "2026-10-13T15:00:00": [
+     "00.HHZ",
+     "10.HNZ"
+    ],
+    "2026-08-10T12:35:00": [
+     "00.HHZ",
+     "10.HNZ"
+    ]
+   }
+  },
+  "LCBC": {
+   "lat": 8.857167,
+   "lon": -76.367667,
+   "elev": 75.0,
+   "sitio": "Los Cordobas, Cordoba, Colombia",
+   "km_medellin": 303,
+   "velocidad": {
+    "ubicacion": "00",
+    "canal": "HHZ",
+    "hz": 100.0,
+    "sensibilidad": 625853000.0,
+    "sensor": "STS-2, 120 s, 1500 V/m/s, generation 3 electronics",
+    "desde": "2017-07-22"
+   },
+   "aceleracion": null,
+   "hoy": false,
+   "archivo": {
+    "2026-11-11T15:00:00": [],
+    "2026-10-13T15:00:00": [],
+    "2026-08-10T12:35:00": [
+     "00.HHZ"
+    ]
+   }
+  },
+  "LL8C": {
+   "lat": 9.339196,
+   "lon": -73.796899,
+   "elev": 58.0,
+   "sitio": "Chimichagua, Cesar, Colombia",
+   "km_medellin": 395,
+   "velocidad": {
+    "ubicacion": "30",
+    "canal": "HHZ",
+    "hz": 100.0,
+    "sensibilidad": 808298000.0,
+    "sensor": "CMG40T, 60 s, 2000 V/m/s-Guralp, Minimus",
+    "desde": "2023-09-28"
+   },
+   "aceleracion": null,
+   "hoy": false,
+   "archivo": {
+    "2026-11-11T15:00:00": [],
+    "2026-10-13T15:00:00": [
+     "30.HHZ"
+    ],
+    "2026-08-10T12:35:00": [
+     "30.HHZ"
+    ]
+   }
+  },
+  "MACC": {
+   "lat": 2.145167,
+   "lon": -73.847667,
+   "elev": 283.0,
+   "sitio": "La Macarena, Meta, Colombia",
+   "km_medellin": 494,
+   "velocidad": {
+    "ubicacion": "00",
+    "canal": "HHZ",
+    "hz": 100.0,
+    "sensibilidad": 837156000.0,
+    "sensor": "RT151, 120 s, 2000 V/m/s-Q330SR, gain 1, 100 sps,",
+    "desde": "2026-05-16"
+   },
+   "aceleracion": {
+    "ubicacion": "10",
+    "canal": "HNZ",
+    "hz": 200.0,
+    "sensibilidad": 427694.0,
+    "sensor": "Episensor, DC to >200 Hz,  20V differential full s",
+    "desde": "2026-05-16"
+   },
+   "hoy": false,
+   "archivo": {
+    "2026-11-11T15:00:00": [
+     "00.HHZ",
+     "10.HNZ"
+    ],
+    "2026-10-13T15:00:00": [
+     "00.HHZ",
+     "10.HNZ"
+    ],
+    "2026-08-10T12:35:00": [
+     "00.HHZ",
+     "10.HNZ"
+    ]
+   }
+  },
+  "MAL": {
+   "lat": 4.01,
+   "lon": -77.3318,
+   "elev": 112.0,
+   "sitio": "Bahia Malaga, Valle del Cauca, Colombia",
+   "km_medellin": 316,
+   "velocidad": {
+    "ubicacion": "00",
+    "canal": "HHZ",
+    "hz": 100.0,
+    "sensibilidad": 840618000.0,
+    "sensor": "RTcolt, 120 s, 2000 V/m/s-Q330SR, gain 1, 100 sps,",
+    "desde": "2025-08-31"
+   },
+   "aceleracion": {
+    "ubicacion": "10",
+    "canal": "HNZ",
+    "hz": 200.0,
+    "sensibilidad": 427694.0,
+    "sensor": "Episensor, DC to >200 Hz,  20V differential full s",
+    "desde": "2023-06-20"
+   },
+   "hoy": false,
+   "archivo": {
+    "2026-11-11T15:00:00": [
+     "00.HHZ",
+     "10.HNZ",
+     "20.EHZ"
+    ],
+    "2026-10-13T15:00:00": [
+     "00.HHZ",
+     "10.HNZ",
+     "20.EHZ"
+    ],
+    "2026-08-10T12:35:00": [
+     "00.HHZ",
+     "10.HNZ",
+     "20.EHZ"
+    ]
+   }
+  },
+  "MAN1C": {
+   "lat": 5.071472,
+   "lon": -75.524397,
+   "elev": 2199.0,
+   "sitio": "Manizales, Caldas, Colombia",
+   "km_medellin": 131,
+   "velocidad": null,
+   "aceleracion": {
+    "ubicacion": "10",
+    "canal": "HNZ",
+    "hz": 200.0,
+    "sensibilidad": 425915.0,
+    "sensor": "0",
+    "desde": "2019-02-25"
+   },
+   "hoy": false,
+   "archivo": {
+    "2026-11-11T15:00:00": [
+     "10.HNZ"
+    ],
+    "2026-10-13T15:00:00": [
+     "10.HNZ"
+    ],
+    "2026-08-10T12:35:00": [
+     "10.HNZ"
+    ]
+   }
+  },
+  "MARO": {
+   "lat": 2.8425,
+   "lon": -75.9545,
+   "elev": 2207.0,
+   "sitio": "Volcan Nevado del Huila, Cauca, Colombia",
+   "km_medellin": 381,
+   "velocidad": {
+    "ubicacion": "00",
+    "canal": "HHZ",
+    "hz": 100.0,
+    "sensibilidad": 714666000.0,
+    "sensor": "60",
+    "desde": "2013-10-26"
+   },
+   "aceleracion": null,
+   "hoy": false,
+   "archivo": {
+    "2026-11-11T15:00:00": [],
+    "2026-10-13T15:00:00": [],
+    "2026-08-10T12:35:00": []
+   }
+  },
+  "MEDEC": {
+   "lat": 6.276,
+   "lon": -75.5893,
+   "elev": 1552.0,
+   "sitio": "Medellin, Antioquia, Colombia",
+   "km_medellin": 4,
+   "velocidad": null,
+   "aceleracion": {
+    "ubicacion": "10",
+    "canal": "HNZ",
+    "hz": 200.0,
+    "sensibilidad": 408000.0,
+    "sensor": "Titan, DC to 430 Hz, 20V differential full scale v",
+    "desde": "2016-11-27"
+   },
+   "hoy": false,
+   "archivo": {
+    "2026-11-11T15:00:00": [],
+    "2026-10-13T15:00:00": [
+     "10.HNZ"
+    ],
+    "2026-08-10T12:35:00": []
+   }
+  },
+  "MOCC": {
+   "lat": 1.14387,
+   "lon": -76.66575,
+   "elev": 720.0,
+   "sitio": "Mocoa, Putumayo, Colombia",
+   "km_medellin": 580,
+   "velocidad": null,
+   "aceleracion": {
+    "ubicacion": "10",
+    "canal": "HNZ",
+    "hz": 200.0,
+    "sensibilidad": 427819.0,
+    "sensor": "Episensor, DC to >200 Hz,  2.5V single-ended full",
+    "desde": "2023-02-20"
+   },
+   "hoy": false,
+   "archivo": {
+    "2026-11-11T15:00:00": [
+     "10.HNZ"
+    ],
+    "2026-10-13T15:00:00": [],
+    "2026-08-10T12:35:00": []
+   }
+  },
+  "MRND": {
+   "lat": 6.99236,
+   "lon": -76.77692,
+   "elev": 24.0,
+   "sitio": "Murindo, Antioquia, Colombia",
+   "km_medellin": 157,
+   "velocidad": null,
+   "aceleracion": {
+    "ubicacion": "10",
+    "canal": "HNZ",
+    "hz": 200.0,
+    "sensibilidad": 427819.0,
+    "sensor": "Episensor, DC to >200 Hz,  2.5V single-ended full",
+    "desde": "2022-09-03"
+   },
+   "hoy": false,
+   "archivo": {
+    "2026-11-11T15:00:00": [],
+    "2026-10-13T15:00:00": [],
+    "2026-08-10T12:35:00": []
+   }
+  },
+  "MUAC": {
+   "lat": 6.98951,
+   "lon": -76.6971,
+   "elev": 67.0,
+   "sitio": "Murindo, Antioquia, Colombia",
+   "km_medellin": 150,
+   "velocidad": null,
+   "aceleracion": {
+    "ubicacion": "10",
+    "canal": "HNZ",
+    "hz": 200.0,
+    "sensibilidad": 427819.0,
+    "sensor": "Episensor, DC to >200 Hz,  2.5V single-ended full",
+    "desde": "2023-11-23"
+   },
+   "hoy": false,
+   "archivo": {
+    "2026-11-11T15:00:00": [],
+    "2026-10-13T15:00:00": [
+     "10.HNZ"
+    ],
+    "2026-08-10T12:35:00": [
+     "10.HNZ"
+    ]
+   }
+  },
+  "NIDM": {
+   "lat": 4.661,
+   "lon": -75.321,
+   "elev": 4740.7,
+   "sitio": "Nido de Aguila, Nevado del Tolima, Colombia",
+   "km_medellin": 178,
+   "velocidad": {
+    "ubicacion": "",
+    "canal": "HHZ",
+    "hz": 100.0,
+    "sensibilidad": 299444000.0,
+    "sensor": "Trillium Compact, 120 s, 754 V/m/s-Centaur, 40 vpp",
+    "desde": "2019-07-27"
+   },
+   "aceleracion": null,
+   "hoy": false,
+   "archivo": {
+    "2026-11-11T15:00:00": [
+     ".HHZ"
+    ],
+    "2026-10-13T15:00:00": [
+     ".HHZ"
+    ],
+    "2026-08-10T12:35:00": [
+     ".HHZ"
+    ]
+   }
+  },
+  "NIZA": {
+   "lat": 5.057778,
+   "lon": -75.47075,
+   "elev": 2240.0,
+   "sitio": "Barrio Niza, Manizales, Caldas",
+   "km_medellin": 133,
+   "velocidad": null,
+   "aceleracion": {
+    "ubicacion": "10",
+    "canal": "HNZ",
+    "hz": 200.0,
+    "sensibilidad": 424778.0,
+    "sensor": "GEObit GEO-A200, DC-200 Hz, 2 clip level, 40Vp ful",
+    "desde": "2026-02-22"
+   },
+   "hoy": false,
+   "archivo": {
+    "2026-11-11T15:00:00": [],
+    "2026-10-13T15:00:00": [],
+    "2026-08-10T12:35:00": [
+     "10.HNZ"
+    ]
+   }
+  },
+  "NOR": {
+   "lat": 5.5635,
+   "lon": -74.869167,
+   "elev": 536.0,
+   "sitio": "Norcasia, Caldas, Colombia",
+   "km_medellin": 108,
+   "velocidad": {
+    "ubicacion": "00",
+    "canal": "HHZ",
+    "hz": 100.0,
+    "sensibilidad": 811475000.0,
+    "sensor": "CMG-3T, 120s to 100Hz, 2000 V/m/s-Guralp Minimus",
+    "desde": "2026-03-11"
+   },
+   "aceleracion": {
+    "ubicacion": "10",
+    "canal": "HNZ",
+    "hz": 200.0,
+    "sensibilidad": 424778.0,
+    "sensor": "GEObit GEO-A200, DC-200 Hz, 2 clip level, 40Vp ful",
+    "desde": "2026-03-11"
+   },
+   "hoy": false,
+   "archivo": {
+    "2026-11-11T15:00:00": [
+     "00.HHZ",
+     "10.HNZ"
+    ],
+    "2026-10-13T15:00:00": [
+     "00.HHZ",
+     "10.HNZ"
+    ],
+    "2026-08-10T12:35:00": [
+     "00.HHZ",
+     "10.HNZ"
+    ]
+   }
+  },
+  "OCA": {
+   "lat": 8.23993,
+   "lon": -73.31938,
+   "elev": 1233.0,
+   "sitio": "Ocana, Norte de Santander, Colombia",
+   "km_medellin": 332,
+   "velocidad": {
+    "ubicacion": "00",
+    "canal": "HHZ",
+    "hz": 100.0,
+    "sensibilidad": 837757000.0,
+    "sensor": "RTcolt, 120 s, 2000 V/m/s-Q330SR, gain 1, 100 sps,",
+    "desde": "2022-12-08"
+   },
+   "aceleracion": {
+    "ubicacion": "10",
+    "canal": "HNZ",
+    "hz": 200.0,
+    "sensibilidad": 427694.0,
+    "sensor": "Episensor, DC to >200 Hz,  20V differential full s",
+    "desde": "2018-06-22"
+   },
+   "hoy": true,
+   "archivo": {
+    "2026-11-11T15:00:00": [
+     "00.HHZ",
+     "10.HNZ"
+    ],
+    "2026-10-13T15:00:00": [
+     "00.HHZ",
+     "10.HNZ"
+    ],
+    "2026-08-10T12:35:00": [
+     "00.HHZ",
+     "10.HNZ"
+    ]
+   }
+  },
+  "ORTC": {
+   "lat": 3.909,
+   "lon": -75.246,
+   "elev": 446.0,
+   "sitio": "Ortega, Tolima, Colombia",
+   "km_medellin": 262,
+   "velocidad": {
+    "ubicacion": "00",
+    "canal": "HHZ",
+    "hz": 100.0,
+    "sensibilidad": 497561000.0,
+    "sensor": "Trillium 240, generation 2, 240 s, 1189 V/m/s-Q330",
+    "desde": "2017-04-04"
+   },
+   "aceleracion": {
+    "ubicacion": "10",
+    "canal": "HNZ",
+    "hz": 200.0,
+    "sensibilidad": 424778.0,
+    "sensor": "GEObit GEO-A200, DC-200 Hz, 2 clip level, 40Vp ful",
+    "desde": "2026-06-29"
+   },
+   "hoy": false,
+   "archivo": {
+    "2026-11-11T15:00:00": [
+     "00.HHZ",
+     "01.HHZ",
+     "10.HNZ"
+    ],
+    "2026-10-13T15:00:00": [
+     "00.HHZ",
+     "01.HHZ",
+     "10.HNZ"
+    ],
+    "2026-08-10T12:35:00": [
+     "00.HHZ",
+     "01.HHZ",
+     "10.HNZ"
+    ]
+   }
+  },
+  "PAL": {
+   "lat": 4.905,
+   "lon": -76.283,
+   "elev": 675.0,
+   "sitio": "San Jose del Palmar, Choco, Colombia",
+   "km_medellin": 169,
+   "velocidad": {
+    "ubicacion": "00",
+    "canal": "HHZ",
+    "hz": 100.0,
+    "sensibilidad": 3377140000.0,
+    "sensor": "RTcolt, 120 s, 2000 V/m/s-Q330HR, gain 1, 100 sps,",
+    "desde": "2026-02-25"
+   },
+   "aceleracion": {
+    "ubicacion": "10",
+    "canal": "HNZ",
+    "hz": 200.0,
+    "sensibilidad": 427819.0,
+    "sensor": "Episensor, DC to >200 Hz,  2.5V single-ended full",
+    "desde": "2026-02-25"
+   },
+   "hoy": false,
+   "archivo": {
+    "2026-11-11T15:00:00": [],
+    "2026-10-13T15:00:00": [
+     "00.HHZ",
+     "10.HNZ"
+    ],
+    "2026-08-10T12:35:00": [
+     "00.HHZ",
+     "10.HNZ"
+    ]
+   }
+  },
+  "PALO": {
+   "lat": 2.62375,
+   "lon": -75.958658,
+   "elev": 2230.0,
+   "sitio": "Palma, volcan Nevado del Huila Colombia",
+   "km_medellin": 405,
+   "velocidad": {
+    "ubicacion": "00",
+    "canal": "HHZ",
+    "hz": 512000.0,
+    "sensibilidad": 116187000.0,
+    "sensor": "Trillium Compact, 120 s, 749 V/m/s-DM-24 Mk3 Fixed",
+    "desde": "2014-05-02"
+   },
+   "aceleracion": null,
+   "hoy": false,
+   "archivo": {
+    "2026-11-11T15:00:00": [],
+    "2026-10-13T15:00:00": [],
+    "2026-08-10T12:35:00": []
+   }
+  },
+  "PAM": {
+   "lat": 7.3395,
+   "lon": -72.6995,
+   "elev": 3676.0,
+   "sitio": "Pamplona, Norte de Santander, Colombia",
+   "km_medellin": 339,
+   "velocidad": {
+    "ubicacion": "20",
+    "canal": "EHZ",
+    "hz": 100.0,
+    "sensibilidad": 1082550000.0,
+    "sensor": "CMG-6T, 1s-100Hz, 2400 V/m/s-Q330SR, gain 1, 100 s",
+    "desde": "2021-12-04"
+   },
+   "aceleracion": {
+    "ubicacion": "10",
+    "canal": "HNZ",
+    "hz": 200.0,
+    "sensibilidad": 427812.0,
+    "sensor": "CMG-5T, DC_100 s,  0.255 V/m/s**2, 4g clip level,",
+    "desde": "2017-11-08"
+   },
+   "hoy": false,
+   "archivo": {
+    "2026-11-11T15:00:00": [
+     "10.HNZ",
+     "20.EHZ"
+    ],
+    "2026-10-13T15:00:00": [
+     "10.HNZ",
+     "20.EHZ"
+    ],
+    "2026-08-10T12:35:00": [
+     "10.HNZ",
+     "20.EHZ"
+    ]
+   }
+  },
+  "PAS1": {
+   "lat": 1.189,
+   "lon": -77.332,
+   "elev": 3227.0,
+   "sitio": "Pasto Obonuco, Narino",
+   "km_medellin": 596,
+   "velocidad": null,
+   "aceleracion": {
+    "ubicacion": "10",
+    "canal": "HNZ",
+    "hz": 200.0,
+    "sensibilidad": 318078.0,
+    "sensor": "DC_100",
+    "desde": "2011-07-22"
+   },
+   "hoy": false,
+   "archivo": {
+    "2026-11-11T15:00:00": [],
+    "2026-10-13T15:00:00": [],
+    "2026-08-10T12:35:00": []
+   }
+  },
+  "PAS2": {
+   "lat": 1.221,
+   "lon": -77.251,
+   "elev": 2641.0,
+   "sitio": "Pasto Corponarino, Narino",
+   "km_medellin": 589,
+   "velocidad": null,
+   "aceleracion": {
+    "ubicacion": "10",
+    "canal": "HNZ",
+    "hz": 200.0,
+    "sensibilidad": 315818.0,
+    "sensor": "DC_100",
+    "desde": "2008-10-15"
+   },
+   "hoy": false,
+   "archivo": {
+    "2026-11-11T15:00:00": [
+     "10.HNZ"
+    ],
+    "2026-10-13T15:00:00": [
+     "10.HNZ"
+    ],
+    "2026-08-10T12:35:00": []
+   }
+  },
+  "PDSC": {
+   "lat": 6.992156,
+   "lon": -73.064184,
+   "elev": 958.0,
+   "sitio": "Piedecuesta, Santander, Colombia",
+   "km_medellin": 288,
+   "velocidad": null,
+   "aceleracion": {
+    "ubicacion": "10",
+    "canal": "HNZ",
+    "hz": 200.0,
+    "sensibilidad": 417913.0,
+    "sensor": "65535",
+    "desde": "2023-04-14"
+   },
+   "hoy": false,
+   "archivo": {
+    "2026-11-11T15:00:00": [],
+    "2026-10-13T15:00:00": [
+     "10.HNZ"
+    ],
+    "2026-08-10T12:35:00": [
+     "10.HNZ"
+    ]
+   }
+  },
+  "PGA1B": {
+   "lat": 3.76811,
+   "lon": -71.57322,
+   "elev": 218.0,
+   "sitio": "Finca Malabares, Puerto Gaitan, Meta, Colombia",
+   "km_medellin": 521,
+   "velocidad": {
+    "ubicacion": "00",
+    "canal": "HHZ",
+    "hz": 100.0,
+    "sensibilidad": 296799000.0,
+    "sensor": "Trillium Compact, 120 s, 754 V/m/s-Taurus, 40 Vpp",
+    "desde": "2023-09-19"
+   },
+   "aceleracion": null,
+   "hoy": false,
+   "archivo": {
+    "2026-11-11T15:00:00": [],
+    "2026-10-13T15:00:00": [
+     "00.HHZ"
+    ],
+    "2026-08-10T12:35:00": [
+     "00.HHZ"
+    ]
+   }
+  },
+  "PGA3": {
+   "lat": 3.8984,
+   "lon": -71.56566,
+   "elev": 191.0,
+   "sitio": "Puerto Gaitan, Meta, Colombia",
+   "km_medellin": 514,
+   "velocidad": {
+    "ubicacion": "00",
+    "canal": "HHZ",
+    "hz": 100.0,
+    "sensibilidad": 301719000.0,
+    "sensor": "Trillium Compact, 120 s, 754 V/m/s-Taurus, 40 Vpp",
+    "desde": "2023-09-20"
+   },
+   "aceleracion": null,
+   "hoy": false,
+   "archivo": {
+    "2026-11-11T15:00:00": [],
+    "2026-10-13T15:00:00": [
+     "00.HHZ"
+    ],
+    "2026-08-10T12:35:00": [
+     "00.HHZ"
+    ]
+   }
+  },
+  "PGA4": {
+   "lat": 3.86362,
+   "lon": -71.42125,
+   "elev": 189.0,
+   "sitio": "Puerto Gaitan, Meta, Colombia",
+   "km_medellin": 530,
+   "velocidad": {
+    "ubicacion": "30",
+    "canal": "HHZ",
+    "hz": 100.0,
+    "sensibilidad": 807076000.0,
+    "sensor": "CMG40T, 60 s, 2000 V/m/s-Guralp, Minimus",
+    "desde": "2023-09-20"
+   },
+   "aceleracion": null,
+   "hoy": false,
+   "archivo": {
+    "2026-11-11T15:00:00": [],
+    "2026-10-13T15:00:00": [
+     "30.HHZ"
+    ],
+    "2026-08-10T12:35:00": [
+     "30.HHZ"
+    ]
+   }
+  },
+  "PGA5B": {
+   "lat": 3.77526,
+   "lon": -71.33064,
+   "elev": 177.0,
+   "sitio": "Finca Laureles, Puerto Gaitan, Meta, Colombia",
+   "km_medellin": 544,
+   "velocidad": {
+    "ubicacion": "00",
+    "canal": "HHZ",
+    "hz": 100.0,
+    "sensibilidad": 301719000.0,
+    "sensor": "Trillium Compact, 120 s, 754 V/m/s-Taurus, 40 Vpp",
+    "desde": "2022-11-08"
+   },
+   "aceleracion": null,
+   "hoy": false,
+   "archivo": {
+    "2026-11-11T15:00:00": [],
+    "2026-10-13T15:00:00": [],
+    "2026-08-10T12:35:00": []
+   }
+  },
+  "PGA6": {
+   "lat": 3.77526,
+   "lon": -71.33064,
+   "elev": 177.0,
+   "sitio": "Puerto Gaitan, Meta, Colombia",
+   "km_medellin": 544,
+   "velocidad": {
+    "ubicacion": "30",
+    "canal": "HHZ",
+    "hz": 100.0,
+    "sensibilidad": 819552000.0,
+    "sensor": "Guralp 40T, 60 s, 2000 V/m/s-Minimus, 40 Vpp",
+    "desde": "2025-10-22"
+   },
+   "aceleracion": null,
+   "hoy": false,
+   "archivo": {
+    "2026-11-11T15:00:00": [
+     "30.HHZ"
+    ],
+    "2026-10-13T15:00:00": [
+     "30.HHZ"
+    ],
+    "2026-08-10T12:35:00": [
+     "30.HHZ"
+    ]
+   }
+  },
+  "PIRM": {
+   "lat": 4.903,
+   "lon": -75.283,
+   "elev": 4473.6,
+   "sitio": "Pirana, Nevado del Ruiz, Colombia",
+   "km_medellin": 153,
+   "velocidad": {
+    "ubicacion": "00",
+    "canal": "HHZ",
+    "hz": 100.0,
+    "sensibilidad": 931209000.0,
+    "sensor": "CMG-3ESP, 120 s, 2000 V/m/s-DM-24 Mk3 Fixed Gain,",
+    "desde": "2018-08-10"
+   },
+   "aceleracion": null,
+   "hoy": false,
+   "archivo": {
+    "2026-11-11T15:00:00": [
+     "00.HHZ"
+    ],
+    "2026-10-13T15:00:00": [
+     "00.HHZ"
+    ],
+    "2026-08-10T12:35:00": [
+     "00.HHZ"
+    ]
+   }
+  },
+  "PIZC": {
+   "lat": 4.965333,
+   "lon": -77.359667,
+   "elev": 38.0,
+   "sitio": "Pizarro, Choco, Colombia",
+   "km_medellin": 244,
+   "velocidad": {
+    "ubicacion": "00",
+    "canal": "HHZ",
+    "hz": 100.0,
+    "sensibilidad": 833562000.0,
+    "sensor": "RTcolt, 120 s, 2000 V/m/s-Q330SR, gain 1, 100 sps,",
+    "desde": "2023-02-24"
+   },
+   "aceleracion": {
+    "ubicacion": "10",
+    "canal": "HNZ",
+    "hz": 200.0,
+    "sensibilidad": 213868.0,
+    "sensor": "Episensor, DC to >200 Hz,  20V differential full s",
+    "desde": "2014-09-09"
+   },
+   "hoy": false,
+   "archivo": {
+    "2026-11-11T15:00:00": [
+     "00.HHZ",
+     "10.HNZ"
+    ],
+    "2026-10-13T15:00:00": [
+     "00.HHZ",
+     "10.HNZ"
+    ],
+    "2026-08-10T12:35:00": []
+   }
+  },
+  "PLNC": {
+   "lat": 3.194433,
+   "lon": -75.645607,
+   "elev": 1229.0,
+   "sitio": "Planadas, Tolima, Colombia",
+   "km_medellin": 340,
+   "velocidad": null,
+   "aceleracion": {
+    "ubicacion": "10",
+    "canal": "HNZ",
+    "hz": 200.0,
+    "sensibilidad": 424778.0,
+    "sensor": "GEObit GEO-A200, DC-200 Hz, 2 clip level, 40Vp ful",
+    "desde": "2026-02-19"
+   },
+   "hoy": false,
+   "archivo": {
+    "2026-11-11T15:00:00": [
+     "10.HNZ"
+    ],
+    "2026-10-13T15:00:00": [
+     "10.HNZ"
+    ],
+    "2026-08-10T12:35:00": [
+     "10.HNZ"
+    ]
+   }
+  },
+  "PMCC": {
+   "lat": 1.048714,
+   "lon": -76.420255,
+   "elev": 357.0,
+   "sitio": "Piamonte, Cauca, Colombia",
+   "km_medellin": 586,
+   "velocidad": {
+    "ubicacion": "30",
+    "canal": "HHZ",
+    "hz": 100.0,
+    "sensibilidad": 808298000.0,
+    "sensor": "CMG40T, 60 s, 2000 V/m/s-Guralp, Minimus",
+    "desde": "2023-08-19"
+   },
+   "aceleracion": null,
+   "hoy": false,
+   "archivo": {
+    "2026-11-11T15:00:00": [
+     "30.HHZ"
+    ],
+    "2026-10-13T15:00:00": [
+     "30.HHZ"
+    ],
+    "2026-08-10T12:35:00": [
+     "30.HHZ"
+    ]
+   }
+  },
+  "POP2": {
+   "lat": 2.540167,
+   "lon": -76.675833,
+   "elev": 1869.0,
+   "sitio": "Popayan, Cauca, Colombia",
+   "km_medellin": 430,
+   "velocidad": {
+    "ubicacion": "00",
+    "canal": "HHZ",
+    "hz": 100.0,
+    "sensibilidad": 3353770000.0,
+    "sensor": "RT151A, 120 s, 2000 V/m/s-Q330HRS, gain 1, 100 sps",
+    "desde": "2020-02-25"
+   },
+   "aceleracion": {
+    "ubicacion": "10",
+    "canal": "HNZ",
+    "hz": 200.0,
+    "sensibilidad": 855110.0,
+    "sensor": "LK-307-115, DC to 200 Hz, 20Vp single-ended full s",
+    "desde": "2025-09-30"
+   },
+   "hoy": false,
+   "archivo": {
+    "2026-11-11T15:00:00": [
+     "00.HHZ"
+    ],
+    "2026-10-13T15:00:00": [
+     "00.HHZ"
+    ],
+    "2026-08-10T12:35:00": [
+     "00.HHZ"
+    ]
+   }
+  },
+  "PRA": {
+   "lat": 3.713833,
+   "lon": -74.886167,
+   "elev": 457.0,
+   "sitio": "Prado, Tolima, Colombia",
+   "km_medellin": 292,
+   "velocidad": {
+    "ubicacion": "00",
+    "canal": "HHZ",
+    "hz": 100.0,
+    "sensibilidad": 625853000.0,
+    "sensor": "STS-2, 120 s, 1500 V/m/s, generation 3 electronics",
+    "desde": "2008-07-11"
+   },
+   "aceleracion": null,
+   "hoy": false,
+   "archivo": {
+    "2026-11-11T15:00:00": [],
+    "2026-10-13T15:00:00": [
+     "00.HHZ"
+    ],
+    "2026-08-10T12:35:00": [
+     "00.HHZ"
+    ]
+   }
+  },
+  "PRV": {
+   "lat": 13.376167,
+   "lon": -81.3635,
+   "elev": 38.0,
+   "sitio": "Providencia, Archipielago de San Andres, Colombia",
+   "km_medellin": 1016,
+   "velocidad": {
+    "ubicacion": "00",
+    "canal": "HHZ",
+    "hz": 100.0,
+    "sensibilidad": 835815000.0,
+    "sensor": "RTcolt, 120 s, 2000 V/m/s-Q330SR, gain 1, 100 sps,",
+    "desde": "2021-08-11"
+   },
+   "aceleracion": {
+    "ubicacion": "10",
+    "canal": "HNZ",
+    "hz": 200.0,
+    "sensibilidad": 427694.0,
+    "sensor": "Episensor, DC to >200 Hz,  20V differential full s",
+    "desde": "2021-08-11"
+   },
+   "hoy": true,
+   "archivo": {
+    "2026-11-11T15:00:00": [
+     "00.HHZ",
+     "10.HNZ"
+    ],
+    "2026-10-13T15:00:00": [
+     "00.HHZ",
+     "10.HNZ"
+    ],
+    "2026-08-10T12:35:00": [
+     "00.HHZ",
+     "10.HNZ"
+    ]
+   }
+  },
+  "PTA": {
+   "lat": 7.147167,
+   "lon": -77.808333,
+   "elev": 78.0,
+   "sitio": "Punta Ardita, Choco, Colombia",
+   "km_medellin": 267,
+   "velocidad": {
+    "ubicacion": "40",
+    "canal": "HLZ",
+    "hz": 200.0,
+    "sensibilidad": 2480270.0,
+    "sensor": "Strong Motion TSM1  036, Unity Gain-Q330SR, gain 1",
+    "desde": "2026-07-28"
+   },
+   "aceleracion": {
+    "ubicacion": "10",
+    "canal": "HNZ",
+    "hz": 200.0,
+    "sensibilidad": 427694.0,
+    "sensor": "Episensor, DC to >200 Hz,  20V differential full s",
+    "desde": "2026-07-28"
+   },
+   "hoy": false,
+   "archivo": {
+    "2026-11-11T15:00:00": [
+     "10.HNZ"
+    ],
+    "2026-10-13T15:00:00": [],
+    "2026-08-10T12:35:00": [
+     "10.HNZ"
+    ]
+   }
+  },
+  "PTB1": {
+   "lat": 6.53321,
+   "lon": -74.45888,
+   "elev": 141.0,
+   "sitio": "Puerto Berrio 1, Antioquia",
+   "km_medellin": 126,
+   "velocidad": {
+    "ubicacion": "30",
+    "canal": "HHZ",
+    "hz": 100.0,
+    "sensibilidad": 301239000.0,
+    "sensor": "Trillium Compact, 20 s, 753 V/m/s-Taurus Family, 4",
+    "desde": "2026-06-24"
+   },
+   "aceleracion": null,
+   "hoy": false,
+   "archivo": {
+    "2026-11-11T15:00:00": [],
+    "2026-10-13T15:00:00": [
+     "30.HHZ"
+    ],
+    "2026-08-10T12:35:00": [
+     "30.HHZ"
+    ]
+   }
+  },
+  "PTGC": {
+   "lat": 4.199,
+   "lon": -72.133833,
+   "elev": 170.0,
+   "sitio": "Puerto Gaitan, Meta, Colombia",
+   "km_medellin": 443,
+   "velocidad": {
+    "ubicacion": "30",
+    "canal": "HHZ",
+    "hz": 100.0,
+    "sensibilidad": 833790000.0,
+    "sensor": "CMG40T, 60 s, 2000 V/m/s-Q330SR, gain 1, 100 sps,",
+    "desde": "2025-10-17"
+   },
+   "aceleracion": {
+    "ubicacion": "10",
+    "canal": "HNZ",
+    "hz": 200.0,
+    "sensibilidad": 426973.0,
+    "sensor": "CMG-5T, DC_100 s,  0.255 V/m/s**2, 4g clip level,",
+    "desde": "2025-10-17"
+   },
+   "hoy": false,
+   "archivo": {
+    "2026-11-11T15:00:00": [
+     "10.HNZ",
+     "30.HHZ"
+    ],
+    "2026-10-13T15:00:00": [
+     "10.HNZ",
+     "30.HHZ"
+    ],
+    "2026-08-10T12:35:00": [
+     "10.HNZ",
+     "30.HHZ"
+    ]
+   }
+  },
+  "PTLC": {
+   "lat": 0.1705,
+   "lon": -74.796667,
+   "elev": 240.0,
+   "sitio": "Puerto Leguizamo, Putumayo, Colombia",
+   "km_medellin": 681,
+   "velocidad": {
+    "ubicacion": "00",
+    "canal": "HHZ",
+    "hz": 100.0,
+    "sensibilidad": 475599000.0,
+    "sensor": "Trillium 240, generation 2, 240 s, 1189 V/m/s-Taur",
+    "desde": "2026-06-09"
+   },
+   "aceleracion": {
+    "ubicacion": "10",
+    "canal": "HNZ",
+    "hz": 200.0,
+    "sensibilidad": 1701180.0,
+    "sensor": "Fortis, 100 s, 1.02 V/m/s**2, 2 g clip level-Q330H",
+    "desde": "2026-06-09"
+   },
+   "hoy": false,
+   "archivo": {
+    "2026-11-11T15:00:00": [
+     "00.HHZ",
+     "10.HNZ"
+    ],
+    "2026-10-13T15:00:00": [
+     "00.HHZ",
+     "10.HNZ"
+    ],
+    "2026-08-10T12:35:00": [
+     "00.HHZ",
+     "10.HNZ"
+    ]
+   }
+  },
+  "QUBC": {
+   "lat": 5.748754,
+   "lon": -76.519086,
+   "elev": 92.0,
+   "sitio": "Quibdo, Choco, Colombia",
+   "km_medellin": 119,
+   "velocidad": {
+    "ubicacion": "00",
+    "canal": "HHZ",
+    "hz": 100.0,
+    "sensibilidad": 835068000.0,
+    "sensor": "RTcolt, 120 s, 2000 V/m/s-Q330SR, gain 1, 100 sps,",
+    "desde": "2021-11-20"
+   },
+   "aceleracion": {
+    "ubicacion": "10",
+    "canal": "HNZ",
+    "hz": 200.0,
+    "sensibilidad": 428446.0,
+    "sensor": "Episensor, DC to >200 Hz,  20V differential full s",
+    "desde": "2019-03-18"
+   },
+   "hoy": false,
+   "archivo": {
+    "2026-11-11T15:00:00": [
+     "00.HHZ",
+     "10.HNZ"
+    ],
+    "2026-10-13T15:00:00": [
+     "00.HHZ",
+     "10.HNZ"
+    ],
+    "2026-08-10T12:35:00": []
+   }
+  },
+  "RAC2C": {
+   "lat": 3.3723,
+   "lon": -76.5295,
+   "elev": 988.0,
+   "sitio": "Cali SGC, Valle",
+   "km_medellin": 337,
+   "velocidad": null,
+   "aceleracion": {
+    "ubicacion": "10",
+    "canal": "HNZ",
+    "hz": 200.0,
+    "sensibilidad": 319144.0,
+    "sensor": "DC_100",
+    "desde": "2012-10-27"
+   },
+   "hoy": false,
+   "archivo": {
+    "2026-11-11T15:00:00": [
+     "10.HNZ"
+    ],
+    "2026-10-13T15:00:00": [
+     "10.HNZ"
+    ],
+    "2026-08-10T12:35:00": [
+     "10.HNZ"
+    ]
+   }
+  },
+  "RECRC": {
+   "lat": 4.962391,
+   "lon": -75.35357,
+   "elev": 4057.0,
+   "sitio": "Villamaria, Caldas, Colombia",
+   "km_medellin": 145,
+   "velocidad": null,
+   "aceleracion": {
+    "ubicacion": "10",
+    "canal": "HNZ",
+    "hz": 200.0,
+    "sensibilidad": 424778.0,
+    "sensor": "GEObit GEO-A200, DC-200 Hz, 2 clip level, 40Vp ful",
+    "desde": "2026-02-27"
+   },
+   "hoy": false,
+   "archivo": {
+    "2026-11-11T15:00:00": [],
+    "2026-10-13T15:00:00": [
+     "10.HNZ"
+    ],
+    "2026-08-10T12:35:00": [
+     "10.HNZ"
+    ]
+   }
+  },
+  "RIO2C": {
+   "lat": 5.4211,
+   "lon": -75.7104,
+   "elev": 1958.0,
+   "sitio": "Riosucio, Caldas, Colombia",
+   "km_medellin": 93,
+   "velocidad": {
+    "ubicacion": "00",
+    "canal": "HHZ",
+    "hz": 100.0,
+    "sensibilidad": 733625000.0,
+    "sensor": "CMG-3ESP, 120 s, 2000 V/m/s-DM-24 Mk3 Fixed Gain,",
+    "desde": "2022-05-20"
+   },
+   "aceleracion": {
+    "ubicacion": "10",
+    "canal": "HNZ",
+    "hz": 200.0,
+    "sensibilidad": 424778.0,
+    "sensor": "GEObit GEO-A200, DC-200 Hz, 2 clip level, 40Vp ful",
+    "desde": "2026-02-21"
+   },
+   "hoy": false,
+   "archivo": {
+    "2026-11-11T15:00:00": [
+     "00.HHZ",
+     "10.HNZ"
+    ],
+    "2026-10-13T15:00:00": [
+     "00.HHZ",
+     "10.HNZ"
+    ],
+    "2026-08-10T12:35:00": [
+     "00.HHZ",
+     "10.HNZ"
+    ]
+   }
+  },
+  "RNCC": {
+   "lat": 13.57363,
+   "lon": -80.09181,
+   "elev": 3.0,
+   "sitio": "Cayo Roncador, San Andres y Providencia, Colombia",
+   "km_medellin": 953,
+   "velocidad": {
+    "ubicacion": "00",
+    "canal": "HHZ",
+    "hz": 100.0,
+    "sensibilidad": 836428000.0,
+    "sensor": "RT151A, 120 s, 2000 V/m/s-Q330SR, gain 1, 100 sps,",
+    "desde": "2026-08-08"
+   },
+   "aceleracion": {
+    "ubicacion": "10",
+    "canal": "HNZ",
+    "hz": 200.0,
+    "sensibilidad": 427694.0,
+    "sensor": "Episensor, DC to >200 Hz,  20V differential full s",
+    "desde": "2026-08-07"
+   },
+   "hoy": false,
+   "archivo": {
+    "2026-11-11T15:00:00": [
+     "00.HHZ",
+     "10.HNZ"
+    ],
+    "2026-10-13T15:00:00": [
+     "00.HHZ",
+     "10.HNZ"
+    ],
+    "2026-08-10T12:35:00": [
+     "00.HHZ",
+     "10.HNZ"
+    ]
+   }
+  },
+  "ROSC": {
+   "lat": 4.844869,
+   "lon": -74.321203,
+   "elev": 2987.0,
+   "sitio": "El Rosal, Cundinamarca, Colombia",
+   "km_medellin": 208,
+   "velocidad": {
+    "ubicacion": "",
+    "canal": "BHZ",
+    "hz": 40.0,
+    "sensibilidad": 2084330000.0,
+    "sensor": "CMG-3T, 120s to 50Hz, 1500 V/m/s-DM-24 Mk3 Variabl",
+    "desde": "2025-04-09"
+   },
+   "aceleracion": {
+    "ubicacion": "10",
+    "canal": "HNZ",
+    "hz": 200.0,
+    "sensibilidad": 328856.0,
+    "sensor": "CMG-5T, DC_100 s,  0.255 V/m/s**2, 4g clip level,",
+    "desde": "2018-09-07"
+   },
+   "hoy": false,
+   "archivo": {
+    "2026-11-11T15:00:00": [
+     ".BHZ"
+    ],
+    "2026-10-13T15:00:00": [
+     ".BHZ",
+     "10.HNZ"
+    ],
+    "2026-08-10T12:35:00": [
+     ".BHZ"
+    ]
+   }
+  },
+  "RUS": {
+   "lat": 5.8925,
+   "lon": -73.083167,
+   "elev": 3697.0,
+   "sitio": "La Rusia, Boyaca, Colombia",
+   "km_medellin": 277,
+   "velocidad": {
+    "ubicacion": "00",
+    "canal": "HHZ",
+    "hz": 100.0,
+    "sensibilidad": 488968000.0,
+    "sensor": "Trillium 240, generation 2, 240 s, 1168 V/m/s-Q330",
+    "desde": "2014-03-17"
+   },
+   "aceleracion": null,
+   "hoy": true,
+   "archivo": {
+    "2026-11-11T15:00:00": [
+     "00.HHZ"
+    ],
+    "2026-10-13T15:00:00": [
+     "00.HHZ"
+    ],
+    "2026-08-10T12:35:00": [
+     "00.HHZ"
+    ]
+   }
+  },
+  "SAIC": {
+   "lat": 12.53718,
+   "lon": -81.71198,
+   "elev": 31.0,
+   "sitio": "Isla de San Andres, Colombia",
+   "km_medellin": 971,
+   "velocidad": {
+    "ubicacion": "00",
+    "canal": "HHZ",
+    "hz": 100.0,
+    "sensibilidad": 987908000.0,
+    "sensor": "CMG-3ESP, 120 s, 2000 V/m/s-Q330SR, gain 1, 100 sp",
+    "desde": "2018-11-16"
+   },
+   "aceleracion": {
+    "ubicacion": "10",
+    "canal": "HNZ",
+    "hz": 200.0,
+    "sensibilidad": 427694.0,
+    "sensor": "Episensor, DC to >200 Hz,  20V differential full s",
+    "desde": "2020-11-29"
+   },
+   "hoy": false,
+   "archivo": {
+    "2026-11-11T15:00:00": [
+     "00.HHZ",
+     "10.HNZ"
+    ],
+    "2026-10-13T15:00:00": [
+     "00.HHZ",
+     "10.HNZ"
+    ],
+    "2026-08-10T12:35:00": [
+     "00.HHZ",
+     "10.HNZ"
+    ]
+   }
+  },
+  "SALM": {
+   "lat": 4.46,
+   "lon": -75.399,
+   "elev": 2208.3,
+   "sitio": "San Lorenzo, Volcan Cerro Machin, Colombia",
+   "km_medellin": 200,
+   "velocidad": {
+    "ubicacion": "",
+    "canal": "ELZ",
+    "hz": 100.0,
+    "sensibilidad": 871107000.0,
+    "sensor": "CMG-6T, 1s-100Hz, 2400 V/m/s-RT130S, gain 1, 100 s",
+    "desde": "2016-05-03"
+   },
+   "aceleracion": null,
+   "hoy": false,
+   "archivo": {
+    "2026-11-11T15:00:00": [],
+    "2026-10-13T15:00:00": [],
+    "2026-08-10T12:35:00": []
+   }
+  },
+  "SCLC": {
+   "lat": 8.769639,
+   "lon": -75.690444,
+   "elev": 56.0,
+   "sitio": "San Carlos, Cordoba, Colombia",
+   "km_medellin": 281,
+   "velocidad": {
+    "ubicacion": "00",
+    "canal": "HHZ",
+    "hz": 100.0,
+    "sensibilidad": 838596000.0,
+    "sensor": "RTcolt, 120 s, 2000 V/m/s-Q330SR, gain 1, 100 sps,",
+    "desde": "2025-02-18"
+   },
+   "aceleracion": {
+    "ubicacion": "10",
+    "canal": "HNZ",
+    "hz": 200.0,
+    "sensibilidad": 408000.0,
+    "sensor": "Titan, DC to 430 Hz, 20V differential full scale v",
+    "desde": "2026-06-25"
+   },
+   "hoy": false,
+   "archivo": {
+    "2026-11-11T15:00:00": [
+     "00.HHZ",
+     "10.HNZ"
+    ],
+    "2026-10-13T15:00:00": [
+     "00.HHZ",
+     "10.HNZ"
+    ],
+    "2026-08-10T12:35:00": [
+     "00.HHZ",
+     "10.HNZ"
+    ]
+   }
+  },
+  "SERC": {
+   "lat": 14.28628,
+   "lon": -80.36491,
+   "elev": 0.0,
+   "sitio": "Banco Serrana, San Andres y Providencia, Colombia",
+   "km_medellin": 1036,
+   "velocidad": {
+    "ubicacion": "00",
+    "canal": "HHZ",
+    "hz": 100.0,
+    "sensibilidad": 620012000.0,
+    "sensor": "STS-2, 120 s, 1500 V/m/s, generation 3 electronics",
+    "desde": "2019-07-06"
+   },
+   "aceleracion": null,
+   "hoy": false,
+   "archivo": {
+    "2026-11-11T15:00:00": [],
+    "2026-10-13T15:00:00": [],
+    "2026-08-10T12:35:00": []
+   }
+  },
+  "SJC": {
+   "lat": 9.896667,
+   "lon": -75.1795,
+   "elev": 596.0,
+   "sitio": "San Jacinto, Bolivar, Colombia",
+   "km_medellin": 408,
+   "velocidad": {
+    "ubicacion": "00",
+    "canal": "HHZ",
+    "hz": 100.0,
+    "sensibilidad": 836659000.0,
+    "sensor": "RT151, 120 s, 2000 V/m/s-Q330SR, gain 1, 100 sps,",
+    "desde": "2013-03-20"
+   },
+   "aceleracion": {
+    "ubicacion": "10",
+    "canal": "HNZ",
+    "hz": 200.0,
+    "sensibilidad": 427812.0,
+    "sensor": "CMG-5T, DC_100 s,  0.255 V/m/s**2, 4g clip level,",
+    "desde": "2016-12-02"
+   },
+   "hoy": false,
+   "archivo": {
+    "2026-11-11T15:00:00": [],
+    "2026-10-13T15:00:00": [],
+    "2026-08-10T12:35:00": [
+     "00.HHZ",
+     "10.HNZ"
+    ]
+   }
+  },
+  "SJUM": {
+   "lat": 4.95,
+   "lon": -75.569,
+   "elev": 2147.5,
+   "sitio": "San Julian, Villamaria, Caldas",
+   "km_medellin": 144,
+   "velocidad": {
+    "ubicacion": "",
+    "canal": "HHZ",
+    "hz": 100.0,
+    "sensibilidad": 235058000.0,
+    "sensor": "Trillium Compact, 120 s, 754 V/m/s-DM-24 Mk3 Fixed",
+    "desde": "2015-09-22"
+   },
+   "aceleracion": null,
+   "hoy": false,
+   "archivo": {
+    "2026-11-11T15:00:00": [],
+    "2026-10-13T15:00:00": [],
+    "2026-08-10T12:35:00": []
+   }
+  },
+  "SLNT": {
+   "lat": 4.636944,
+   "lon": -75.570278,
+   "elev": 1990.0,
+   "sitio": "Salento, Quindio, Colombia",
+   "km_medellin": 179,
+   "velocidad": null,
+   "aceleracion": {
+    "ubicacion": "10",
+    "canal": "HNZ",
+    "hz": 200.0,
+    "sensibilidad": 424778.0,
+    "sensor": "GEObit GEO-A200, DC-200 Hz, 2 clip level, 40Vp ful",
+    "desde": "2026-07-22"
+   },
+   "hoy": false,
+   "archivo": {
+    "2026-11-11T15:00:00": [
+     "10.HNZ"
+    ],
+    "2026-10-13T15:00:00": [
+     "10.HNZ"
+    ],
+    "2026-08-10T12:35:00": [
+     "10.HNZ"
+    ]
+   }
+  },
+  "SMAR": {
+   "lat": 11.163833,
+   "lon": -74.2245,
+   "elev": 122.0,
+   "sitio": "Santa Marta, Magdalena, Colombia",
+   "km_medellin": 566,
+   "velocidad": {
+    "ubicacion": "00",
+    "canal": "HHZ",
+    "hz": 100.0,
+    "sensibilidad": 624494000.0,
+    "sensor": "STS-2, 120 s, 1500 V/m/s, generation 1 electronics",
+    "desde": "2017-07-05"
+   },
+   "aceleracion": {
+    "ubicacion": "10",
+    "canal": "HNZ",
+    "hz": 200.0,
+    "sensibilidad": 425296.0,
+    "sensor": "CMG-5T, DC_100 s,  0.255 V/m/s**2, 4g clip level,",
+    "desde": "2018-09-24"
+   },
+   "hoy": true,
+   "archivo": {
+    "2026-11-11T15:00:00": [
+     "00.HHZ",
+     "10.HNZ"
+    ],
+    "2026-10-13T15:00:00": [
+     "00.HHZ",
+     "10.HNZ"
+    ],
+    "2026-08-10T12:35:00": [
+     "00.HHZ",
+     "10.HNZ"
+    ]
+   }
+  },
+  "SOL": {
+   "lat": 6.2265,
+   "lon": -77.408667,
+   "elev": 38.0,
+   "sitio": "Bahia Solano, Choco, Colombia",
+   "km_medellin": 204,
+   "velocidad": {
+    "ubicacion": "20",
+    "canal": "EHZ",
+    "hz": 100.0,
+    "sensibilidad": 999082000.0,
+    "sensor": "CMG-6T, 1s-100Hz, 2400 V/m/s-Q330SR, gain 1, 100 s",
+    "desde": "2021-11-09"
+   },
+   "aceleracion": {
+    "ubicacion": "10",
+    "canal": "HNZ",
+    "hz": 200.0,
+    "sensibilidad": 427686.0,
+    "sensor": "Episensor, DC to >200 Hz,  20V differential full s",
+    "desde": "2024-05-13"
+   },
+   "hoy": false,
+   "archivo": {
+    "2026-11-11T15:00:00": [
+     "10.HNZ",
+     "20.EHZ"
+    ],
+    "2026-10-13T15:00:00": [
+     "10.HNZ",
+     "20.EHZ"
+    ],
+    "2026-08-10T12:35:00": [
+     "10.HNZ",
+     "20.EHZ"
+    ]
+   }
+  },
+  "SOTO": {
+   "lat": 2.135,
+   "lon": -76.608,
+   "elev": 3795.0,
+   "sitio": "Volcan Sotara, Cauca, Colombia",
+   "km_medellin": 472,
+   "velocidad": {
+    "ubicacion": "00",
+    "canal": "HHZ",
+    "hz": 100.0,
+    "sensibilidad": 1840120000.0,
+    "sensor": "120",
+    "desde": "2018-02-07"
+   },
+   "aceleracion": null,
+   "hoy": false,
+   "archivo": {
+    "2026-11-11T15:00:00": [
+     "00.HHZ"
+    ],
+    "2026-10-13T15:00:00": [
+     "00.HHZ"
+    ],
+    "2026-08-10T12:35:00": [
+     "00.HHZ"
+    ]
+   }
+  },
+  "SPBC": {
+   "lat": 5.652167,
+   "lon": -74.072333,
+   "elev": 783.0,
+   "sitio": "San Pablo de Borbur, Boyaca, Colombia",
+   "km_medellin": 178,
+   "velocidad": {
+    "ubicacion": "00",
+    "canal": "HHZ",
+    "hz": 100.0,
+    "sensibilidad": 497561000.0,
+    "sensor": "Trillium 240, generation 2, 240 s, 1189 V/m/s-Q330",
+    "desde": "2026-06-03"
+   },
+   "aceleracion": {
+    "ubicacion": "10",
+    "canal": "HNZ",
+    "hz": 200.0,
+    "sensibilidad": 427812.0,
+    "sensor": "CMG-5T, DC_100 s,  0.255 V/m/s**2, 4g clip level,",
+    "desde": "2017-02-17"
+   },
+   "hoy": false,
+   "archivo": {
+    "2026-11-11T15:00:00": [],
+    "2026-10-13T15:00:00": [
+     "00.HHZ",
+     "10.HNZ"
+    ],
+    "2026-08-10T12:35:00": []
+   }
+  },
+  "TABC": {
+   "lat": 5.0114,
+   "lon": -74.2043,
+   "elev": 3500.0,
+   "sitio": "Cerro Tablazo, Cundinamarca, Colombia",
+   "km_medellin": 204,
+   "velocidad": {
+    "ubicacion": "20",
+    "canal": "EHZ",
+    "hz": 100.0,
+    "sensibilidad": 63118900.0,
+    "sensor": "L-4C, 1 Hz, 171 V/m/s, Rc=5500 Ohms, Rs=8905 Ohms-",
+    "desde": "2015-09-16"
+   },
+   "aceleracion": null,
+   "hoy": false,
+   "archivo": {
+    "2026-11-11T15:00:00": [],
+    "2026-10-13T15:00:00": [
+     "20.EHZ"
+    ],
+    "2026-08-10T12:35:00": [
+     "20.EHZ"
+    ]
+   }
+  },
+  "TAM": {
+   "lat": 6.435441,
+   "lon": -71.791355,
+   "elev": 462.1,
+   "sitio": "Tame, Arauca, Colombia",
+   "km_medellin": 418,
+   "velocidad": {
+    "ubicacion": "00",
+    "canal": "HHZ",
+    "hz": 100.0,
+    "sensibilidad": 838596000.0,
+    "sensor": "RTcolt, 120 s, 2000 V/m/s-Q330SR, gain 1, 100 sps,",
+    "desde": "2022-04-01"
+   },
+   "aceleracion": {
+    "ubicacion": "10",
+    "canal": "HNZ",
+    "hz": 200.0,
+    "sensibilidad": 428651.0,
+    "sensor": "CMG-5T, DC_100 s,  0.255 V/m/s**2, 4g clip level,",
+    "desde": "2022-04-02"
+   },
+   "hoy": false,
+   "archivo": {
+    "2026-11-11T15:00:00": [
+     "00.HHZ",
+     "10.HNZ"
+    ],
+    "2026-10-13T15:00:00": [
+     "00.HHZ",
+     "10.HNZ"
+    ],
+    "2026-08-10T12:35:00": [
+     "00.HHZ",
+     "10.HNZ"
+    ]
+   }
+  },
+  "TAPM": {
+   "lat": 4.45306,
+   "lon": -75.334839,
+   "elev": 2229.0,
+   "sitio": "Tapias, Volcan Machin, Colombia",
+   "km_medellin": 201,
+   "velocidad": {
+    "ubicacion": "00",
+    "canal": "HHZ",
+    "hz": 100.0,
+    "sensibilidad": 233171000.0,
+    "sensor": "Trillium Compact, 120 s, 754 V/m/s-DM-24 Mk3 Fixed",
+    "desde": "2014-02-20"
+   },
+   "aceleracion": null,
+   "hoy": false,
+   "archivo": {
+    "2026-11-11T15:00:00": [],
+    "2026-10-13T15:00:00": [],
+    "2026-08-10T12:35:00": []
+   }
+  },
+  "TOCM": {
+   "lat": 4.535,
+   "lon": -75.422,
+   "elev": 2517.1,
+   "sitio": "Toche, Volcan Cerro Machin, Colombia",
+   "km_medellin": 191,
+   "velocidad": {
+    "ubicacion": "",
+    "canal": "HHZ",
+    "hz": 100.0,
+    "sensibilidad": 612944000.0,
+    "sensor": "CMG-3ESP, 120 s, 2000 V/m/s-DM-24 Mk3 Fixed Gain,",
+    "desde": "2017-02-08"
+   },
+   "aceleracion": null,
+   "hoy": false,
+   "archivo": {
+    "2026-11-11T15:00:00": [],
+    "2026-10-13T15:00:00": [],
+    "2026-08-10T12:35:00": []
+   }
+  },
+  "TOL": {
+   "lat": 4.585333,
+   "lon": -75.320333,
+   "elev": 2577.0,
+   "sitio": "Ibague, Tolima, Colombia",
+   "km_medellin": 187,
+   "velocidad": {
+    "ubicacion": "00",
+    "canal": "HHZ",
+    "hz": 100.0,
+    "sensibilidad": 811475000.0,
+    "sensor": "CMG-3T, 120s to 100Hz, 2000 V/m/s-Guralp Minimus",
+    "desde": "2026-07-15"
+   },
+   "aceleracion": {
+    "ubicacion": "10",
+    "canal": "HNZ",
+    "hz": 200.0,
+    "sensibilidad": 424778.0,
+    "sensor": "GEObit GEO-A200, DC-200 Hz, 2 clip level, 40Vp ful",
+    "desde": "2026-07-15"
+   },
+   "hoy": false,
+   "archivo": {
+    "2026-11-11T15:00:00": [
+     "00.HHZ",
+     "10.HNZ"
+    ],
+    "2026-10-13T15:00:00": [
+     "00.HHZ",
+     "10.HNZ"
+    ],
+    "2026-08-10T12:35:00": [
+     "00.HHZ",
+     "10.HNZ"
+    ]
+   }
+  },
+  "TOLM": {
+   "lat": 4.94,
+   "lon": -75.398,
+   "elev": 3793.1,
+   "sitio": "Tolda Fria, Nevado del Ruiz, Colombia",
+   "km_medellin": 147,
+   "velocidad": {
+    "ubicacion": "",
+    "canal": "ELZ",
+    "hz": 100.0,
+    "sensibilidad": 745111000.0,
+    "sensor": "CMG-6T, 1s-100Hz, 2400 V/m/s-DM-24 Mk3 Fixed Gain,",
+    "desde": "2016-05-03"
+   },
+   "aceleracion": null,
+   "hoy": false,
+   "archivo": {
+    "2026-11-11T15:00:00": [],
+    "2026-10-13T15:00:00": [],
+    "2026-08-10T12:35:00": []
+   }
+  },
+  "TUM": {
+   "lat": 1.823667,
+   "lon": -78.72667,
+   "elev": 50.0,
+   "sitio": "Tumaco, Narino, Colombia",
+   "km_medellin": 604,
+   "velocidad": {
+    "ubicacion": "00",
+    "canal": "HHZ",
+    "hz": 100.0,
+    "sensibilidad": 627316000.0,
+    "sensor": "STS-2.5, 120s, 1500 V/m/s-Q330SR, gain 1, 100 sps,",
+    "desde": "2017-09-19"
+   },
+   "aceleracion": {
+    "ubicacion": "10",
+    "canal": "HNZ",
+    "hz": 200.0,
+    "sensibilidad": 427694.0,
+    "sensor": "Episensor, DC to >200 Hz,  20V differential full s",
+    "desde": "2014-07-03"
+   },
+   "hoy": true,
+   "archivo": {
+    "2026-11-11T15:00:00": [],
+    "2026-10-13T15:00:00": [
+     "00.HHZ",
+     "10.HNZ"
+    ],
+    "2026-08-10T12:35:00": []
+   }
+  },
+  "TUM3C": {
+   "lat": 1.824,
+   "lon": -78.745,
+   "elev": 14.0,
+   "sitio": "Tumaco Armada, Narino, Colombia",
+   "km_medellin": 605,
+   "velocidad": null,
+   "aceleracion": {
+    "ubicacion": "10",
+    "canal": "HNZ",
+    "hz": 200.0,
+    "sensibilidad": 316600.0,
+    "sensor": "CMG-5T, DC_100 s,  0.255 V/m/s**2, 4g clip level,",
+    "desde": "2024-05-11"
+   },
+   "hoy": false,
+   "archivo": {
+    "2026-11-11T15:00:00": [],
+    "2026-10-13T15:00:00": [
+     "10.HNZ",
+     "11.HNZ"
+    ],
+    "2026-08-10T12:35:00": []
+   }
+  },
+  "URE": {
+   "lat": 7.751667,
+   "lon": -75.532667,
+   "elev": 251.0,
+   "sitio": "San Jose de Ure, Cordoba, Colombia",
+   "km_medellin": 167,
+   "velocidad": {
+    "ubicacion": "00",
+    "canal": "HHZ",
+    "hz": 100.0,
+    "sensibilidad": 838336000.0,
+    "sensor": "RTcolt, 120 s, 2000 V/m/s-Q330SR, gain 1, 100 sps,",
+    "desde": "2024-10-06"
+   },
+   "aceleracion": {
+    "ubicacion": "10",
+    "canal": "HNZ",
+    "hz": 200.0,
+    "sensibilidad": 1710770.0,
+    "sensor": "Episensor, DC to >200 Hz,  20V differential full s",
+    "desde": "2023-02-17"
+   },
+   "hoy": false,
+   "archivo": {
+    "2026-11-11T15:00:00": [
+     "00.HHZ",
+     "10.HNZ"
+    ],
+    "2026-10-13T15:00:00": [
+     "00.HHZ",
+     "10.HNZ"
+    ],
+    "2026-08-10T12:35:00": [
+     "00.HHZ",
+     "10.HNZ"
+    ]
+   }
+  },
+  "URI": {
+   "lat": 11.702,
+   "lon": -71.993,
+   "elev": 68.0,
+   "sitio": "Uribia, Guajira, Colombia",
+   "km_medellin": 722,
+   "velocidad": {
+    "ubicacion": "00",
+    "canal": "HHZ",
+    "hz": 100.0,
+    "sensibilidad": 497561000.0,
+    "sensor": "Trillium 240, generation 2, 240 s, 1189 V/m/s-Q330",
+    "desde": "2018-05-08"
+   },
+   "aceleracion": {
+    "ubicacion": "10",
+    "canal": "HNZ",
+    "hz": 200.0,
+    "sensibilidad": 427694.0,
+    "sensor": "Episensor, DC to >200 Hz,  20V differential full s",
+    "desde": "2012-02-23"
+   },
+   "hoy": true,
+   "archivo": {
+    "2026-11-11T15:00:00": [
+     "00.HHZ",
+     "10.HNZ"
+    ],
+    "2026-10-13T15:00:00": [
+     "00.HHZ",
+     "10.HNZ"
+    ],
+    "2026-08-10T12:35:00": [
+     "00.HHZ",
+     "10.HNZ"
+    ]
+   }
+  },
+  "URMC": {
+   "lat": 3.24719,
+   "lon": -74.37879,
+   "elev": 725.0,
+   "sitio": "Uribe, Meta, Colombia",
+   "km_medellin": 359,
+   "velocidad": {
+    "ubicacion": "00",
+    "canal": "HHZ",
+    "hz": 100.0,
+    "sensibilidad": 834523000.0,
+    "sensor": "RTcolt, 120 s, 2000 V/m/s-Q330SR, gain 1, 100 sps,",
+    "desde": "2022-09-27"
+   },
+   "aceleracion": {
+    "ubicacion": "10",
+    "canal": "HNZ",
+    "hz": 200.0,
+    "sensibilidad": 427694.0,
+    "sensor": "Episensor, DC to >200 Hz,  20V differential full s",
+    "desde": "2018-04-04"
+   },
+   "hoy": false,
+   "archivo": {
+    "2026-11-11T15:00:00": [
+     "00.HHZ",
+     "10.HNZ"
+    ],
+    "2026-10-13T15:00:00": [
+     "00.HHZ",
+     "10.HNZ"
+    ],
+    "2026-08-10T12:35:00": [
+     "00.HHZ",
+     "10.HNZ"
+    ]
+   }
+  },
+  "VALLC": {
+   "lat": 10.5086,
+   "lon": -73.2581,
+   "elev": 354.0,
+   "sitio": "Valledupar, Cesar",
+   "km_medellin": 537,
+   "velocidad": null,
+   "aceleracion": {
+    "ubicacion": "10",
+    "canal": "HNZ",
+    "hz": 200.0,
+    "sensibilidad": 319895.0,
+    "sensor": "CMG-5T, DC_100 s,  0.255 V/m/s**2, 4g clip level,",
+    "desde": "2022-03-01"
+   },
+   "hoy": false,
+   "archivo": {
+    "2026-11-11T15:00:00": [],
+    "2026-10-13T15:00:00": [
+     "10.HNZ"
+    ],
+    "2026-08-10T12:35:00": [
+     "10.HNZ"
+    ]
+   }
+  },
+  "VIEP": {
+   "lat": 0.9565,
+   "lon": -77.8788,
+   "elev": 4519.0,
+   "sitio": "CMG-6TD, 30s, 2394 V/m/s, CD24 MK3",
+   "km_medellin": 642,
+   "velocidad": {
+    "ubicacion": "00",
+    "canal": "HHZ",
+    "hz": 100.0,
+    "sensibilidad": 2417500000.0,
+    "sensor": "CMG-6TD, 30s, 2396 V/m/s, CD24 MK3",
+    "desde": "2012-11-29"
+   },
+   "aceleracion": null,
+   "hoy": false,
+   "archivo": {
+    "2026-11-11T15:00:00": [],
+    "2026-10-13T15:00:00": [],
+    "2026-08-10T12:35:00": []
+   }
+  },
+  "VIL": {
+   "lat": 4.112,
+   "lon": -73.6935,
+   "elev": 1109.0,
+   "sitio": "Villavicencio, Meta, Colombia",
+   "km_medellin": 315,
+   "velocidad": {
+    "ubicacion": "20",
+    "canal": "EHZ",
+    "hz": 100.0,
+    "sensibilidad": 1035990000.0,
+    "sensor": "CMG-6T, 1s-100Hz, 2400 V/m/s-Q330SR, gain 1, 100 s",
+    "desde": "2021-12-02"
+   },
+   "aceleracion": {
+    "ubicacion": "10",
+    "canal": "HNZ",
+    "hz": 200.0,
+    "sensibilidad": 1710770.0,
+    "sensor": "Episensor, DC to >200 Hz,  20V differential full s",
+    "desde": "2020-02-13"
+   },
+   "hoy": false,
+   "archivo": {
+    "2026-11-11T15:00:00": [
+     "10.HNZ",
+     "20.EHZ"
+    ],
+    "2026-10-13T15:00:00": [
+     "10.HNZ",
+     "20.EHZ"
+    ],
+    "2026-08-10T12:35:00": [
+     "10.HNZ",
+     "20.EHZ"
+    ]
+   }
+  },
+  "VMM07": {
+   "lat": 7.3601,
+   "lon": -73.8519,
+   "elev": 91.0,
+   "sitio": "Puerto Wilches, Santander, Colombia",
+   "km_medellin": 226,
+   "velocidad": {
+    "ubicacion": "00",
+    "canal": "HHZ",
+    "hz": 100.0,
+    "sensibilidad": 301719000.0,
+    "sensor": "Trillium Compact, 120 s, 754 V/m/s-Taurus, 40 Vpp",
+    "desde": "2025-05-22"
+   },
+   "aceleracion": null,
+   "hoy": false,
+   "archivo": {
+    "2026-11-11T15:00:00": [],
+    "2026-10-13T15:00:00": [],
+    "2026-08-10T12:35:00": [
+     "00.HHZ"
+    ]
+   }
+  },
+  "VMM10": {
+   "lat": 6.767,
+   "lon": -73.725,
+   "elev": 165.0,
+   "sitio": "El Carmen de Chucuri, Santander, Colombia",
+   "km_medellin": 211,
+   "velocidad": {
+    "ubicacion": "00",
+    "canal": "HHZ",
+    "hz": 100.0,
+    "sensibilidad": 301239000.0,
+    "sensor": "Trillium Compact, 20 s, 753 V/m/s-Taurus Family, 4",
+    "desde": "2023-06-10"
+   },
+   "aceleracion": null,
+   "hoy": false,
+   "archivo": {
+    "2026-11-11T15:00:00": [],
+    "2026-10-13T15:00:00": [],
+    "2026-08-10T12:35:00": [
+     "00.HHZ"
+    ]
+   }
+  },
+  "VMM11": {
+   "lat": 7.43796,
+   "lon": -73.57067,
+   "elev": 84.0,
+   "sitio": "Sabana de Torres, Santander",
+   "km_medellin": 257,
+   "velocidad": {
+    "ubicacion": "00",
+    "canal": "HHZ",
+    "hz": 100.0,
+    "sensibilidad": 301719000.0,
+    "sensor": "Trillium Compact, 120 s, 754 V/m/s-Taurus, 40 Vpp",
+    "desde": "2016-06-09"
+   },
+   "aceleracion": null,
+   "hoy": false,
+   "archivo": {
+    "2026-11-11T15:00:00": [],
+    "2026-10-13T15:00:00": [],
+    "2026-08-10T12:35:00": []
+   }
+  },
+  "VMM12": {
+   "lat": 8.08644,
+   "lon": -73.88861,
+   "elev": 66.0,
+   "sitio": "Simiti, Bolivar, Colombia",
+   "km_medellin": 276,
+   "velocidad": {
+    "ubicacion": "30",
+    "canal": "HHZ",
+    "hz": 100.0,
+    "sensibilidad": 301239000.0,
+    "sensor": "Trillium Compact, 20 s, 753 V/m/s-Taurus Family, 4",
+    "desde": "2026-03-19"
+   },
+   "aceleracion": null,
+   "hoy": false,
+   "archivo": {
+    "2026-11-11T15:00:00": [],
+    "2026-10-13T15:00:00": [
+     "30.HHZ"
+    ],
+    "2026-08-10T12:35:00": [
+     "30.HHZ"
+    ]
+   }
+  },
+  "VMM13": {
+   "lat": 7.56398,
+   "lon": -73.9831,
+   "elev": 102.0,
+   "sitio": "San Pablo, Bolivar",
+   "km_medellin": 228,
+   "velocidad": {
+    "ubicacion": "00",
+    "canal": "HHZ",
+    "hz": 100.0,
+    "sensibilidad": 474539000.0,
+    "sensor": "Trillium 120P, 120 s, 1201 V/m/s-Taurus Family, 40",
+    "desde": "2019-12-05"
+   },
+   "aceleracion": null,
+   "hoy": false,
+   "archivo": {
+    "2026-11-11T15:00:00": [],
+    "2026-10-13T15:00:00": [],
+    "2026-08-10T12:35:00": []
+   }
+  },
+  "VMM14": {
+   "lat": 7.2901,
+   "lon": -73.747,
+   "elev": 111.0,
+   "sitio": "Puerto Wilches, Santander, Colombia",
+   "km_medellin": 232,
+   "velocidad": {
+    "ubicacion": "00",
+    "canal": "HHZ",
+    "hz": 100.0,
+    "sensibilidad": 480399000.0,
+    "sensor": "Trillium 120P, 120 s, 1201 V/m/s-Taurus Family, 40",
+    "desde": "2022-04-08"
+   },
+   "aceleracion": null,
+   "hoy": false,
+   "archivo": {
+    "2026-11-11T15:00:00": [],
+    "2026-10-13T15:00:00": [],
+    "2026-08-10T12:35:00": []
+   }
+  },
+  "VMM15": {
+   "lat": 7.2297,
+   "lon": -73.8324,
+   "elev": 83.0,
+   "sitio": "Puerto Wilches, Santander, Colombia",
+   "km_medellin": 220,
+   "velocidad": {
+    "ubicacion": "00",
+    "canal": "HHZ",
+    "hz": 100.0,
+    "sensibilidad": 301239000.0,
+    "sensor": "Trillium Compact, 20 s, 753 V/m/s-Taurus Family, 4",
+    "desde": "2022-04-06"
+   },
+   "aceleracion": null,
+   "hoy": false,
+   "archivo": {
+    "2026-11-11T15:00:00": [],
+    "2026-10-13T15:00:00": [],
+    "2026-08-10T12:35:00": []
+   }
+  },
+  "VMM16": {
+   "lat": 7.3171,
+   "lon": -73.9492,
+   "elev": 77.0,
+   "sitio": "Cantagallo, Bolivar, Colombia",
+   "km_medellin": 214,
+   "velocidad": {
+    "ubicacion": "00",
+    "canal": "HHZ",
+    "hz": 100.0,
+    "sensibilidad": 480399000.0,
+    "sensor": "Trillium 120P, 120 s, 1201 V/m/s-Taurus Family, 40",
+    "desde": "2022-04-07"
+   },
+   "aceleracion": null,
+   "hoy": false,
+   "archivo": {
+    "2026-11-11T15:00:00": [],
+    "2026-10-13T15:00:00": [],
+    "2026-08-10T12:35:00": []
+   }
+  },
+  "VMM17": {
+   "lat": 7.1231,
+   "lon": -73.9803,
+   "elev": 100.0,
+   "sitio": "Yondo, Antioquia, Colombia",
+   "km_medellin": 200,
+   "velocidad": {
+    "ubicacion": "00",
+    "canal": "HHZ",
+    "hz": 100.0,
+    "sensibilidad": 480399000.0,
+    "sensor": "Trillium 120P, 120 s, 1201 V/m/s-Taurus Family, 40",
+    "desde": "2022-04-09"
+   },
+   "aceleracion": null,
+   "hoy": false,
+   "archivo": {
+    "2026-11-11T15:00:00": [],
+    "2026-10-13T15:00:00": [],
+    "2026-08-10T12:35:00": []
+   }
+  },
+  "YPLC": {
+   "lat": 5.3969,
+   "lon": -72.3802,
+   "elev": 696.0,
+   "sitio": "Yopal, Casanare, Colombia",
+   "km_medellin": 365,
+   "velocidad": {
+    "ubicacion": "00",
+    "canal": "HHZ",
+    "hz": 100.0,
+    "sensibilidad": 624329000.0,
+    "sensor": "CMG40T, 60 s, 2000 V/m/s-DM-24 Mk3 Fixed Gain, gai",
+    "desde": "2021-04-22"
+   },
+   "aceleracion": {
+    "ubicacion": "10",
+    "canal": "HNZ",
+    "hz": 200.0,
+    "sensibilidad": 316144.0,
+    "sensor": "CMG-5T, DC_100 s,  0.255 V/m/s**2, 4g clip level,",
+    "desde": "2024-05-09"
+   },
+   "hoy": false,
+   "archivo": {
+    "2026-11-11T15:00:00": [
+     "00.HHZ",
+     "10.HNZ"
+    ],
+    "2026-10-13T15:00:00": [
+     "00.HHZ",
+     "10.HNZ"
+    ],
+    "2026-08-10T12:35:00": [
+     "00.HHZ",
+     "10.HNZ"
+    ]
+   }
+  },
+  "ZAR": {
+   "lat": 7.492333,
+   "lon": -74.858,
+   "elev": 205.0,
+   "sitio": "Zaragoza, Antioquia, Colombia",
+   "km_medellin": 159,
+   "velocidad": {
+    "ubicacion": "00",
+    "canal": "HHZ",
+    "hz": 100.0,
+    "sensibilidad": 629145000.0,
+    "sensor": "STS-2.5, 120s, 1500 V/m/s-Q330SR, gain 1, 100 sps,",
+    "desde": "2014-08-04"
+   },
+   "aceleracion": null,
+   "hoy": false,
+   "archivo": {
+    "2026-11-11T15:00:00": [],
+    "2026-10-13T15:00:00": [
+     "00.HHZ"
+    ],
+    "2026-08-10T12:35:00": [
+     "00.HHZ"
+    ]
+   }
+  }
+ }
+}
