@@ -1,0 +1,58 @@
+{
+ "periodo_disparos": [
+  "2026-10-22",
+  "2026-11-15"
+ ],
+ "retardo_disparo_s": 2.29,
+ "sigma_disparo_s": 1.94,
+ "disparos_que_encajan": 739,
+ "deteccion": {
+  "a": 13.232,
+  "b_mag": 2.955,
+  "c_log10_r": -8.602,
+  "pares": 4353,
+  "disparos": 739,
+  "por_estacion": {
+   "HEL": [
+    622,
+    196
+   ],
+   "RUS": [
+    622,
+    311
+   ],
+   "OCA": [
+    622,
+    101
+   ],
+   "ARGC": [
+    622,
+    19
+   ],
+   "SMAR": [
+    622,
+    26
+   ],
+   "URI": [
+    622,
+    81
+   ],
+   "PRV": [
+    621,
+    5
+   ]
+  }
+ },
+ "latencia_s": {
+  "ARGC": 13.6,
+  "HEL": 16.6,
+  "OCA": 13.2,
+  "OTAV": 24.7,
+  "PRV": 13.5,
+  "PUYO": 4.9,
+  "RUS": 16.0,
+  "SMAR": 9.0,
+  "URI": 14.9
+ },
+ "latencia_cm_mediana_s": 13.6
+}

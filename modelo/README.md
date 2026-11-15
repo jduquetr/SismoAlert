@@ -1,0 +1,54 @@
+# Modelo: ¿cuánto aviso tendría Medellín con toda la red del SGC?
+
+SismoAlert recibe hoy 11 estaciones públicas. Este modelo toma los sismos que el SGC ya ubicó
+(epicentro, profundidad y magnitud revisados) y calcula, para cada uno, cuándo habría salido la
+alerta si el sistema recibiera más estaciones de la Red Sismológica Nacional, y cuántos segundos
+faltarían para que las ondas P y S llegaran a Medellín.
+
+No usa señal sísmica: los disparos de las estaciones son sintéticos, calculados con lo que
+SismoAlert ha medido en operación.
+
+## Pasos
+
+```
+python -m modelo.catalogo_sgc      # baja el catálogo del SGC a datos/catalogo_sgc.json
+python -m modelo.calibrar          # mide retardo, probabilidad de disparo y retraso de datos
+python -m modelo.simular           # simula y escribe modelo/resultados/
+```
+
+`calibrar` necesita `datos/disparos.jsonl` y `datos/latencia.jsonl` del servidor.
+
+## Cómo se calcula
+
+1. **Llegada de la P a cada estación**: tablas IASP91 de `traveltime.py`, las mismas de la
+   alerta, con la profundidad del SGC.
+2. **Disparo**: la estación dispara con una probabilidad que depende de la magnitud y la
+   distancia hipocentral (logística ajustada con 4.353 pares sismo-estación del 22-oct al
+   15-nov de 2026), y lo hace 2,3 s después de la P teórica (± 1,9 s). Un acelerógrafo sin
+   sismómetro solo dispara si la intensidad prevista en su sitio llega a 2,5 (supuesto).
+3. **Retraso de los datos**: `publico` es el medido hoy por la ruta SGC → EarthScope →
+   servidor (9 a 17 s según la estación; mediana 13,6 s). `directo` supone 2 s, lo usual con
+   conexión directa a la red.
+4. **Alerta**: 3 estaciones con disparo fuerte, o 2 si una es HEL, más 3 s de señal para la
+   magnitud y 1 s de cálculo.
+5. **Aviso**: llegada de la P (o la S) a Medellín menos la hora de la alerta. Negativo
+   significa que la alerta sale después de la onda.
+
+Cada sismo se sortea 300 veces; se reporta la mediana.
+
+## Redes
+
+| Red | Estaciones | Qué es |
+|---|---|---|
+| `actual` | 11 | Las que SismoAlert recibe hoy |
+| `sgc_telemetria` | ver `resultados/resumen.json` | Estaciones del SGC con señal en el archivo al día siguiente: las que parecen transmitir en tiempo real (sin confirmar con el SGC) |
+| `sgc_completa` | 180 | Todas las estaciones abiertas de la red CM (`estaciones_sgc.json`) |
+
+## Límites
+
+- El catálogo de la API del SGC empieza en marzo de 2026.
+- La probabilidad de disparo se midió en 7 sismómetros de la red actual y se aplica igual a
+  todas las estaciones.
+- La alerta supone que con 3 estaciones ya se conoce la magnitud; en un sismo grande la
+  magnitud temprana se queda corta y la alerta real podría tardar más.
+- No modela falsas alertas ni caídas de estaciones.
