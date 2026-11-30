@@ -36,6 +36,9 @@ jobs:
       - name: Evaluación de la alerta y su separación (sin red)
         run: python tests/prueba_evaluacion.py
 
+      - name: Sismos lejanos, catálogo, ubicación y magnitud (sin red)
+        run: python tests/prueba_lejanos.py
+
       - name: Los scripts de shell no tienen errores de sintaxis
         run: for f in *.sh linux/*.sh mac/*.sh; do sh -n "$f" && echo "ok $f"; done
 

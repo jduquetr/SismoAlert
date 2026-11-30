@@ -123,6 +123,13 @@ MAGNITUD_SNR_MIN = 3
 MAGNITUD_ESTACIONES = 5
 MAGNITUD_MARGEN_KM = 150
 MAGNITUD_MAX_KM = 700
+# Magnitud de los sismos lejanos (magnitud.MagnitudLejana, coeficientes en magnitud_lejana.json
+# de tools/calibrar_magnitud_lejana.py): desplazamiento de la P en LEJANA_VENTANA_S, con las
+# estaciones a LEJANA_MIN_KM-LEJANA_MAX_KM del epicentro. Se calcula cuando hay ubicación lejana
+# (lejanos.py), porque con la ubicación del ubicador de la red la distancia sale mal
+LEJANA_VENTANA_S = 30
+LEJANA_MIN_KM = 600
+LEJANA_MAX_KM = 6000
 
 # Sacudida medida en cada estación (sacudida.py): cuánto tiempo tras el disparo se sigue su
 # PGV, y por cuánto se multiplica la vertical cuando la estación no manda las horizontales
@@ -188,6 +195,83 @@ REGION = dict(minlat=-6.0, maxlat=20.0, minlon=-86.0, maxlon=-60.0)  # incluye C
 # Ventana para emparejar un evento de catálogo con la detección
 MATCH_BEFORE_S = 300  # el origen puede ser hasta 5 min antes del primer disparo
 MATCH_AFTER_S = 15
+# Sismos lejanos: los grandes de fuera de REGION también disparan nuestras estaciones (el M6,8
+# de Chiapas del 30-nov-2026 disparó PRV, SMAR, HEL, URI y RUS a 1.800-2.400 km), pero como
+# REGION los dejaba fuera, la detección nunca se emparejaba con el catálogo. Se buscan además
+# los de magnitud LEJANOS_MAG_MIN o más en REGION_LEJANA, con un origen hasta LEJANOS_ANTES_S
+# antes del primer disparo (la P tarda ~13 min a 11.000 km). No dan alertas "solo catálogo":
+# esas siguen siendo solo para REGION.
+REGION_LEJANA = dict(minlat=-60.0, maxlat=50.0, minlon=-130.0, maxlon=-25.0)
+LEJANOS_MAG_MIN = 5.0
+LEJANOS_ANTES_S = 900
+# Un sismo lejano de catálogo se empareja también si coincide con la ubicación lejana de la
+# detección (lejanos.py) a menos de tantos km y s, aunque server.max_detection_km diga que no
+# alcanzaba: el M5,2 de 175 km de profundidad de Argentina del 28-nov-2026 disparó HEL, URI y
+# RUS a 3.500 km (la regla, pensada para sismos someros de la región, da 1.900 km)
+LEJANOS_MATCH_KM = 400
+LEJANOS_MATCH_S = 30
+
+# Estaciones lejanas (lejanos.py): banda ancha de México a Chile que transmite en abierto por el
+# SeedLink de EarthScope (comprobado el 30-nov-2026), una cada ~4° cerca y más espaciadas lejos.
+# Solo ubican sismos lejanos para informar: no abren detecciones ni cuentan para la alerta.
+# Estación -> (red, ubicación, canal vertical, lat, lon)
+USAR_LEJANAS = True
+ESTACIONES_LEJANAS = {
+    "TUC": ("IU", "00", "BHZ", 32.310, -110.785),    # Tucson, Arizona
+    "HKT": ("IU", "00", "BHZ", 29.965, -95.838),     # Hockley, Texas
+    "DWPF": ("IU", "00", "BHZ", 28.110, -81.433),    # Florida
+    "ZAIG": ("MX", "", "BHZ", 22.769, -102.567),     # Zacatecas
+    "MOIG": ("MX", "", "BHZ", 19.647, -101.227),     # Morelia
+    "UNM": ("G", "00", "BHZ", 19.330, -99.178),      # Ciudad de México
+    "TLIG": ("MX", "", "BHZ", 17.563, -98.566),      # Tlapa, Guerrero
+    "CCIG": ("MX", "", "BHZ", 16.282, -92.137),      # Comitán, Chiapas
+    "TEIG": ("IU", "00", "BHZ", 20.226, -88.276),    # Tepich, Yucatán
+    "SNET": ("SV", "", "BHZ", 13.687, -89.231),      # El Salvador
+    "TGUH": ("CU", "00", "BHZ", 14.057, -87.273),    # Tegucigalpa
+    "HDC": ("G", "00", "BHZ", 10.002, -84.111),      # Heredia, Costa Rica
+    "DRK0": ("TC", "", "HHZ", 9.262, -83.245),       # Durika, Costa Rica
+    "BCIP": ("CU", "00", "BHZ", 9.166, -79.837),     # Barro Colorado, Panamá
+    "MTDJ": ("CU", "00", "BHZ", 18.226, -77.535),    # Jamaica
+    "GTBY": ("CU", "00", "BHZ", 19.927, -75.111),    # Guantánamo, Cuba
+    "GRTK": ("CU", "00", "BHZ", 21.511, -71.134),    # Grand Turk
+    "SJG": ("IU", "00", "BHZ", 18.109, -66.150),     # San Juan, Puerto Rico
+    "ANWB": ("CU", "00", "BHZ", 17.668, -61.786),    # Barbuda
+    "GRGR": ("CU", "00", "BHZ", 12.132, -61.654),    # Granada
+    "BBGH": ("CU", "00", "BHZ", 13.143, -59.559),    # Barbados
+    "MPG": ("G", "00", "BHZ", 5.110, -52.644),       # Guayana Francesa
+    "COHC": ("EC", "", "HHZ", -2.466, -79.257),      # Ecuador (sur)
+    "NNA": ("II", "00", "BHZ", -11.988, -76.842),    # Ñaña, Perú
+    "LPAZ": ("GT", "00", "BHZ", -16.288, -68.131),   # La Paz, Bolivia
+    "MATO": ("G", "00", "HHZ", -15.497, -58.160),    # Mato Grosso, Brasil
+    "GO01": ("C", "", "BHZ", -19.669, -69.194),      # Chusmiza, Chile
+    "LCO": ("IU", "00", "BHZ", -29.011, -70.701),    # Las Campanas, Chile
+    "ML03": ("C1", "", "BHZ", -35.717, -72.422),     # Chanco, Chile
+}
+# Disparos de las estaciones lejanas que se guardan (s) y desde cuánto antes del primer disparo
+# de la detección se buscan (LEJANOS_ANTES_S)
+LEJANOS_GUARDAR_S = 1800
+# Mallas: gruesa en toda REGION_LEJANA y fina alrededor del mejor nodo (± LEJANOS_RADIO_FINO°)
+LEJANOS_PASO_GRUESO = 1.0
+LEJANOS_PASO_FINO = 0.2
+LEJANOS_RADIO_FINO = 3.0
+LEJANOS_PROFUNDIDADES_KM = (10, 35, 70, 120, 200, 300)
+# Error del disparo frente a la P de IASP91: el de la red más uno que crece con la distancia
+# (la P lejana llega más débil y el STA/LTA la toma más tarde)
+LEJANOS_SIGMA_S = 4.0
+LEJANOS_SIGMA_POR_1000KM = 1.5
+# Pisos: disparo de la detección que no encaja (bajo: son del sismo casi siempre), ruido que cae
+# por azar donde se espera la P de una estación lejana, y estación
+# lejana callada (o con ruido que no encaja) cuando la onda ya debió llegarle
+LEJANOS_PISO_RED = 0.02
+LEJANOS_PISO_LEJANA = 0.2
+LEJANOS_PISO_CALLADA = 0.3
+# Se informa la ubicación lejana con al menos tantas estaciones lejanas que encajen, y si cae
+# dentro de REGION solo si está a más de LEJANOS_DISTINTA_KM de la de la red
+LEJANOS_MIN_ESTACIONES = 3
+LEJANOS_DISTINTA_KM = 300
+# Durante cuánto tiempo tras el primer disparo se vuelve a ubicar (cada LEJANOS_CADA_S)
+LEJANOS_SEGUIR_S = 900
+LEJANOS_CADA_S = 10
 # Margen (s) al comprobar que las ondas del evento de catálogo pudieron llegar a la
 # primera estación entre la onda P y la S (ver server.arrival_misfit)
 MATCH_TOLERANCE_S = 15
