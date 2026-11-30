@@ -34,10 +34,13 @@ def _event(source, eid, time, lat, lon, depth, mag, magtype, place, status, url)
     }
 
 
-def usgs(start, end):
+def usgs(start, end, region=None, minmag=None):
+    r = region or config.REGION
     q = dict(format="geojson", starttime=str(start)[:19], endtime=str(end)[:19],
-             minlatitude=config.REGION["minlat"], maxlatitude=config.REGION["maxlat"],
-             minlongitude=config.REGION["minlon"], maxlongitude=config.REGION["maxlon"])
+             minlatitude=r["minlat"], maxlatitude=r["maxlat"],
+             minlongitude=r["minlon"], maxlongitude=r["maxlon"])
+    if minmag is not None:
+        q["minmagnitude"] = minmag
     d = _get_json("https://earthquake.usgs.gov/fdsnws/event/1/query?" + urllib.parse.urlencode(q))
     out = []
     for f in (d or {}).get("features", []):
@@ -47,10 +50,12 @@ def usgs(start, end):
     return out
 
 
-def emsc(start, end):
+def emsc(start, end, region=None, minmag=None):
+    r = region or config.REGION
     q = dict(format="json", starttime=str(start)[:19], endtime=str(end)[:19],
-             minlat=config.REGION["minlat"], maxlat=config.REGION["maxlat"],
-             minlon=config.REGION["minlon"], maxlon=config.REGION["maxlon"])
+             minlat=r["minlat"], maxlat=r["maxlat"], minlon=r["minlon"], maxlon=r["maxlon"])
+    if minmag is not None:
+        q["minmag"] = minmag
     d = _get_json("https://www.seismicportal.eu/fdsnws/event/1/query?" + urllib.parse.urlencode(q))
     out = []
     for f in (d or {}).get("features", []):
@@ -60,6 +65,29 @@ def emsc(start, end):
                           p.get("evtype"),
                           f"https://www.seismicportal.eu/eventdetails.html?unid={p.get('unid')}"))
     return out
+
+
+def en_region(ev, region=None):
+    r = region or config.REGION
+    return r["minlat"] <= ev["lat"] <= r["maxlat"] and r["minlon"] <= ev["lon"] <= r["maxlon"]
+
+
+def lejano(ev):
+    """Sismo grande de fuera de REGION que igual puede disparar nuestras estaciones."""
+    return (not en_region(ev) and en_region(ev, config.REGION_LEJANA)
+            and (ev.get("mag") or 0) >= config.LEJANOS_MAG_MIN)
+
+
+def con_lejanos(fn):
+    """Envuelve usgs o emsc: además de los sismos de REGION, los grandes de REGION_LEJANA, con
+    una ventana que empieza LEJANOS_ANTES_S antes del primer disparo y no MATCH_BEFORE_S."""
+    def buscar(start, end):
+        evs = fn(start, end)
+        lejos = fn(start + config.MATCH_BEFORE_S - config.LEJANOS_ANTES_S, end,
+                   region=config.REGION_LEJANA, minmag=config.LEJANOS_MAG_MIN)
+        ids = {e["id"] for e in evs}
+        return evs + [e for e in lejos if e["id"] not in ids and lejano(e)]
+    return buscar
 
 
 def gdacs(days):
