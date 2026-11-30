@@ -729,6 +729,12 @@ function sourceZone(d) {
              method: e.reviewed ? "ubicación revisada por el SGC"
                : e.src === "SGC" ? "ubicación preliminar del SGC" : `ubicación de ${e.src}` };
   }
+  // Sismo lejano ubicado por el servidor con las estaciones de las Américas (lejanos.py)
+  const u = d.ubicacion_lejana;
+  if (u) {
+    return { lat: u.lat, lon: u.lon, depth: u.depth, origin: secs(u.origin), radiusKm: u.incertidumbre_km,
+             method: `sismo lejano ubicado con ${u.lejanas.length} estaciones de las Américas (±${u.incertidumbre_km} km)` };
+  }
   const depth = 30;
   const sts = detStations(d).filter((s) => s.ratio >= 8);
   if (sts.length >= 3) {
@@ -939,6 +945,19 @@ const shownMessage = (d) => (d.message || "")
   .replace(/^Probablemente sentido en Medellín:/, "Registrado en Medellín:")
   .replace("registraron una sacudida fuerte", "lo registraron");
 
+// Línea del sismo lejano (det.ubicacion_lejana, lejanos.py): qué sismo fue mientras no hay
+// catálogo. La magnitud del mensaje sale de la ubicación de la red, que yerra en estos casos.
+function lejanoLine(d) {
+  const u = d.ubicacion_lejana;
+  if (!u) return "";
+  const m = u.magnitud ? `M≈${u.magnitud.valor}${u.magnitud.completa ? "" : " o más"} · ` : "";
+  const fmt = (n) => n.toLocaleString("es-CO");
+  return `<div style="margin-top:8px"><b>Sismo lejano:</b> ${esc(m)}${esc(u.region || `${u.lat}, ${u.lon}`)}` +
+    ` · prof. ${Math.round(u.depth)} km · a ${fmt(u.distancia_medellin_km)} km de Medellín` +
+    ` <span class="muted">(ubicado con ${u.lejanas.length} estaciones de las Américas, ±${u.incertidumbre_km} km;` +
+    ` preliminar, no es del catálogo)</span></div>`;
+}
+
 // Estado de la búsqueda en catálogos de una detección sin coincidencias. Las detecciones
 // guardadas antes de que existiera el campo "search" se dan por terminadas tras 35 min.
 function catalogStatus(d) {
@@ -964,6 +983,7 @@ function renderDets() {
     return `<div class="det ${lv}${d.id === selectedId ? " selected" : ""}${d.discarded ? " discarded" : ""}" data-id="${esc(d.id)}" title="Ver en el mapa">
       <div class="top"><b>${esc(shownMessage(d))}</b><span class="tag ${lv}" title="${esc(LEVEL_HELP[lv] || "")}">${d.test ? "prueba · " : ""}${esc(levelLabel(lv))}</span></div>
       <div class="muted">Primer disparo: ${fmtTime(d.first_onset)} · Estaciones: ${esc(sts)}</div>
+      ${lejanoLine(d)}
       ${d.discarded ? `<div class="muted" style="margin-top:8px"><b>Descartada:</b> ${esc(d.discarded)}</div>` : ""}
       ${cat.length ? `<div class="table-wrap"><table><tr><th>Fuente</th><th>Mag.</th><th>Lugar</th><th>Distancia</th><th>Prioridad</th></tr>${rows}</table></div>`
                    : `<div class="muted" style="margin-top:8px">${catalogStatus(d)}</div>`}

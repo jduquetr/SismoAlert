@@ -1,0 +1,65 @@
+{
+ "fuente": "USGS M>=5 en REGION_LEJANA, 730 días hasta 2026-11-30; señal de EarthScope",
+ "ventana_s": 30,
+ "min_km": 600,
+ "max_km": 6000,
+ "sensibilidad": {
+  "HEL": 994013000.0,
+  "RUS": 488968000.0,
+  "OCA": 837757000.0,
+  "ARGC": 621146000.0,
+  "SMAR": 624494000.0,
+  "TUM": 627316000.0,
+  "CRJC": 618418000.0,
+  "URI": 497561000.0,
+  "PRV": 835815000.0,
+  "OTAV": 4085300000.0,
+  "PUYO": 314195000.0
+ },
+ "medidas": 918,
+ "sismos": 297,
+ "a": 1.068,
+ "b": 0.625,
+ "c": 10.146,
+ "sigma": 0.34,
+ "correccion": {
+  "HEL": 0.0,
+  "RUS": -0.22,
+  "OCA": 0.01,
+  "ARGC": -0.35,
+  "SMAR": -0.04,
+  "TUM": -0.32,
+  "CRJC": 0.02,
+  "URI": -0.05,
+  "PRV": -0.18,
+  "PUYO": -0.29
+ },
+ "validacion": {
+  "sismos": 85,
+  "sesgo": -0.02,
+  "desviacion": 0.27,
+  "dentro_05": 0.96,
+  "por_magnitud": {
+   "M5-5.5": {
+    "sismos": 58,
+    "sesgo": 0.0
+   },
+   "M5.5-6": {
+    "sismos": 19,
+    "sesgo": -0.15
+   },
+   "M6-6.5": {
+    "sismos": 3,
+    "sesgo": -0.03
+   },
+   "M6.5-7": {
+    "sismos": 3,
+    "sesgo": 0.47
+   },
+   "M7-10": {
+    "sismos": 2,
+    "sesgo": -0.35
+   }
+  }
+ }
+}

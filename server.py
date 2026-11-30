@@ -21,6 +21,8 @@ from obspy import UTCDateTime
 import config
 import decisiones
 import latencia
+import lejanos
+import magnitud
 import sources
 import store
 import traveltime
@@ -102,13 +104,15 @@ catalog_lock = threading.Lock()
 active = {}  # detecciones con búsqueda en curso: id -> detección
 
 
-def emsc_search(start, end):
+def emsc_search(start, end, region=None, minmag=None):
     """EMSC desde el caché del websocket; si no está ahí, se consulta su servicio web."""
-    return emsc_stream.search(start, end) or sources.emsc(start, end)
+    return (emsc_stream.search(start, end, region, minmag)
+            or sources.emsc(start, end, region, minmag))
 
 
 def catalog_sources():
-    srcs = [("USGS", sources.usgs), ("EMSC", emsc_search)]
+    srcs = [("USGS", sources.con_lejanos(sources.usgs)),
+            ("EMSC", sources.con_lejanos(emsc_search))]
     if config.USE_SGC:
         srcs.insert(0, ("SGC", sources.sgc_biweekly))
     if config.USE_SGC_ARCHIVE_FEED:
@@ -118,6 +122,8 @@ def catalog_sources():
 
 def in_window(det, ev):
     start, end = detection_window(det)
+    if sources.lejano(ev):
+        start += config.MATCH_BEFORE_S - config.LEJANOS_ANTES_S
     return start <= ev["time"] <= end
 
 
@@ -151,6 +157,12 @@ def arrival_misfit(det, ev):
     rechazar el sismo real. Y no se empareja un sismo pequeño y lejano de minutos antes.
     Sin disparos fuertes (alerta solo de catálogo) no hay nada que comprobar y devuelve 0.
     """
+    u = det.get("ubicacion_lejana")
+    if u and sources.lejano(ev):
+        dt = abs(ev["time"] - UTCDateTime(u["origin"]))
+        if (dt <= config.LEJANOS_MATCH_S and sources.distance_km(u["lat"], u["lon"], ev["lat"],
+                                                                 ev["lon"]) <= config.LEJANOS_MATCH_KM):
+            return dt
     stations = [(v["onset"], s, v["ratio"]) for s, v in det.get("stations", {}).items()
                 if s in config.STATIONS]
     if not stations:
@@ -285,8 +297,8 @@ def on_emsc_event(ev, action):
     if matched or action != "create":
         return
     level, dist, _ = sources.priority(ev)
-    if level == "silenciosa":
-        return
+    if level == "silenciosa" or not sources.en_region(ev):
+        return  # los lejanos solo se emparejan con detecciones, no alertan por sí solos
     # Sismo relevante que las estaciones no detectaron: alertar igual
     det = {
         "id": f"EMSC-{ev['id']}",
@@ -354,10 +366,106 @@ def refresh_loop():
 lat = latencia.Latencia()
 
 
+def lejanas_activas():
+    return config.ESTACIONES_LEJANAS if config.USAR_LEJANAS else {}
+
+
+# Estaciones lejanas: su propio STA/LTA; los disparos van a lejanos.py, no al asociador
+triggers_lejanas = {s: StationTrigger(s) for s in lejanas_activas() if s not in config.STATIONS}
+ubicador_lejano = lejanos.Lejanos(lejanas={s: v for s, v in lejanas_activas().items()
+                                           if s in triggers_lejanas})
+magnitud_lejana = magnitud.MagnitudLejana()
+
+
+def on_trace_lejana(trace, trig):
+    sta = trace.stats.station
+    try:
+        onset = trig.add(trace)
+    except Exception:
+        log.exception("Error procesando %s", sta)
+        return
+    if onset:
+        ubicador_lejano.disparo(sta, onset, trig.peak_ratio)
+    elif trig.triggered and trig.onset is not None:
+        ubicador_lejano.pico(sta, trig.onset, trig.peak_ratio)
+
+
+def lejanas_vivas():
+    now = time.time()
+    return [s for s, t in triggers_lejanas.items() if t.last_packet and now - t.last_packet < 120]
+
+
+def ubicar_lejano(det):
+    """Ubicación (y magnitud) del sismo con las estaciones lejanas, si es un sismo lejano.
+    Devuelve True si cambió."""
+    picks = {s: UTCDateTime(v["onset"]) for s, v in det.get("stations", {}).items()
+             if v["ratio"] >= config.MIN_RATIO and s in config.STATIONS}
+    if not picks:
+        return False
+    loc = ubicador_lejano.ubicar(picks, UTCDateTime(), lejanas_vivas(), det.get("ubicacion"))
+    mag = None
+    if loc:
+        amps = {}
+        for s, t in picks.items():
+            a = amplitudes(s)
+            if a and abs(a[0] - t) < 1:
+                amps[s] = a
+        mag = magnitud_lejana.estimar(amps, type("L", (), loc), UTCDateTime())
+        if mag:
+            loc["magnitud"] = mag
+    prev = det.get("ubicacion_lejana")
+    clave = (lambda u: u and (u["lat"], u["lon"], u["depth"], tuple(u["lejanas"]),
+                              (u.get("magnitud") or {}).get("valor")))
+    if clave(prev) == clave(loc):
+        return False
+    if loc is None and prev:
+        return False  # una vez ubicado lejos no se retira (los disparos viejos salen del búfer)
+    det["ubicacion_lejana"] = loc
+    m = f"M≈{mag['valor']} " if mag else ""
+    hub.note(f"{det['id']}: sismo lejano {m}en {loc['region'] or ''} ({loc['lat']}, {loc['lon']}), "
+             f"a {loc['distancia_medellin_km']} km de Medellín; estaciones lejanas "
+             f"{', '.join(loc['lejanas'])}")
+    return True
+
+
+def lejanos_loop():
+    """Vuelve a ubicar con las estaciones lejanas las detecciones recientes: sus disparos
+    siguen llegando (en un sismo de Chile, Colombia lo registra antes que México)."""
+    vistos = {}
+    inicio, avisadas = time.time(), None
+    while True:
+        time.sleep(config.LEJANOS_CADA_S)
+        ahora = UTCDateTime()
+        # Cuántas estaciones lejanas mandan datos: al arrancar y cuando cambia en 5 o más
+        vivas = len(lejanas_vivas())
+        if time.time() - inicio > 90 and (avisadas is None or abs(vivas - avisadas) >= 5):
+            hub.note(f"Estaciones lejanas con datos: {vivas} de {len(triggers_lejanas)}")
+            avisadas = vivas
+        with hub.lock:
+            dets = [d for d in hub.detections.values()
+                    if d.get("stations") and not d.get("test")
+                    and ahora - UTCDateTime(d["first_onset"]) <= config.LEJANOS_SEGUIR_S]
+        for det in dets:
+            try:
+                n = ubicador_lejano.candidatos(UTCDateTime(det["first_onset"]) - config.LEJANOS_ANTES_S, ahora)
+                clave = (tuple(det["stations"]), sum(len(v) for v in n.values()),
+                         int((ahora - UTCDateTime(det["first_onset"])) // 30))
+                if vistos.get(det["id"]) == clave:
+                    continue
+                vistos[det["id"]] = clave
+                if ubicar_lejano(det):
+                    hub.upsert_detection(det, "update")
+            except Exception:
+                log.exception("Error al ubicar %s con las estaciones lejanas", det.get("id"))
+
+
 def on_trace(trace):
     sta = trace.stats.station
     trig = triggers.get(sta)
     if not trig:
+        trig = triggers_lejanas.get(sta)
+        if trig and trace.stats.channel.endswith("Z"):
+            on_trace_lejana(trace, trig)
         return
     if trace.stats.channel.endswith("Z"):
         lat.paquete(sta, trace.stats.starttime.timestamp, trace.stats.endtime.timestamp,
@@ -383,6 +491,8 @@ def seedlink_loop():
     delay = 5
     # Las tres componentes: la vertical dispara, las horizontales miden la sacudida
     streams = [(net, sta, loc + cha[:2] + "?") for sta, (net, loc, cha, *_) in config.STATIONS.items()]
+    # De las lejanas solo la vertical: no miden sacudida
+    streams += [(net, sta, loc + cha) for sta, (net, loc, cha, *_) in lejanas_activas().items()]
     while True:
         hub.note(f"Conectando a {config.SEEDLINK_SERVER}")
         connected_at = time.time()
@@ -642,6 +752,8 @@ def main():
     threading.Thread(target=seedlink_loop, daemon=True).start()
     if hasattr(assoc, "refresh"):
         threading.Thread(target=refresh_loop, daemon=True).start()
+    if triggers_lejanas:
+        threading.Thread(target=lejanos_loop, daemon=True).start()
     emsc_stream.start()
     threading.Thread(target=sgc_background_loop, daemon=True).start()
     threading.Thread(target=gdacs_loop, daemon=True).start()
