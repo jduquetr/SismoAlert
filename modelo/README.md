@@ -14,9 +14,7 @@ SismoAlert ha medido en operación.
 python -m modelo.catalogo_sgc      # baja el catálogo del SGC a datos/catalogo_sgc.json
 python -m modelo.calibrar          # mide retardo, probabilidad de disparo y retraso de datos
 python -m modelo.simular           # simula y escribe modelo/resultados/
-```
-
-python -m modelo.exportar_web     # escribe static/modelo-datos.js para la página
+python -m modelo.exportar_web      # escribe static/modelo-datos.js para la página
 ```
 
 La página `static/simulacion.html` (en el servidor, `/simulacion`) muestra un sismo real
