@@ -98,6 +98,22 @@
   .leaflet-popup-content { font: 13px/1.4 system-ui, sans-serif; }
   details summary { cursor: pointer; color: var(--muted); font-size: 13px; }
   details p, details li { font-size: 13px; }
+  .sitio-row { position: relative; }
+  #buscar-sitio { width: 240px; max-width: 100%; }
+  #sitio { max-width: 100%; }
+  #resultados { position: absolute; z-index: 1000; top: 100%; left: 106px; background: var(--panel); border: 1px solid var(--line);
+                border-radius: 8px; box-shadow: 0 4px 16px rgba(0,0,0,.2); max-width: min(520px, 90vw); padding: 4px; }
+  #resultados button { display: block; width: 100%; text-align: left; border: 0; border-radius: 6px; padding: 6px 10px; font-size: 13px; }
+  #resultados button:hover, #resultados button:focus { background: var(--line); }
+  #marcar.on { background: var(--alta); border-color: var(--alta); color: #fff; }
+  .map-picking { cursor: crosshair; }
+  .sitio-label { background: var(--panel); border: 1px solid var(--line); color: var(--text); font: 700 12px system-ui, sans-serif; }
+  .aviso-label { background: transparent; border: 0; box-shadow: none; font: 700 11px system-ui, sans-serif; padding: 0 2px; }
+  .aviso-label::before { display: none; }
+  .aviso-label.pos { color: #15803d; } .aviso-label.neg { color: #c62828; }
+  @media (prefers-color-scheme: dark) { .aviso-label.pos { color: #4ade80; } .aviso-label.neg { color: #f87171; } }
+  tr.clic { cursor: pointer; }
+  tr.clic:hover td { background: var(--bg); }
 </style>
 </head>
 <body>
@@ -105,7 +121,7 @@
   <header>
     <div>
       <h1>Simulación de la alerta con toda la red del SGC</h1>
-      <div class="muted">¿Cuánto aviso tendría Medellín si SismoAlert recibiera las estaciones de la Red Sismológica Nacional?</div>
+      <div class="muted">¿Cuánto aviso tendría cada ciudad si SismoAlert recibiera las estaciones de la Red Sismológica Nacional?</div>
     </div>
     <a href="/" class="muted" id="vivo" hidden>← Alertas en vivo</a>
   </header>
@@ -122,6 +138,13 @@
     <div class="row">
       <span class="k">Destacados</span>
       <div class="chips" id="chips"></div>
+    </div>
+    <div class="row sitio-row">
+      <label class="k" for="sitio">Sitio que recibe la alerta</label>
+      <select id="sitio" aria-label="Ciudad"></select>
+      <input type="search" id="buscar-sitio" placeholder="Buscar cualquier población…" aria-label="Buscar población" autocomplete="off">
+      <button id="marcar" title="Haz clic en el mapa para poner el sitio">📍 Marcar en el mapa</button>
+      <div id="resultados" hidden></div>
     </div>
     <div class="row">
       <span class="k">Red</span>
@@ -158,6 +181,9 @@
         <span><svg width="10" height="10" viewBox="0 0 20 20"><polygon points="10,2 19,18 1,18" fill="#9ca3af" opacity=".35"/></svg>Fuera de la red elegida</span>
         <span><i class="ring" style="border-color:var(--p)"></i>Onda P</span>
         <span><i class="ring" style="border-color:var(--s)"></i>Onda S</span>
+        <span><i class="ring" style="border-color:#15803d;background:#15803d55"></i>Ciudad con aviso (segundos antes de la S)</span>
+        <span><i class="ring" style="border-color:#c62828;background:#c6282855"></i>Ciudad sin aviso: la sacudida llega antes que la alerta</span>
+        <span><i class="ring" style="border-color:#c62828;border-style:dashed"></i>Zona sin aviso del sitio elegido</span>
       </div>
     </div>
     <div class="side">
@@ -167,11 +193,11 @@
         <div class="muted" id="estado-d"></div>
       </div>
       <div class="cuenta">
-        <div class="card p" id="c-p"><span class="k">Onda P en Medellín</span><div class="n" id="n-p">—</div><div class="muted" id="n-p2"></div></div>
-        <div class="card s" id="c-s"><span class="k">Onda S en Medellín</span><div class="n" id="n-s">—</div><div class="muted" id="n-s2"></div></div>
+        <div class="card p" id="c-p"><span class="k">Onda P en <span class="nom-sitio"></span></span><div class="n" id="n-p">—</div><div class="muted" id="n-p2"></div></div>
+        <div class="card s" id="c-s"><span class="k">Onda S en <span class="nom-sitio"></span></span><div class="n" id="n-s">—</div><div class="muted" id="n-s2"></div></div>
       </div>
       <div class="card">
-        <span class="k">Sismo</span>
+        <span class="k">Sismo y sitio</span>
         <div id="ficha"></div>
       </div>
       <div class="card">
@@ -181,19 +207,26 @@
     </div>
   </div>
 
-  <h2>Señal en las estaciones más cercanas (sintética)</h2>
+  <h2>Aviso en las ciudades principales · toca una para simularla</h2>
+  <div class="card table-wrap">
+    <table id="ciudades"></table>
+    <div class="muted" style="margin-top:6px">Con la red y el retraso elegidos. Cada ciudad tiene su propia hora de alerta: si hay una estación a menos de
+      <span class="radio-local"></span> km, bastan 2 estaciones para confirmar. Aviso = llegada de la onda − hora de la alerta; negativo: la alerta sale después.</div>
+  </div>
+
+  <h2>Señal en las estaciones más cercanas al sismo (sintética)</h2>
   <canvas id="traza" aria-label="Sismogramas sintéticos de las estaciones más cercanas"></canvas>
   <div class="legend">
-    <span>Cada línea es una estación de la red elegida, de la más cercana a la más lejana; la última es HEL, en Medellín.</span>
+    <span>Cada línea es una estación de la red elegida, de la más cercana al sismo a la más lejana; la última es la más cercana al sitio elegido.</span>
     <span><i class="ring" style="border-color:var(--p)"></i>Llegada de la P</span>
     <span><i class="ring" style="border-color:#e11d48"></i>La señal llega a SismoAlert</span>
     <span>La forma de onda es ilustrativa: su tamaño sale de la intensidad prevista, no de un registro.</span>
   </div>
 
-  <h2>Las 6 combinaciones para este sismo</h2>
+  <h2>Las 6 combinaciones para este sismo en <span class="nom-sitio"></span></h2>
   <div class="card table-wrap">
     <table id="comparar"></table>
-    <div class="muted" style="margin-top:6px">Aviso = llegada de la onda a Medellín − hora de la alerta. Negativo: la alerta sale después de la onda.</div>
+    <div class="muted" style="margin-top:6px">Aviso = llegada de la onda al sitio − hora de la alerta. Negativo: la alerta sale después de la onda.</div>
   </div>
 
   <h2>Estaciones en el orden en que llega su señal</h2>
@@ -210,7 +243,10 @@
           (<span id="cal-pares"></span> casos reales, <span id="cal-periodo"></span>). Un acelerógrafo sin sismómetro solo si la intensidad prevista en su sitio llega a <span id="cal-acel"></span>.
           El disparo llega <span id="cal-ret"></span> s después de la P teórica, como en operación.</li>
         <li><b>El retraso de los datos</b> “de hoy” es el medido por estación en la ruta SGC → EarthScope → SismoAlert; “directo” supone <span id="cal-dir"></span> s.</li>
-        <li><b>La alerta</b> sale con 3 estaciones (o 2 si una es HEL) más <span id="cal-vent"></span> s para medir la magnitud y el cálculo.</li>
+        <li><b>La alerta</b> sale con 3 estaciones, o con 2 si una está a menos de <span class="radio-local"></span> km del sitio (como HEL para Medellín),
+          más <span id="cal-vent"></span> s para medir la magnitud y el cálculo. Es la regla que usa SismoAlert para Medellín, aplicada a cada sitio.</li>
+        <li><b>La intensidad</b> prevista usa la ecuación de Allen, Wald y Worden (2012). Solo en Medellín lleva la corrección calibrada con HEL; en los demás sitios no hay calibración local.</li>
+        <li><b>Los sitios</b> que buscas o marcas se ubican con OpenStreetMap (Nominatim).</li>
         <li>Las estaciones “en tiempo real” son las que tienen señal en el archivo del SGC al día siguiente (sin confirmar con el SGC). No se simulan falsas alertas ni estaciones caídas.</li>
       </ul>
     </details>
@@ -221,10 +257,25 @@ const $ = (s) => document.querySelector(s);
 const M = MODELO, CAL = M.calibracion, SUP = M.supuestos;
 const MEDELLIN = M.medellin;
 const RINGS_KM = [100, 200, 300, 500];
+const RADIO_LOCAL_KM = 30;   // config.PLUM_RADIO_KM: una estación así de cerca "es" del sitio
 const esc = (s) => String(s ?? "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
 const num = (x, d = 1) => x.toLocaleString("es-CO", { minimumFractionDigits: d, maximumFractionDigits: d });
 const sgn = (x, d = 1) => (x >= 0 ? "+" : "−") + num(Math.abs(x), d);
 const css = (n) => getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+
+// Capitales de departamento y otras ciudades grandes
+const CIUDADES = [
+  ["Bogotá", 4.7110, -74.0721], ["Medellín", MEDELLIN[0], MEDELLIN[1]], ["Cali", 3.4516, -76.5320],
+  ["Barranquilla", 10.9685, -74.7813], ["Cartagena", 10.3910, -75.4794], ["Cúcuta", 7.8939, -72.5078],
+  ["Bucaramanga", 7.1193, -73.1227], ["Pereira", 4.8133, -75.6961], ["Manizales", 5.0703, -75.5138],
+  ["Armenia", 4.5339, -75.6811], ["Ibagué", 4.4389, -75.2322], ["Santa Marta", 11.2408, -74.1990],
+  ["Villavicencio", 4.1420, -73.6266], ["Pasto", 1.2136, -77.2811], ["Popayán", 2.4448, -76.6147],
+  ["Neiva", 2.9273, -75.2819], ["Montería", 8.7479, -75.8814], ["Valledupar", 10.4631, -73.2532],
+  ["Sincelejo", 9.3047, -75.3978], ["Tunja", 5.5353, -73.3678], ["Quibdó", 5.6947, -76.6611],
+  ["Riohacha", 11.5444, -72.9072], ["Florencia", 1.6144, -75.6062], ["Yopal", 5.3378, -72.3959],
+  ["Buenaventura", 3.8801, -77.0312], ["Tumaco", 1.7986, -78.7647], ["Arauca", 7.0847, -70.7591],
+  ["Mocoa", 1.1528, -76.6466], ["San Andrés", 12.5847, -81.7006],
+].map(([nombre, lat, lon]) => ({ nombre, lat, lon }));
 
 // ------------------------------------------------- tiempos de viaje (copiado de index.html)
 function tiempoTabla(fila, d, h) {
@@ -269,13 +320,17 @@ function mmiMedellin(mag, r, prof) {
   const zona = c[prof >= M.intensidad.prof_intermedia_km ? "intermedio" : "somero"];
   return mmiAww12(mag, r) + zona.a + zona.b * Math.log(Math.max(r, 1) / 100);
 }
+const esMedellin = (s) => distKm([s.lat, s.lon], MEDELLIN) < 15;
+// Intensidad en un sitio: la calibrada con HEL en Medellín; en los demás, AWW12 sin corregir
+const mmiSitio = (ev, s, r) => esMedellin(s) ? mmiMedellin(ev.m, Math.max(r, 1), ev.z) : mmiAww12(ev.m, Math.max(r, 1));
 
 // -------------------------------------------------------------- el modelo (modelo/simular.py)
 // Sin sorteo: dispara la estación cuya probabilidad llega al 50 %, con el retardo medio.
 const enRed = (e, red) => red === "actual" ? e.act : !e.otra_red && (red === "completa" || e.tel);
 const latencia = (e, ret) => ret === "directo" ? SUP.latencia_directa_s : e.lat_s;
 
-function simular(ev, red, ret) {
+// Lo que pasa en las estaciones no depende del sitio: se calcula una vez por sismo y escenario
+function estaciones(ev, red, ret) {
   const det = CAL.deteccion;
   const sts = M.estaciones.filter((e) => enRed(e, red)).map((e) => {
     const d = distKm([ev.lat, ev.lon], [e.lat, e.lon]), r = Math.hypot(d, ev.z);
@@ -289,28 +344,41 @@ function simular(ev, red, ret) {
   }).sort((a, b) => a.d - b.d);
   const llegan = sts.filter((s) => s.dispara).sort((a, b) => a.tServ - b.tServ);
   llegan.forEach((s, i) => { s.orden = i + 1; });
-  let tConf = llegan.length >= 3 ? llegan[2].tServ : Infinity;
-  const local = llegan.find((s) => s.c === M.local);
-  if (local && llegan.length >= 2) tConf = Math.min(tConf, Math.max(llegan[1].tServ, local.tServ));
-  const conf = isFinite(tConf) ? llegan.filter((s) => s.tServ <= tConf) : [];
+  return { ev, red, ret, sts, llegan };
+}
+
+// La alerta para un sitio: 3 estaciones, o 2 si una está a menos de RADIO_LOCAL_KM del sitio
+function alertaPara(base, sitio) {
+  const ev = base.ev, ll = base.llegan;
+  const cercanas = base.sts.map((s) => ({ s, k: distKm([s.lat, s.lon], [sitio.lat, sitio.lon]) })).sort((a, b) => a.k - b.k);
+  const masCercana = cercanas[0] || null;
+  let tConf = ll.length >= 3 ? ll[2].tServ : Infinity;
+  const local = ll.find((s) => distKm([s.lat, s.lon], [sitio.lat, sitio.lon]) <= RADIO_LOCAL_KM);
+  if (local && ll.length >= 2) tConf = Math.min(tConf, Math.max(ll[1].tServ, local.tServ));
+  const conf = isFinite(tConf) ? ll.filter((s) => s.tServ <= tConf) : [];
   const alerta = tConf + SUP.ventana_s + SUP.proceso_s;
-  const dm = distKm([ev.lat, ev.lon], MEDELLIN), rm = Math.hypot(dm, ev.z);
-  const med = { d: dm, r: rm, tP: pTime(dm, ev.z), tS: sTime(dm, ev.z), mmi: mmiMedellin(ev.m, Math.max(rm, 1), ev.z) };
-  return { ev, red, ret, sts, llegan, conf, tConf, alerta, med };
+  const d = distKm([ev.lat, ev.lon], [sitio.lat, sitio.lon]), r = Math.hypot(d, ev.z);
+  const obj = { d, r, tP: pTime(d, ev.z), tS: sTime(d, ev.z), mmi: mmiSitio(ev, sitio, r) };
+  return { tConf, conf, alerta, obj, local, masCercana: masCercana && masCercana.s, kmCercana: masCercana && masCercana.k };
+}
+
+function simular(ev, red, ret, sitio) {
+  const base = estaciones(ev, red, ret);
+  return { ...base, ...alertaPara(base, sitio), sitio };
 }
 
 // --------------------------------------------------------------------------- estado de la página
 const LS = "sismo-sim-opciones";
-let op = { red: "completa", ret: "directo", vel: 5, magmin: 4 };
+let op = { red: "completa", ret: "directo", vel: 5, magmin: 4, sitio: { nombre: "Medellín", lat: MEDELLIN[0], lon: MEDELLIN[1] } };
 try { Object.assign(op, JSON.parse(localStorage.getItem(LS)) || {}); } catch (e) { /* sin almacenamiento */ }
 const guardar = () => { try { localStorage.setItem(LS, JSON.stringify(op)); } catch (e) { /* sin almacenamiento */ } };
-let ev = null, sim = null, t = 0, fin = 60, jugando = false, ultimo = 0, alertado = false;
+let ev = null, sim = null, ciudades = [], t = 0, fin = 60, jugando = false, ultimo = 0, alertado = false;
 
 const porId = Object.fromEntries(M.sismos.map((s) => [s.id, s]));
 const fmtFecha = (iso) => new Date(iso).toLocaleString("es-CO", { timeZone: "America/Bogota", hour12: false,
   year: "numeric", month: "short", day: "numeric", hour: "2-digit", minute: "2-digit" });
-const kmMed = (s) => Math.round(distKm([s.lat, s.lon], MEDELLIN));
-const etiqueta = (s) => `${s.t.slice(0, 10)} · M${num(s.m)} · ${s.lugar} · ${kmMed(s)} km de Medellín · ${Math.round(s.z)} km prof.`;
+const kmSitio = (s) => Math.round(distKm([s.lat, s.lon], [op.sitio.lat, op.sitio.lon]));
+const etiqueta = (s) => `${s.t.slice(0, 10)} · M${num(s.m)} · ${s.lugar} · ${kmSitio(s)} km de ${op.sitio.nombre} · ${Math.round(s.z)} km prof.`;
 
 function llenarLista() {
   const q = $("#buscar").value.trim().toLowerCase();
@@ -321,10 +389,8 @@ function llenarLista() {
   if (ev) $("#evento").value = ev.id;
 }
 
-// Destacados: los M5+ y los que más probablemente se sintieron en Medellín
 function destacados() {
-  const fuertes = M.sismos.filter((s) => s.m >= 5 || mmiMedellin(s.m, Math.hypot(kmMed(s), s.z), s.z) >= 2)
-    .sort((a, b) => b.m - a.m).slice(0, 8);
+  const fuertes = M.sismos.filter((s) => s.m >= 5).sort((a, b) => b.m - a.m).slice(0, 9);
   $("#chips").innerHTML = fuertes.map((s) =>
     `<button class="chip" data-id="${esc(s.id)}" title="${esc(etiqueta(s))}">M${num(s.m)} ${esc(s.lugar.split(" - ")[0].split(",")[0])} · ${s.t.slice(5, 10)}</button>`).join("");
   $("#chips").querySelectorAll("button").forEach((b) => { b.onclick = () => elegir(b.dataset.id); });
@@ -335,31 +401,52 @@ function marcarSeg(id, v) {
 }
 
 // ------------------------------------------------------------------------------------ mapa
-let map, capaSismo, marcas = {}, pCirc, sCirc, medP, medS;
+let map, capaSismo, capaSitio, capaCiudades, marcas = {}, pCirc, sCirc, objP, objS, zonaCiega, eligiendo = false;
+const marcasCiudad = [];
 function initMap() {
   map = L.map("map", { zoomSnap: 0.5 }).setView([6.0, -75.0], 6);
   const oscuro = matchMedia("(prefers-color-scheme: dark)").matches;
   // Fondo gris de Esri (claro u oscuro según el tema): no compite con las estaciones
   L.tileLayer(`https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_${oscuro ? "Dark" : "Light"}_Gray_Base/MapServer/tile/{z}/{y}/{x}`, {
     maxZoom: 18, maxNativeZoom: 16, attribution: "Mapa &copy; Esri, HERE, Garmin, &copy; OpenStreetMap" }).addTo(map);
-  RINGS_KM.forEach((km) => {
-    L.circle(MEDELLIN, { radius: km * 1000, color: "#1d4ed8", weight: 1, dashArray: "4 6", fill: false, interactive: false }).addTo(map);
-    L.tooltip({ permanent: true, direction: "center", className: "ring-label" })
-      .setLatLng([MEDELLIN[0] + km / 111.2, MEDELLIN[1]]).setContent(`${km} km`).addTo(map);
-  });
-  L.circleMarker(MEDELLIN, { radius: 6, color: "#fff", weight: 2, fillColor: "#1d4ed8", fillOpacity: 1 })
-    .addTo(map).bindTooltip("Medellín", { permanent: true, direction: "right", offset: [8, 0] });
   const Reloj = L.Control.extend({ onAdd() {
     const div = L.DomUtil.create("div", "map-clock");
     div.innerHTML = `<div class="big" id="mreloj">+0 s</div><div class="sub">desde el origen del sismo</div>`;
     return div;
   } });
   new Reloj({ position: "topright" }).addTo(map);
+  capaCiudades = L.layerGroup().addTo(map);
+  capaSitio = L.layerGroup().addTo(map);
   capaSismo = L.layerGroup().addTo(map);
+  CIUDADES.forEach((c, i) => {
+    const m = L.circleMarker([c.lat, c.lon], { radius: 5, color: "#6b7280", weight: 2, fillColor: "#6b7280", fillOpacity: .25 })
+      .addTo(capaCiudades).bindTooltip(c.nombre, { direction: "top", offset: [0, -4] });
+    m.on("click", () => ponerSitio({ ...c }));
+    marcasCiudad[i] = m;
+  });
   M.estaciones.forEach((e) => {
     marcas[e.c] = L.marker([e.lat, e.lon], { icon: icono("fuera") }).addTo(map)
       .bindTooltip(e.c, { direction: "top", offset: [0, -6] });
   });
+  map.on("click", (e) => {
+    if (!eligiendo) return;
+    modoMarcar(false);
+    const s = { nombre: `Punto ${num(e.latlng.lat, 3)}, ${num(e.latlng.lng, 3)}`, lat: e.latlng.lat, lon: e.latlng.lng };
+    ponerSitio(s);
+    nombreDelPunto(s);
+  });
+}
+
+function dibujarSitio() {
+  capaSitio.clearLayers();
+  const p = [op.sitio.lat, op.sitio.lon];
+  RINGS_KM.forEach((km) => {
+    L.circle(p, { radius: km * 1000, color: "#1d4ed8", weight: 1, dashArray: "4 6", fill: false, interactive: false }).addTo(capaSitio);
+    L.tooltip({ permanent: true, direction: "center", className: "ring-label" })
+      .setLatLng([p[0] + km / 111.2, p[1]]).setContent(`${km} km`).addTo(capaSitio);
+  });
+  L.circleMarker(p, { radius: 7, color: "#fff", weight: 2, fillColor: "#1d4ed8", fillOpacity: 1 })
+    .addTo(capaSitio).bindTooltip(op.sitio.nombre, { permanent: true, direction: "right", offset: [8, 0], className: "sitio-label" });
 }
 
 const iconos = {};
@@ -378,22 +465,29 @@ function icono(estado, orden) {
     html: `<svg width="${st.size}" height="${st.size}" viewBox="0 0 20 20" opacity="${st.op}"><polygon points="10,2 19,18 1,18" fill="${st.fill}" stroke="${st.stroke}" stroke-width="1.5"/>${n}</svg>` }));
 }
 
-function dibujarSismo() {
+function dibujarSismo(encuadrar) {
   capaSismo.clearLayers();
-  const e = sim.ev;
-  L.polyline([MEDELLIN, [e.lat, e.lon]], { color: "#c62828", weight: 1, dashArray: "2 6", opacity: .6, interactive: false }).addTo(capaSismo);
+  const e = sim.ev, p = [op.sitio.lat, op.sitio.lon];
+  L.polyline([p, [e.lat, e.lon]], { color: "#c62828", weight: 1, dashArray: "2 6", opacity: .6, interactive: false }).addTo(capaSismo);
   L.circleMarker([e.lat, e.lon], { radius: 6 + Math.max(0, e.m - 3) * 4, color: "#fff", weight: 2, fillColor: "#c62828", fillOpacity: .9 })
-    .addTo(capaSismo).bindPopup(`<b>M${num(e.m)}</b> · ${esc(e.lugar)}<br>${fmtFecha(e.t)} (Bogotá)<br>Profundidad ${Math.round(e.z)} km · ${Math.round(sim.med.d)} km de Medellín<br>Catálogo del SGC · ${esc(e.id)}`);
+    .addTo(capaSismo).bindPopup(`<b>M${num(e.m)}</b> · ${esc(e.lugar)}<br>${fmtFecha(e.t)} (Bogotá)<br>Profundidad ${Math.round(e.z)} km · ${Math.round(sim.obj.d)} km de ${esc(op.sitio.nombre)}<br>Catálogo del SGC · ${esc(e.id)}`);
   pCirc = L.circle([e.lat, e.lon], { radius: 1, color: css("--p"), weight: 2, fill: false, interactive: false }).addTo(capaSismo);
   sCirc = L.circle([e.lat, e.lon], { radius: 1, color: css("--s"), weight: 2, fillColor: css("--s"), fillOpacity: .05, interactive: false }).addTo(capaSismo);
-  medP = L.circleMarker(MEDELLIN, { radius: 12, color: css("--p"), weight: 3, fill: false, interactive: false });
-  medS = L.circleMarker(MEDELLIN, { radius: 18, color: css("--s"), weight: 3, fill: false, interactive: false });
-  const dentro = sim.sts.filter((s) => s.dispara).slice(0, 6).map((s) => [s.lat, s.lon]);
-  map.fitBounds(L.latLngBounds([[e.lat, e.lon], MEDELLIN, ...dentro]).pad(0.25), { maxZoom: 8 });
+  zonaCiega = isFinite(sim.alerta)
+    ? L.circle([e.lat, e.lon], { radius: Math.max(1, frente(sTime, sim.alerta, e.z) * 1000), color: "#c62828", weight: 2, dashArray: "8 6",
+        fill: false, interactive: false })
+        .bindTooltip(`Zona sin aviso: aquí la sacudida (onda S) llega antes que la alerta · ${Math.round(frente(sTime, sim.alerta, e.z))} km`, { sticky: true })
+    : null;
+  objP = L.circleMarker(p, { radius: 12, color: css("--p"), weight: 3, fill: false, interactive: false });
+  objS = L.circleMarker(p, { radius: 18, color: css("--s"), weight: 3, fill: false, interactive: false });
+  if (encuadrar) {
+    const dentro = sim.sts.filter((s) => s.dispara).slice(0, 6).map((s) => [s.lat, s.lon]);
+    map.fitBounds(L.latLngBounds([[e.lat, e.lon], p, ...dentro]).pad(0.25), { maxZoom: 8 });
+  }
   M.estaciones.forEach((st) => {
     const s = sim.sts.find((x) => x.c === st.c);
     marcas[st.c].bindPopup(s
-      ? `<b>CM.${esc(st.c)}</b> · ${esc(st.sitio)}<br>${st.sis ? "Sismómetro" : ""}${st.sis && st.acel ? " y " : ""}${st.acel ? "acelerógrafo" : ""}<br>
+      ? `<b>${esc(st.c)}</b> · ${esc(st.sitio)}<br>${st.sis ? "Sismómetro" : ""}${st.sis && st.acel ? " y " : ""}${st.acel ? "acelerógrafo" : ""}<br>
          A ${Math.round(s.d)} km del epicentro · intensidad prevista ${num(s.mmi)}<br>
          Onda P: ${sgn(s.tP)} s · S: ${sgn(s.tS)} s<br>
          ${s.dispara ? `Dispara a ${sgn(s.tDisp)} s · su señal llega a SismoAlert a ${sgn(s.tServ)} s (retraso ${num(s.tServ - s.tDisp)} s)`
@@ -423,31 +517,58 @@ function pintar() {
     const m = marcas[st.c];
     if (m._estado !== estado + orden) { m.setIcon(icono(estado, orden)); m._estado = estado + orden; m.setZIndexOffset(estado === "llego" ? 1000 : estado === "onda" ? 500 : 0); }
   });
-  (t >= sim.med.tP ? medP.addTo(capaSismo) : medP.remove());
-  (t >= sim.med.tS ? medS.addTo(capaSismo) : medS.remove());
+  (t >= sim.obj.tP ? objP.addTo(capaSismo) : objP.remove());
+  (t >= sim.obj.tS ? objS.addTo(capaSismo) : objS.remove());
+  if (zonaCiega) (t >= sim.alerta ? zonaCiega.addTo(capaSismo) : zonaCiega.remove());
+  pintarCiudades();
   tablero();
   cronologia();
   tabla();
   trazas();
 }
 
+// Ciudades en el mapa: grises hasta su alerta; luego verdes (con aviso) o rojas (la onda S ya pasó)
+function pintarCiudades() {
+  ciudades.forEach((c, i) => {
+    const m = marcasCiudad[i];
+    let color = "#6b7280", relleno = .25, txt = c.nombre, clase = "", etiqueta = null;
+    if (isFinite(c.alerta) && t >= c.alerta) {
+      const aviso = c.obj.tS - c.alerta;
+      color = aviso > 0 ? "#15803d" : "#c62828"; clase = aviso > 0 ? "pos" : "neg";
+      etiqueta = aviso > 0 ? `+${Math.round(aviso)} s` : "sin aviso";
+      txt = `${c.nombre}: ${aviso > 0 ? `aviso de ${num(aviso)} s antes de la sacudida` : `la sacudida llega ${num(-aviso)} s antes que la alerta`} · intensidad ${num(c.obj.mmi)}`;
+    }
+    if (t >= c.obj.tS) relleno = .85;
+    const k = color + relleno + etiqueta;
+    if (m._k === k) return;
+    m._k = k;
+    m.setStyle({ color, fillColor: color, fillOpacity: relleno });
+    m.unbindTooltip();
+    if (etiqueta) m.bindTooltip(`<span class="aviso-label ${clase}">${etiqueta}</span>`, { permanent: true, direction: "right", offset: [5, 0], className: `aviso-label ${clase}` });
+    else m.bindTooltip(txt, { direction: "top", offset: [0, -4] });
+    m.options._txt = txt;
+  });
+}
+
 function tablero() {
-  const est = $("#estado"), med = sim.med;
+  const est = $("#estado"), obj = sim.obj, nom = op.sitio.nombre;
   const primera = sim.sts.filter((s) => s.dispara).sort((a, b) => a.tP - b.tP)[0];
   const recibidas = sim.llegan.filter((s) => s.tServ <= t).length;
   const ondaEn = sim.sts.filter((s) => s.tP <= t).length;
-  let cls = "espera", tit = "Se rompe la falla", det = `Origen del sismo a ${Math.round(e().z)} km de profundidad.`;
+  const regla = sim.local ? `3 (o 2 con ${sim.local.c}, a menos de ${RADIO_LOCAL_KM} km de ${nom})` : "3";
+  let cls = "espera", tit = "Se rompe la falla", det = `Origen del sismo a ${Math.round(sim.ev.z)} km de profundidad.`;
   if (t > 0 && ondaEn === 0) { tit = "La onda viaja hacia las estaciones"; det = primera ? `Primera estación: ${primera.c}, a ${Math.round(primera.d)} km.` : ""; }
   if (ondaEn > 0) { cls = "onda"; tit = `La onda llegó a ${ondaEn} estación${ondaEn > 1 ? "es" : ""}`;
-    det = recibidas ? `${recibidas} señal${recibidas > 1 ? "es" : ""} ya en SismoAlert; para confirmar hacen falta 3 (o 2 con HEL).`
+    det = recibidas ? `${recibidas} señal${recibidas > 1 ? "es" : ""} ya en SismoAlert; para confirmar hacen falta ${regla}.`
                     : "Las señales todavía viajan hacia SismoAlert."; }
   if (isFinite(sim.tConf) && t >= sim.tConf && t < sim.alerta) { cls = "onda"; tit = "Sismo confirmado: midiendo la magnitud";
     det = `Confirmado con ${sim.conf.map((s) => s.c).join(", ")}.`; }
   if (isFinite(sim.alerta) && t >= sim.alerta) {
-    const aP = med.tP - sim.alerta, aS = med.tS - sim.alerta;
+    const aP = obj.tP - sim.alerta, aS = obj.tS - sim.alerta;
+    const conAviso = ciudades.filter((c) => c.obj.tS - c.alerta > 0).length;
     cls = aS > 0 ? "alerta" : "tarde";
-    tit = aS > 0 ? "🔴 ALERTA EMITIDA" : "Alerta emitida tarde";
-    det = `A ${sgn(sim.alerta)} s del origen. ${aP > 0 ? `${num(aP)} s antes de la P` : `${num(-aP)} s después de la P`} y ${aS > 0 ? `${num(aS)} s antes de la S` : `${num(-aS)} s después de la S`} en Medellín. Intensidad prevista en Medellín: ${num(med.mmi)}.`;
+    tit = aS > 0 ? `🔴 ALERTA EN ${nom.toUpperCase()}` : `Alerta tarde para ${nom}`;
+    det = `A ${sgn(sim.alerta)} s del origen. ${aP > 0 ? `${num(aP)} s antes de la P` : `${num(-aP)} s después de la P`} y ${aS > 0 ? `${num(aS)} s antes de la S` : `${num(-aS)} s después de la S`}. Intensidad prevista: ${num(obj.mmi)}. ${conAviso} de ${ciudades.length} ciudades principales tendrían aviso.`;
     if (!alertado) { alertado = true; est.classList.remove("flash"); void est.offsetWidth; est.classList.add("flash"); }
   } else alertado = false;
   if (!isFinite(sim.alerta) && t > Math.max(...sim.sts.map((s) => s.tP).filter(isFinite), 0)) {
@@ -463,43 +584,57 @@ function tablero() {
       ? (tOnda - sim.alerta >= 0 ? `aviso de ${num(tOnda - sim.alerta)} s` : `alerta ${num(sim.alerta - tOnda)} s tarde`)
       : "sin alerta";
   };
-  cuenta(med.tP, "#n-p", "#n-p2", "#c-p");
-  cuenta(med.tS, "#n-s", "#n-s2", "#c-s");
+  cuenta(obj.tP, "#n-p", "#n-p2", "#c-p");
+  cuenta(obj.tS, "#n-s", "#n-s2", "#c-s");
 }
-const e = () => sim.ev;
 
 function cronologia() {
-  const med = sim.med, items = [[0, "Origen del sismo"]];
+  const obj = sim.obj, nom = esc(op.sitio.nombre), items = [[0, "Origen del sismo"]];
   const primera = sim.sts.slice().sort((a, b) => a.tP - b.tP)[0];
   if (primera) items.push([primera.tP, `Onda P en ${primera.c} (${Math.round(primera.d)} km)`]);
   if (sim.llegan[0]) items.push([sim.llegan[0].tServ, `Primera señal en SismoAlert (${sim.llegan[0].c})`]);
   if (isFinite(sim.tConf)) items.push([sim.tConf, `Confirmado (${sim.conf.length} estaciones)`]);
   if (isFinite(sim.alerta)) items.push([sim.alerta, "<b style='color:var(--alta)'>Alerta</b>"]);
-  items.push([med.tP, `Onda P en Medellín (${Math.round(med.d)} km)`], [med.tS, "Onda S en Medellín: sacudida fuerte"]);
+  items.push([obj.tP, `Onda P en ${nom} (${Math.round(obj.d)} km)`], [obj.tS, `Onda S en ${nom}: sacudida fuerte`]);
   $("#cronologia").innerHTML = items.sort((a, b) => a[0] - b[0])
     .map(([s, txt]) => `<li${s > t ? ' class="muted" style="opacity:.55"' : ""}><b>${sgn(s)} s</b><span>${txt}</span></li>`).join("");
 }
 
 function ficha() {
-  const s = sim.ev, med = sim.med;
+  const s = sim.ev, obj = sim.obj, nom = esc(op.sitio.nombre);
+  const cerca = sim.masCercana ? `Estación más cercana a ${nom}: ${esc(sim.masCercana.c)} (${Math.round(sim.kmCercana)} km)` : "";
   $("#ficha").innerHTML = `<b>M${num(s.m)}</b> · ${esc(s.lugar)}<br>
-    <span class="muted">${fmtFecha(s.t)} (Bogotá) · prof. ${Math.round(s.z)} km · ${Math.round(med.d)} km de Medellín<br>
-    Intensidad prevista en Medellín ${num(med.mmi)}${s.rep ? ` · ${s.rep.toLocaleString("es-CO")} reportes de “lo sentí” al SGC` : ""}</span>`;
+    <span class="muted">${fmtFecha(s.t)} (Bogotá) · prof. ${Math.round(s.z)} km${s.rep ? ` · ${s.rep.toLocaleString("es-CO")} reportes de “lo sentí” al SGC` : ""}</span>
+    <div style="margin-top:6px"><b>${nom}</b> · a ${Math.round(obj.d)} km del epicentro</div>
+    <span class="muted">Intensidad prevista ${num(obj.mmi)}${esMedellin(op.sitio) ? " (calibrada con HEL)" : " (sin calibración local)"}<br>${cerca}</span>`;
 }
 
 function comparar() {
   const filas = [];
   for (const [red, nombre] of [["actual", "Actual"], ["tel", "SGC en tiempo real"], ["completa", "SGC completa"]]) {
     for (const [ret, rn] of [["publico", "el de hoy"], ["directo", "directo"]]) {
-      const r = simular(sim.ev, red, ret);
+      const r = simular(sim.ev, red, ret, op.sitio);
       const a = isFinite(r.alerta);
       const c = (x) => a ? `<span class="${x >= 0 ? "pos" : "neg"}">${sgn(x)} s</span>` : "—";
       filas.push(`<tr class="${red === op.red && ret === op.ret ? "sel" : ""}"><td>${nombre} (${r.sts.length})</td><td>${rn}</td>
-        <td>${a ? sgn(r.alerta) + " s" : "sin alerta"}</td><td>${c(r.med.tP - r.alerta)}</td><td>${c(r.med.tS - r.alerta)}</td>
+        <td>${a ? sgn(r.alerta) + " s" : "sin alerta"}</td><td>${c(r.obj.tP - r.alerta)}</td><td>${c(r.obj.tS - r.alerta)}</td>
         <td>${a ? r.conf.map((s) => s.c).join(", ") : ""}</td></tr>`);
     }
   }
   $("#comparar").innerHTML = `<tr><th>Red</th><th>Retraso</th><th>Alerta (desde el origen)</th><th>Aviso antes de la P</th><th>Aviso antes de la S</th><th>Confirman</th></tr>${filas.join("")}`;
+}
+
+function tablaCiudades() {
+  const filas = ciudades.map((c, i) => ({ c, i })).sort((a, b) => a.c.obj.d - b.c.obj.d);
+  const c2 = (x, a) => a ? `<span class="${x >= 0 ? "pos" : "neg"}">${sgn(x)} s</span>` : "—";
+  $("#ciudades").innerHTML = `<tr><th>Ciudad</th><th>Distancia</th><th>Intensidad prevista</th><th>Alerta</th><th>Onda S llega</th><th>Aviso antes de la P</th><th>Aviso antes de la S</th></tr>` +
+    filas.map(({ c, i }) => {
+      const a = isFinite(c.alerta);
+      return `<tr class="clic${c.nombre === op.sitio.nombre ? " sel" : ""}" data-i="${i}"><td>${esc(c.nombre)}</td><td>${Math.round(c.obj.d)} km</td>
+        <td>${num(c.obj.mmi)}</td><td>${a ? sgn(c.alerta) + " s" : "sin alerta"}</td><td>${sgn(c.obj.tS)} s</td>
+        <td>${c2(c.obj.tP - c.alerta, a)}</td><td>${c2(c.obj.tS - c.alerta, a)}</td></tr>`;
+    }).join("");
+  $("#ciudades").querySelectorAll("tr.clic").forEach((tr) => { tr.onclick = () => { ponerSitio({ ...CIUDADES[Number(tr.dataset.i)] }); window.scrollTo({ top: 0, behavior: "smooth" }); }; });
 }
 
 function tabla() {
@@ -518,9 +653,9 @@ function tabla() {
 // ----------------------------------------------------------- sismogramas sintéticos (canvas)
 let filasTraza = [];
 function prepararTrazas() {
-  const cerca = sim.sts.filter((s) => s.c !== M.local).slice(0, 11);
-  const hel = sim.sts.find((s) => s.c === M.local);
-  filasTraza = hel ? [...cerca, hel] : cerca;
+  const ref = sim.masCercana;
+  const cerca = sim.sts.filter((s) => !ref || s.c !== ref.c).slice(0, 11);
+  filasTraza = ref ? [...cerca, ref] : cerca;
 }
 function ruido(i, k) { const x = Math.sin(i * 127.1 + k * 311.7) * 43758.5453; return (x - Math.floor(x)) * 2 - 1; }
 function trazas() {
@@ -528,10 +663,10 @@ function trazas() {
   const W = cv.clientWidth, H = cv.clientHeight;
   if (cv.width !== W * dpr) { cv.width = W * dpr; cv.height = H * dpr; }
   const g = cv.getContext("2d"); g.setTransform(dpr, 0, 0, dpr, 0, 0); g.clearRect(0, 0, W, H);
-  const izq = 120, der = 12, arriba = 10, abajo = 24, n = filasTraza.length || 1;
+  const izq = 130, der = 12, arriba = 10, abajo = 24, n = filasTraza.length || 1;
   const alto = (H - arriba - abajo) / n, px = (s) => izq + (s / fin) * (W - izq - der);
+  const nom = op.sitio.nombre.length > 14 ? "sitio" : op.sitio.nombre;
   g.font = "11px system-ui"; g.textBaseline = "middle";
-  // eje del tiempo
   g.fillStyle = css("--muted"); g.strokeStyle = css("--line");
   const paso = fin > 200 ? 30 : fin > 90 ? 15 : 10;
   for (let s = 0; s <= fin; s += paso) { g.beginPath(); g.moveTo(px(s), arriba); g.lineTo(px(s), H - abajo); g.stroke(); g.fillText(`${s} s`, px(s) - 8, H - 10); }
@@ -541,14 +676,14 @@ function trazas() {
     g.beginPath(); g.moveTo(px(s), arriba); g.lineTo(px(s), H - abajo); g.stroke();
     g.fillStyle = color; g.fillText(txt, px(s) + 3, arriba + 6); g.restore();
   };
-  if (t >= sim.med.tP) linea(sim.med.tP, css("--p"), "P Medellín", [4, 4]);
-  if (t >= sim.med.tS) linea(sim.med.tS, css("--s"), "S Medellín", [4, 4]);
+  if (t >= sim.obj.tP) linea(sim.obj.tP, css("--p"), `P ${nom}`, [4, 4]);
+  if (t >= sim.obj.tS) linea(sim.obj.tS, css("--s"), `S ${nom}`, [4, 4]);
   if (isFinite(sim.alerta) && t >= sim.alerta) linea(sim.alerta, "#e11d48", "ALERTA");
   filasTraza.forEach((s, i) => {
     const y0 = arriba + alto * (i + .5);
+    const ref = i === filasTraza.length - 1 && sim.masCercana && s.c === sim.masCercana.c;
     g.fillStyle = s.tServ <= t ? "#e11d48" : t >= s.tP ? css("--text") : css("--muted");
-    g.fillText(`${s.c} · ${Math.round(s.d)} km`, 6, y0);
-    // amplitud por la intensidad prevista: ~3 veces por grado, comprimida para que quepa
+    g.fillText(`${s.c} · ${Math.round(s.d)} km${ref ? " ★" : ""}`, 6, y0);
     const a = 10 ** ((s.mmi - 1) / 2), aP = a * 0.08;
     // raíz cuadrada: el ruido se ve, y la S (la sacudida fuerte) se distingue de la P
     const escala = (alto * .46) / Math.sqrt(1 + a);
@@ -572,19 +707,85 @@ function trazas() {
   g.strokeStyle = css("--text"); g.lineWidth = 1; g.beginPath(); g.moveTo(px(Math.min(t, fin)), arriba); g.lineTo(px(Math.min(t, fin)), H - abajo); g.stroke();
 }
 
+// ---------------------------------------------------------------- sitio: ciudad, búsqueda o clic
+function llenarCiudades() {
+  const propio = !CIUDADES.some((c) => c.nombre === op.sitio.nombre);
+  $("#sitio").innerHTML = (propio ? `<option value="-1">${esc(op.sitio.nombre)}</option>` : "") +
+    CIUDADES.map((c, i) => `<option value="${i}">${esc(c.nombre)}</option>`).join("");
+  $("#sitio").value = propio ? "-1" : String(CIUDADES.findIndex((c) => c.nombre === op.sitio.nombre));
+}
+
+function ponerSitio(s) {
+  op.sitio = { nombre: s.nombre, lat: Number(s.lat), lon: Number(s.lon) };
+  guardar(); llenarCiudades(); dibujarSitio(); actualizarHash();
+  document.querySelectorAll(".nom-sitio").forEach((el) => { el.textContent = op.sitio.nombre; });
+  if (ev) { llenarLista(); recalcular(false, true); }
+}
+
+function modoMarcar(on) {
+  eligiendo = on;
+  $("#marcar").classList.toggle("on", on);
+  $("#marcar").textContent = on ? "Haz clic en el mapa… (Esc cancela)" : "📍 Marcar en el mapa";
+  map.getContainer().classList.toggle("map-picking", on);
+}
+
+// Nombre del punto marcado (OpenStreetMap). Si no responde, queda con sus coordenadas.
+async function nombreDelPunto(s) {
+  try {
+    const r = await fetch(`https://nominatim.openstreetmap.org/reverse?format=jsonv2&zoom=12&accept-language=es&lat=${s.lat}&lon=${s.lon}`);
+    const d = await r.json(), a = d.address || {};
+    const nombre = a.city || a.town || a.village || a.municipality || a.hamlet || a.county || a.state;
+    if (nombre && op.sitio.lat === s.lat && op.sitio.lon === s.lon) ponerSitio({ ...s, nombre });
+  } catch (e) { /* sin red: se queda con las coordenadas */ }
+}
+
+let busquedaT = null;
+async function buscarSitio(q) {
+  const box = $("#resultados");
+  if (q.length < 3) { box.hidden = true; return; }
+  try {
+    const r = await fetch(`https://nominatim.openstreetmap.org/search?format=jsonv2&countrycodes=co&limit=8&accept-language=es&q=${encodeURIComponent(q)}`);
+    const lista = await r.json();
+    if ($("#buscar-sitio").value.trim() !== q) return;  // ya escribió otra cosa
+    box.innerHTML = lista.length
+      ? lista.map((x, i) => `<button data-i="${i}">${esc(x.display_name)}</button>`).join("")
+      : `<div class="muted" style="padding:6px 10px">No encontré “${esc(q)}” en Colombia.</div>`;
+    box.hidden = false;
+    box.querySelectorAll("button").forEach((b) => {
+      b.onclick = () => {
+        const x = lista[Number(b.dataset.i)];
+        box.hidden = true; $("#buscar-sitio").value = "";
+        ponerSitio({ nombre: x.name || x.display_name.split(",")[0], lat: Number(x.lat), lon: Number(x.lon) });
+        map.panTo([Number(x.lat), Number(x.lon)]);
+      };
+    });
+  } catch (e) {
+    box.innerHTML = `<div class="muted" style="padding:6px 10px">No se pudo consultar OpenStreetMap. Marca el sitio en el mapa.</div>`;
+    box.hidden = false;
+  }
+}
+
+function actualizarHash() {
+  if (!ev) return;
+  const s = op.sitio;
+  const h = `${ev.id}|${s.lat.toFixed(4)},${s.lon.toFixed(4)}|${encodeURIComponent(s.nombre)}`;
+  try { history.replaceState(null, "", "#" + h); } catch (err) { /* archivo local */ }
+}
+
 // ------------------------------------------------------------------------- reproducción
-function recalcular(desdeCero) {
-  sim = simular(ev, op.red, op.ret);
+function recalcular(desdeCero, soloSitio) {
+  sim = simular(ev, op.red, op.ret, op.sitio);
+  ciudades = CIUDADES.map((c) => ({ ...c, ...alertaPara(sim, c) }));
   const ultimaP = Math.max(...sim.sts.filter((s) => s.dispara).map((s) => s.tServ), 0);
-  fin = Math.ceil(Math.max(sim.med.tS + 10, isFinite(sim.alerta) ? sim.alerta + 10 : 0, Math.min(ultimaP, sim.med.tS + 60)) / 5) * 5;
+  fin = Math.ceil(Math.max(sim.obj.tS + 10, isFinite(sim.alerta) ? sim.alerta + 10 : 0, Math.min(ultimaP, sim.obj.tS + 60)) / 5) * 5;
   $("#tiempo").max = fin;
   if (desdeCero) t = 0; else t = Math.min(t, fin);
-  dibujarSismo(); ficha(); cronologia(); comparar(); prepararTrazas(); pintar();
+  dibujarSismo(desdeCero && !soloSitio); ficha(); comparar(); tablaCiudades(); prepararTrazas(); pintar();
 }
 function elegir(id) {
   if (!porId[id]) return;
   ev = porId[id];
-  try { history.replaceState(null, "", "#" + id); } catch (err) { /* archivo local */ }
+  actualizarHash();
   document.querySelectorAll("#chips button").forEach((b) => b.classList.toggle("on", b.dataset.id === id));
   llenarLista(); pausar(); recalcular(true);
 }
@@ -609,6 +810,7 @@ $("#cal-acel").textContent = num(SUP.mmi_acelerografo);
 $("#cal-ret").textContent = num(CAL.retardo_disparo_s);
 $("#cal-dir").textContent = num(SUP.latencia_directa_s, 0);
 $("#cal-vent").textContent = num(SUP.ventana_s + SUP.proceso_s, 0);
+document.querySelectorAll(".radio-local").forEach((el) => { el.textContent = RADIO_LOCAL_KM; });
 $("#magmin").value = String(op.magmin);
 marcarSeg("red", op.red); marcarSeg("retraso", op.ret); marcarSeg("vel", op.vel);
 document.querySelectorAll("#red button").forEach((b) => { b.onclick = () => { op.red = b.dataset.v; marcarSeg("red", op.red); guardar(); recalcular(false); }; });
@@ -617,6 +819,12 @@ document.querySelectorAll("#vel button").forEach((b) => { b.onclick = () => { op
 $("#magmin").onchange = () => { op.magmin = Number($("#magmin").value); guardar(); llenarLista(); };
 $("#buscar").oninput = llenarLista;
 $("#evento").onchange = () => elegir($("#evento").value);
+$("#sitio").onchange = () => { const i = Number($("#sitio").value); if (i >= 0) ponerSitio({ ...CIUDADES[i] }); };
+$("#buscar-sitio").oninput = () => { clearTimeout(busquedaT); const q = $("#buscar-sitio").value.trim(); busquedaT = setTimeout(() => buscarSitio(q), 600); };
+$("#buscar-sitio").onkeydown = (e) => { if (e.key === "Enter") { clearTimeout(busquedaT); buscarSitio($("#buscar-sitio").value.trim()); } };
+document.addEventListener("click", (e) => { if (!e.target.closest(".sitio-row")) $("#resultados").hidden = true; });
+$("#marcar").onclick = () => modoMarcar(!eligiendo);
+document.addEventListener("keydown", (e) => { if (e.key === "Escape" && eligiendo) modoMarcar(false); });
 $("#play").onclick = () => (jugando ? pausar() : jugar());
 $("#reiniciar").onclick = () => { pausar(); t = 0; pintar(); pausar(); };
 $("#tiempo").oninput = () => { t = Number($("#tiempo").value); pintar(); if (!jugando) pausar(); };
@@ -628,8 +836,16 @@ if (location.protocol.startsWith("http")) {
   fetch("/state", { method: "HEAD" }).then((r) => { if (r.ok) $("#vivo").hidden = false; }).catch(() => {});
 }
 initMap();
+// Enlace compartido: #sismo|lat,lon|nombre (o solo #sismo, como antes)
+const [hId, hPos, hNom] = location.hash.slice(1).split("|");
+if (hPos) {
+  const [la, lo] = hPos.split(",").map(Number);
+  if (isFinite(la) && isFinite(lo)) op.sitio = { nombre: hNom ? decodeURIComponent(hNom) : "Sitio compartido", lat: la, lon: lo };
+}
+llenarCiudades(); dibujarSitio();
+document.querySelectorAll(".nom-sitio").forEach((el) => { el.textContent = op.sitio.nombre; });
 destacados();
-const inicial = porId[location.hash.slice(1)] || M.sismos.reduce((a, b) => (b.m > a.m ? b : a));
+const inicial = porId[hId] || M.sismos.reduce((a, b) => (b.m > a.m ? b : a));
 elegir(inicial.id);
 </script>
 </body>

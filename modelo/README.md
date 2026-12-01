@@ -20,7 +20,12 @@ python -m modelo.exportar_web      # escribe static/modelo-datos.js para la pág
 La página `static/simulacion.html` (en el servidor, `/simulacion`) muestra un sismo real
 propagándose: los frentes de onda P y S, cada estación de la red elegida iluminándose cuando le
 llega la onda y cuando su señal llega a SismoAlert, el momento de la alerta, la cuenta regresiva
-para Medellín y sismogramas sintéticos. También se abre con doble clic, sin servidor.
+para el sitio elegido y sismogramas sintéticos. El sitio puede ser una de 29 ciudades principales,
+cualquier población (búsqueda en OpenStreetMap) o un punto marcado en el mapa; para cada sitio la
+alerta se confirma con 3 estaciones, o con 2 si una está a menos de 30 km (como HEL en Medellín).
+Una tabla y el mapa muestran a la vez el aviso en todas las ciudades principales, y un círculo
+marca la zona sin aviso (donde la onda S llega antes que la alerta). La intensidad solo está
+calibrada en Medellín. También se abre con doble clic, sin servidor.
 
 ```
 # para regenerar todo de una vez:
