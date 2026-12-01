@@ -107,7 +107,7 @@
       <h1>Simulación de la alerta con toda la red del SGC</h1>
       <div class="muted">¿Cuánto aviso tendría Medellín si SismoAlert recibiera las estaciones de la Red Sismológica Nacional?</div>
     </div>
-    <a href="/" class="muted">← Alertas en vivo</a>
+    <a href="/" class="muted" id="vivo" hidden>← Alertas en vivo</a>
   </header>
 
   <section class="controls" aria-label="Opciones de la simulación">
@@ -622,6 +622,11 @@ $("#reiniciar").onclick = () => { pausar(); t = 0; pintar(); pausar(); };
 $("#tiempo").oninput = () => { t = Number($("#tiempo").value); pintar(); if (!jugando) pausar(); };
 window.addEventListener("resize", () => sim && trazas());
 
+// El enlace a la página en vivo solo se muestra si esta página la sirve el propio SismoAlert
+// (en la copia pública solo está la simulación)
+if (location.protocol.startsWith("http")) {
+  fetch("/state", { method: "HEAD" }).then((r) => { if (r.ok) $("#vivo").hidden = false; }).catch(() => {});
+}
 initMap();
 destacados();
 const inicial = porId[location.hash.slice(1)] || M.sismos.reduce((a, b) => (b.m > a.m ? b : a));
