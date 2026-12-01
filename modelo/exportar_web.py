@@ -1,0 +1,58 @@
+"""Escribe static/modelo-datos.js con lo que necesita la página de simulación (/simulacion).
+
+Junta en un solo archivo: las estaciones (inventario del SGC más las de la red actual que no
+son del SGC), la calibración del modelo (modelo/calibracion.json), la corrección de intensidad
+de Medellín y los sismos reales del catálogo del SGC desde MAG_MIN. Así la página funciona
+igual servida por server.py o abierta como archivo suelto.
+
+Uso: python -m modelo.exportar_web
+"""
+import json
+from pathlib import Path
+
+import config
+from modelo import catalogo_sgc, simular
+
+RAIZ = Path(__file__).parent.parent
+SALIDA = RAIZ / "static" / "modelo-datos.js"
+MAG_MIN = 3.0
+
+
+def exportar():
+    cal = json.loads((Path(__file__).parent / "calibracion.json").read_text(encoding="utf-8"))
+    redes = simular.redes(cal)
+    tele = {f[0] for f in redes["sgc_telemetria"]}
+    inv = json.loads((RAIZ / "estaciones_sgc.json").read_text(encoding="utf-8"))["estaciones"]
+    est = []
+    for s, v in sorted(inv.items()):
+        est.append({"c": s, "lat": v["lat"], "lon": v["lon"], "sitio": simular._texto(v.get("sitio")),
+                    "sis": bool(v.get("velocidad")), "acel": bool(v.get("aceleracion")),
+                    "act": s in config.STATIONS, "tel": s in tele,
+                    "lat_s": cal["latencia_s"].get(s, cal["latencia_cm_mediana_s"])})
+    for s, v in config.STATIONS.items():  # estaciones de la red actual que no son del SGC
+        if s not in inv:
+            est.append({"c": s, "lat": v[3], "lon": v[4], "sitio": f"Red {v[0]}", "sis": True,
+                        "acel": False, "act": True, "tel": False, "otra_red": v[0],
+                        "lat_s": cal["latencia_s"].get(s, cal["latencia_cm_mediana_s"])})
+    sismos = [{"id": e["id"], "t": e["hora"], "lat": e["lat"], "lon": e["lon"], "z": e["prof"] or 0,
+               "m": e["mag"], "lugar": simular._texto(e.get("lugar")), "rep": e.get("sentido") or 0}
+              for e in catalogo_sgc.cargar() if e["mag"] >= MAG_MIN]
+    datos = {
+        "estaciones": est, "sismos": sismos, "medellin": config.MEDELLIN,
+        "local": config.LOCAL_STATION,
+        "calibracion": {k: cal[k] for k in ("retardo_disparo_s", "sigma_disparo_s", "deteccion",
+                                            "latencia_cm_mediana_s", "periodo_disparos")},
+        "supuestos": {"latencia_directa_s": simular.LATENCIA_DIRECTA_S, "ventana_s": simular.VENTANA_S,
+                      "proceso_s": simular.PROCESO_S, "mmi_acelerografo": simular.MMI_ACELEROGRAFO},
+        "intensidad": {"medellin": json.loads((RAIZ / "intensidad_medellin.json").read_text(encoding="utf-8")),
+                       "prof_intermedia_km": config.INTENSIDAD_PROF_INTERMEDIA_KM,
+                       "umbral_mmi": config.ALERTA_MMI},
+    }
+    SALIDA.write_text("// Generado por modelo/exportar_web.py. No editar a mano.\nconst MODELO = "
+                      + json.dumps(datos, ensure_ascii=False, separators=(",", ":")) + ";\n",
+                      encoding="utf-8")
+    print(f"{len(est)} estaciones, {len(sismos)} sismos -> {SALIDA} ({SALIDA.stat().st_size // 1024} KB)")
+
+
+if __name__ == "__main__":
+    exportar()

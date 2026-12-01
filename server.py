@@ -564,6 +564,11 @@ class Handler(BaseHTTPRequestHandler):
             self._send(200, json.dumps(data, default=to_json, ensure_ascii=False))
         elif path == "/fallas-gem.json":
             self._send(200, (STATIC / "fallas-gem.json").read_bytes(), "application/json; charset=utf-8")
+        elif path in ("/simulacion", "/simulacion.html"):
+            # Simulación con toda la red del SGC (modelo/README.md)
+            self._send(200, (STATIC / "simulacion.html").read_bytes(), "text/html; charset=utf-8")
+        elif path == "/modelo-datos.js":
+            self._send(200, (STATIC / "modelo-datos.js").read_bytes(), "text/javascript; charset=utf-8")
         elif path == "/tiempos.js":
             self._send(200, (STATIC / "tiempos.js").read_bytes(), "text/javascript; charset=utf-8")
         elif path == "/sgc-sismos":

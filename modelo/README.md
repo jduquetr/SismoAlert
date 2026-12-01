@@ -16,6 +16,19 @@ python -m modelo.calibrar          # mide retardo, probabilidad de disparo y ret
 python -m modelo.simular           # simula y escribe modelo/resultados/
 ```
 
+python -m modelo.exportar_web     # escribe static/modelo-datos.js para la página
+```
+
+La página `static/simulacion.html` (en el servidor, `/simulacion`) muestra un sismo real
+propagándose: los frentes de onda P y S, cada estación de la red elegida iluminándose cuando le
+llega la onda y cuando su señal llega a SismoAlert, el momento de la alerta, la cuenta regresiva
+para Medellín y sismogramas sintéticos. También se abre con doble clic, sin servidor.
+
+```
+# para regenerar todo de una vez:
+python -m modelo.catalogo_sgc && python -m modelo.calibrar && python -m modelo.simular && python -m modelo.exportar_web
+```
+
 `calibrar` necesita `datos/disparos.jsonl` y `datos/latencia.jsonl` del servidor.
 
 ## Cómo se calcula
