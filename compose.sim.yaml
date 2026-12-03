@@ -1,0 +1,16 @@
+services:
+  sismoalert-sim:
+    container_name: sismoalert-sim
+    image: nginx:1.27-alpine
+    restart: unless-stopped
+    ports:
+      - "8766:80"
+    volumes:
+      - ./static:/sim:ro
+      - ./nginx-sim.conf:/etc/nginx/conf.d/default.conf:ro
+    networks: [homenet]
+    mem_limit: 64m
+networks:
+  homenet:
+    name: homenet
+    external: true
