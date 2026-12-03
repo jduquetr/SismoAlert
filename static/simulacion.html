@@ -84,6 +84,9 @@
   tr.sel td { font-weight: 700; }
   .table-wrap { overflow-x: auto; }
   .pos { color: var(--ok); } .neg { color: var(--alta); }
+  .rango { white-space: nowrap; } .rango .q { color: var(--muted); font-size: 13px; }
+  .barra { display: inline-block; width: 46px; height: 6px; border-radius: 3px; background: var(--line); vertical-align: middle; margin-right: 6px; overflow: hidden; }
+  .barra i { display: block; height: 100%; background: var(--ok); }
 
   #traza { width: 100%; height: 420px; display: block; background: var(--panel); border: 1px solid var(--line); border-radius: 10px; }
   .legend { display: flex; flex-wrap: wrap; gap: 6px 16px; font-size: 13px; color: var(--muted); margin-top: 8px; }
@@ -215,7 +218,9 @@
   <div class="card table-wrap">
     <table id="ciudades"></table>
     <div class="muted" style="margin-top:6px">Con la red y el retraso elegidos. Cada ciudad tiene su propia hora de alerta: si hay una estación a menos de
-      <span class="radio-local"></span> km, bastan 2 estaciones para confirmar. Aviso = llegada de la onda − hora de la alerta; negativo: la alerta sale después.</div>
+      <span class="radio-local"></span> km, bastan 2 estaciones para confirmar. Aviso = llegada de la onda S − hora de la alerta; negativo: la alerta sale después.
+      El rango sale de <span class="n-sorteos"></span> sorteos (ver “Cómo funciona”): en el 10 % de ellos el aviso fue menor que el primer número y en el 10 % mayor que el último;
+      “sin alerta” cuenta como sin aviso. El mapa y la animación muestran el escenario típico.</div>
   </div>
 
   <h2>Señal en las estaciones más cercanas al sismo (sintética)</h2>
@@ -230,7 +235,8 @@
   <h2>Las 6 combinaciones para este sismo en <span class="nom-sitio"></span></h2>
   <div class="card table-wrap">
     <table id="comparar"></table>
-    <div class="muted" style="margin-top:6px">Aviso = llegada de la onda al sitio − hora de la alerta. Negativo: la alerta sale después de la onda.</div>
+    <div class="muted" style="margin-top:6px">Aviso = llegada de la onda al sitio − hora de la alerta. Negativo: la alerta sale después de la onda.
+      Alerta y aviso antes de la P: medianas de <span class="n-sorteos"></span> sorteos. Las estaciones que confirman son las del escenario típico.</div>
   </div>
 
   <h2>Estaciones en el orden en que llega su señal</h2>
@@ -244,9 +250,14 @@
         <li><b>El sismo es real</b>: epicentro, profundidad y magnitud del catálogo revisado del SGC. Los de Panamá que el SGC no publica
           (el Mw7,7 del 9 de octubre de 2026 y sus réplicas) vienen del USGS; algunos traen magnitud mb, que en los sismos grandes queda por debajo de la Mw.</li>
         <li><b>Las ondas</b> viajan con las mismas tablas de tiempos (IASP91, con la profundidad) que usa SismoAlert para ubicar y alertar.</li>
-        <li><b>Qué estaciones disparan</b>: un sismómetro dispara si, con la magnitud y la distancia, la probabilidad medida en SismoAlert llega al 50 %
+        <li><b>Qué estaciones disparan</b> en el escenario típico (la animación y el mapa): un sismómetro dispara si, con la magnitud y la distancia, la probabilidad medida en SismoAlert llega al 50 %
           (<span id="cal-pares"></span> casos reales, <span id="cal-periodo"></span>). Un acelerógrafo sin sismómetro solo si la intensidad prevista en su sitio llega a <span id="cal-acel"></span>.
           El disparo llega <span id="cal-ret"></span> s después de la P teórica, como en operación.</li>
+        <li><b>La incertidumbre</b> (rangos y probabilidad de aviso en las tablas): el sismo se repite <span class="n-sorteos"></span> veces (Monte Carlo) sorteando
+          la magnitud (± <span id="cal-sigmag"></span>, que cambia qué estaciones alcanzan a disparar), si cada estación dispara según su probabilidad,
+          el instante del disparo (± <span id="cal-sig"></span> s) y el retraso de los datos de cada estación: el disparo cae en cualquier punto del paquete y el viaje del paquete
+          varía como se ha medido en cada estación (las del SGC que no se han medido, como la mediana de la red). Con conexión directa, paquetes de 1 s.
+          El sorteo es reproducible: el mismo sismo da siempre los mismos números.</li>
         <li><b>El retraso de los datos</b> “de hoy” es el medido por estación en la ruta SGC → EarthScope → SismoAlert; “directo” supone <span id="cal-dir"></span> s.</li>
         <li><b>La alerta</b> sale con 3 estaciones, o con 2 si una está a menos de <span class="radio-local"></span> km del sitio (como HEL para Medellín),
           más <span id="cal-vent"></span> s para medir la magnitud y el cálculo. Es la regla que usa SismoAlert para Medellín, aplicada a cada sitio.</li>
@@ -371,6 +382,77 @@ function simular(ev, red, ret, sitio) {
   const base = estaciones(ev, red, ret);
   return { ...base, ...alertaPara(base, sitio), sitio };
 }
+
+// ------------------------------------------------- Monte Carlo (como modelo/simular.py)
+// Generador con semilla: el mismo sismo, red y retraso dan siempre los mismos números
+function semilla(txt) { let h = 2166136261; for (const c of txt) h = Math.imul(h ^ c.charCodeAt(0), 16777619); return h >>> 0; }
+function generador(seed) {
+  let a = seed;
+  return () => { a = (a + 0x6D2B79F5) | 0; let x = Math.imul(a ^ (a >>> 15), 1 | a);
+    x = (x + Math.imul(x ^ (x >>> 7), 61 | x)) ^ x; return ((x ^ (x >>> 14)) >>> 0) / 4294967296; };
+}
+function normal(rnd) { let u = 0; while (u === 0) u = rnd(); return Math.sqrt(-2 * Math.log(u)) * Math.cos(2 * Math.PI * rnd()); }
+// Retraso sorteado con mediana = el medido: el disparo cae en cualquier punto del paquete y el
+// viaje es lognormal con la mediana y el p90 medidos (simular.latencia)
+function latenciaSorteo(e, ret, rnd) {
+  const u = rnd() - 0.5;
+  if (ret === "directo") return SUP.latencia_directa_s - u;
+  const [dur, v50, v90] = e.paq;
+  return e.lat_s - u * dur + v50 * (Math.exp(Math.log(v90 / v50) / 1.2816 * normal(rnd)) - 1);
+}
+
+// Cada sorteo guarda cuándo llega a SismoAlert la señal de cada estación (Infinity: no disparó)
+// y la 2.ª y 3.ª en llegar. No depende del sitio, así que se calcula una vez por escenario.
+const cacheMC = new Map();
+function sorteos(ev, red, ret) {
+  const clave = `${ev.id}|${red}|${ret}`;
+  if (cacheMC.has(clave)) return cacheMC.get(clave);
+  const sts = estaciones(ev, red, ret).sts, n = sts.length, det = CAL.deteccion, rnd = generador(semilla(clave));
+  const lr = sts.map((s) => Math.log10(Math.max(s.r, 1)));
+  const lista = [];
+  for (let j = 0; j < SUP.sorteos; j++) {
+    const m = ev.m + SUP.sigma_mag * normal(rnd);
+    const t = new Float64Array(n);
+    let a = Infinity, b = Infinity, c = Infinity;   // las tres primeras en llegar
+    for (let i = 0; i < n; i++) {
+      const s = sts[i];
+      const p = s.sis ? 1 / (1 + Math.exp(-(det.a + det.b_mag * m + det.c_log10_r * lr[i])))
+                      : (mmiAww12(m, Math.max(s.r, 1)) >= SUP.mmi_acelerografo ? 1 : 0);
+      const x = rnd() < p ? s.tP + CAL.retardo_disparo_s + CAL.sigma_disparo_s * normal(rnd) + latenciaSorteo(s, ret, rnd) : Infinity;
+      t[i] = x;
+      if (x < a) { c = b; b = a; a = x; } else if (x < b) { c = b; b = x; } else if (x < c) c = x;
+    }
+    lista.push({ t, t2: b, t3: c });
+  }
+  const mc = { ev, sts, lista };
+  cacheMC.set(clave, mc);
+  return mc;
+}
+
+const cuantil = (orden, q) => orden[Math.round((orden.length - 1) * q)];
+// Para un sitio: la misma regla de alerta que alertaPara() en cada sorteo
+function avisoMC(mc, sitio) {
+  const ev = mc.ev, d = distKm([ev.lat, ev.lon], [sitio.lat, sitio.lon]);
+  const tP = pTime(d, ev.z), tS = sTime(d, ev.z);
+  const locales = mc.sts.map((s, i) => [s, i]).filter(([s]) => distKm([s.lat, s.lon], [sitio.lat, sitio.lon]) <= RADIO_LOCAL_KM).map(([, i]) => i);
+  const N = mc.lista.length, alerta = new Float64Array(N);
+  mc.lista.forEach((x, j) => {
+    let tl = Infinity;
+    for (const i of locales) tl = Math.min(tl, x.t[i]);
+    alerta[j] = Math.min(x.t3, Math.max(x.t2, tl)) + SUP.ventana_s + SUP.proceso_s;
+  });
+  alerta.sort();
+  const avisoS = alerta.map((a) => tS - a).sort(), avisoP = alerta.map((a) => tP - a).sort();
+  let positivos = 0; avisoS.forEach((x) => { if (x > 0) positivos++; });
+  let conAlerta = 0; alerta.forEach((x) => { if (isFinite(x)) conAlerta++; });
+  return { n: N, alerta50: cuantil(alerta, 0.5), avisoP50: cuantil(avisoP, 0.5),
+           s10: cuantil(avisoS, 0.1), s50: cuantil(avisoS, 0.5), s90: cuantil(avisoS, 0.9),
+           probAviso: positivos / N, probAlerta: conAlerta / N };
+}
+// Formatos: un aviso puede ser −∞ (sin alerta en ese sorteo)
+const fmtAviso = (x) => isFinite(x) ? `<span class="${x >= 0 ? "pos" : "neg"}">${sgn(x)} s</span>` : `<span class="muted">sin alerta</span>`;
+const fmtRango = (r) => `<span class="rango"><span class="q">${isFinite(r.s10) ? sgn(r.s10, 0) : "—"} · </span>${fmtAviso(r.s50)}<span class="q"> · ${isFinite(r.s90) ? sgn(r.s90, 0) : "sin alerta"}</span></span>`;
+const fmtProb = (p) => `<span class="barra"><i style="width:${Math.round(p * 100)}%"></i></span>${Math.round(p * 100)} %`;
 
 // --------------------------------------------------------------------------- estado de la página
 const LS = "sismo-sim-opciones";
@@ -617,34 +699,32 @@ function ficha() {
   $("#ficha").innerHTML = `<b>M${num(s.m)}</b> · ${esc(s.lugar)}<br>
     <span class="muted">${fmtFecha(s.t)} (Bogotá) · prof. ${Math.round(s.z)} km · ${fuente(s)}${s.rep ? ` · ${s.rep.toLocaleString("es-CO")} reportes de “lo sentí”` : ""}</span>
     <div style="margin-top:6px"><b>${nom}</b> · a ${Math.round(obj.d)} km del epicentro</div>
-    <span class="muted">Intensidad prevista ${num(obj.mmi)}${esMedellin(op.sitio) ? " (calibrada con HEL)" : " (sin calibración local)"}<br>${cerca}</span>`;
+    <span class="muted">Intensidad prevista ${num(obj.mmi)}${esMedellin(op.sitio) ? " (calibrada con HEL)" : " (sin calibración local)"}<br>${cerca}</span>
+    <div style="margin-top:6px"><b>Probabilidad de aviso antes de la S: ${Math.round(sim.mc.probAviso * 100)} %</b></div>
+    <span class="muted">Aviso en ${sim.mc.n} sorteos: ${fmtRango(sim.mc)} (percentiles 10, 50 y 90)</span>`;
 }
 
 function comparar() {
   const filas = [];
   for (const [red, nombre] of [["actual", "Actual"], ["tel", "SGC en tiempo real"], ["completa", "SGC completa"]]) {
     for (const [ret, rn] of [["publico", "el de hoy"], ["directo", "directo"]]) {
-      const r = simular(sim.ev, red, ret, op.sitio);
+      const r = simular(sim.ev, red, ret, op.sitio), mc = avisoMC(sorteos(sim.ev, red, ret), op.sitio);
       const a = isFinite(r.alerta);
-      const c = (x) => a ? `<span class="${x >= 0 ? "pos" : "neg"}">${sgn(x)} s</span>` : "—";
+      const veces = mc.probAlerta < 0.995 ? ` <span class="muted">(alerta en ${Math.round(mc.probAlerta * 100)} %)</span>` : "";
       filas.push(`<tr class="${red === op.red && ret === op.ret ? "sel" : ""}"><td>${nombre} (${r.sts.length})</td><td>${rn}</td>
-        <td>${a ? sgn(r.alerta) + " s" : "sin alerta"}</td><td>${c(r.obj.tP - r.alerta)}</td><td>${c(r.obj.tS - r.alerta)}</td>
-        <td>${a ? r.conf.map((s) => s.c).join(", ") : ""}</td></tr>`);
+        <td>${isFinite(mc.alerta50) ? sgn(mc.alerta50) + " s" : "sin alerta"}${veces}</td><td>${fmtAviso(mc.avisoP50)}</td><td>${fmtRango(mc)}</td>
+        <td>${fmtProb(mc.probAviso)}</td><td>${a ? r.conf.map((s) => s.c).join(", ") : ""}</td></tr>`);
     }
   }
-  $("#comparar").innerHTML = `<tr><th>Red</th><th>Retraso</th><th>Alerta (desde el origen)</th><th>Aviso antes de la P</th><th>Aviso antes de la S</th><th>Confirman</th></tr>${filas.join("")}`;
+  $("#comparar").innerHTML = `<tr><th>Red</th><th>Retraso</th><th>Alerta (desde el origen)</th><th>Aviso antes de la P</th><th>Aviso antes de la S<br>P10 · mediana · P90</th><th>Prob. de aviso</th><th>Confirman</th></tr>${filas.join("")}`;
 }
 
 function tablaCiudades() {
   const filas = ciudades.map((c, i) => ({ c, i })).sort((a, b) => a.c.obj.d - b.c.obj.d);
-  const c2 = (x, a) => a ? `<span class="${x >= 0 ? "pos" : "neg"}">${sgn(x)} s</span>` : "—";
-  $("#ciudades").innerHTML = `<tr><th>Ciudad</th><th>Distancia</th><th>Intensidad prevista</th><th>Alerta</th><th>Onda S llega</th><th>Aviso antes de la P</th><th>Aviso antes de la S</th></tr>` +
-    filas.map(({ c, i }) => {
-      const a = isFinite(c.alerta);
-      return `<tr class="clic${c.nombre === op.sitio.nombre ? " sel" : ""}" data-i="${i}"><td>${esc(c.nombre)}</td><td>${Math.round(c.obj.d)} km</td>
-        <td>${num(c.obj.mmi)}</td><td>${a ? sgn(c.alerta) + " s" : "sin alerta"}</td><td>${sgn(c.obj.tS)} s</td>
-        <td>${c2(c.obj.tP - c.alerta, a)}</td><td>${c2(c.obj.tS - c.alerta, a)}</td></tr>`;
-    }).join("");
+  $("#ciudades").innerHTML = `<tr><th>Ciudad</th><th>Distancia</th><th>Intensidad prevista</th><th>Alerta (mediana)</th><th>Onda S llega</th><th>Aviso antes de la P (mediana)</th><th>Aviso antes de la S<br>P10 · mediana · P90</th><th>Prob. de aviso</th></tr>` +
+    filas.map(({ c, i }) => `<tr class="clic${c.nombre === op.sitio.nombre ? " sel" : ""}" data-i="${i}"><td>${esc(c.nombre)}</td><td>${Math.round(c.obj.d)} km</td>
+        <td>${num(c.obj.mmi)}</td><td>${isFinite(c.mc.alerta50) ? sgn(c.mc.alerta50) + " s" : "sin alerta"}</td><td>${sgn(c.obj.tS)} s</td>
+        <td>${fmtAviso(c.mc.avisoP50)}</td><td>${fmtRango(c.mc)}</td><td>${fmtProb(c.mc.probAviso)}</td></tr>`).join("");
   $("#ciudades").querySelectorAll("tr.clic").forEach((tr) => { tr.onclick = () => { ponerSitio({ ...CIUDADES[Number(tr.dataset.i)] }); window.scrollTo({ top: 0, behavior: "smooth" }); }; });
 }
 
@@ -786,7 +866,9 @@ function actualizarHash() {
 // ------------------------------------------------------------------------- reproducción
 function recalcular(desdeCero, soloSitio) {
   sim = simular(ev, op.red, op.ret, op.sitio);
-  ciudades = CIUDADES.map((c) => ({ ...c, ...alertaPara(sim, c) }));
+  const mc = sorteos(ev, op.red, op.ret);
+  sim.mc = avisoMC(mc, op.sitio);
+  ciudades = CIUDADES.map((c) => ({ ...c, ...alertaPara(sim, c), mc: avisoMC(mc, c) }));
   const ultimaP = Math.max(...sim.sts.filter((s) => s.dispara).map((s) => s.tServ), 0);
   fin = Math.ceil(Math.max(sim.obj.tS + 10, isFinite(sim.alerta) ? sim.alerta + 10 : 0, Math.min(ultimaP, sim.obj.tS + 60)) / 5) * 5;
   $("#tiempo").max = fin;
@@ -819,6 +901,9 @@ $("#cal-pares").textContent = CAL.deteccion.pares.toLocaleString("es-CO");
 $("#cal-periodo").textContent = `${CAL.periodo_disparos[0]} a ${CAL.periodo_disparos[1]}`;
 $("#cal-acel").textContent = num(SUP.mmi_acelerografo);
 $("#cal-ret").textContent = num(CAL.retardo_disparo_s);
+$("#cal-sig").textContent = num(CAL.sigma_disparo_s);
+$("#cal-sigmag").textContent = num(SUP.sigma_mag);
+document.querySelectorAll(".n-sorteos").forEach((el) => { el.textContent = SUP.sorteos; });
 $("#cal-dir").textContent = num(SUP.latencia_directa_s, 0);
 $("#cal-vent").textContent = num(SUP.ventana_s + SUP.proceso_s, 0);
 document.querySelectorAll(".radio-local").forEach((el) => { el.textContent = RADIO_LOCAL_KM; });
