@@ -10,8 +10,10 @@ escribe modelo/calibracion.json:
 - deteccion: P(disparo fuerte) = logística(a + b·M + c·log10(R hipocentral)), ajustada con
   cada par sismo-estación del periodo de los disparos (estaciones de la red CM con sismómetro).
 - latencia_s: por estación, mediana de (llegada al servidor − primera muestra del paquete).
+- latencia_paquete: por estación, [duración del paquete, viaje mediano, viaje p90] en s, para
+  sortear el retraso alrededor de latencia_s.
 
-Uso: python -m modelo.calibrar
+Uso: python -m modelo.calibrar [--solo-paquetes]
 """
 import bisect
 import collections
@@ -42,6 +44,25 @@ def _logistica(X, y, iteraciones=50):
         H = X.T @ (X * (p * (1 - p))[:, None]) + 1e-6 * np.eye(X.shape[1])
         w = w + np.linalg.solve(H, X.T @ (y - p))
     return w
+
+
+def paquetes():
+    """Dispersión del retraso de los datos, para sortearlo (simular.latencia).
+
+    Por estación, medianas horarias de datos/latencia.jsonl: duración del paquete (el disparo
+    cae en cualquier punto de él) y viaje típico y p90 del paquete hasta el servidor.
+    latencia_paquete_cm: lo mismo para la red CM, para las estaciones que no se han medido.
+    """
+    por = collections.defaultdict(list)
+    for linea in open(DATOS / "latencia.jsonl", encoding="utf-8"):
+        x = json.loads(linea)
+        if x.get("viaje_s") and x.get("viaje_p90_s") and x.get("duracion_s"):
+            por[x["estacion"]].append((x["duracion_s"], x["viaje_s"], x["viaje_p90_s"]))
+    paq = {s: [round(float(np.median([f[k] for f in v])), 1) for k in range(3)]
+           for s, v in sorted(por.items())}
+    cm = [v for s, v in paq.items() if config.STATIONS.get(s, ("",))[0] == "CM"]
+    return {"latencia_paquete": paq,
+            "latencia_paquete_cm": [round(float(np.median([f[k] for f in cm])), 1) for k in range(3)]}
 
 
 def calibrar():
@@ -102,6 +123,7 @@ def calibrar():
                       "disparos": int(y.sum()), "por_estacion": por_estacion},
         "latencia_s": latencia,
         "latencia_cm_mediana_s": round(float(np.median(cm)), 1),
+        **paquetes(),
     }
     SALIDA.write_text(json.dumps(out, indent=1, ensure_ascii=False), encoding="utf-8")
 
@@ -117,4 +139,11 @@ def calibrar():
 
 
 if __name__ == "__main__":
-    print(json.dumps(calibrar(), indent=1, ensure_ascii=False))
+    import sys
+    if "--solo-paquetes" in sys.argv:   # agrega la dispersión sin rehacer el resto
+        cal = json.loads(SALIDA.read_text(encoding="utf-8"))
+        cal.update(paquetes())
+        SALIDA.write_text(json.dumps(cal, indent=1, ensure_ascii=False), encoding="utf-8")
+        print(json.dumps(paquetes(), indent=1))
+    else:
+        print(json.dumps(calibrar(), indent=1, ensure_ascii=False))

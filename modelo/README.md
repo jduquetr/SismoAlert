@@ -24,7 +24,10 @@ llega la onda y cuando su señal llega a SismoAlert, el momento de la alerta, la
 para el sitio elegido y sismogramas sintéticos. El sitio puede ser una de 29 ciudades principales,
 cualquier población (búsqueda en OpenStreetMap) o un punto marcado en el mapa; para cada sitio la
 alerta se confirma con 3 estaciones, o con 2 si una está a menos de 30 km (como HEL en Medellín).
-Una tabla y el mapa muestran a la vez el aviso en todas las ciudades principales, y un círculo
+Una tabla muestra para todas las ciudades principales el rango de aviso (percentiles 10, 50 y
+90 de 400 sorteos, hechos en el navegador con la misma receta) y la probabilidad de aviso; la
+animación y el mapa muestran el escenario típico (dispara la estación con probabilidad ≥ 50 %,
+retrasos medianos), y un círculo
 marca la zona sin aviso (donde la onda S llega antes que la alerta). La intensidad solo está
 calibrada en Medellín. También se abre con doble clic, sin servidor.
 
@@ -51,7 +54,13 @@ python -m modelo.catalogo_sgc && python -m modelo.calibrar && python -m modelo.s
 5. **Aviso**: llegada de la P (o la S) a Medellín menos la hora de la alerta. Negativo
    significa que la alerta sale después de la onda.
 
-Cada sismo se sortea 300 veces; se reporta la mediana.
+Cada sismo se sortea 400 veces (Monte Carlo). En cada sorteo cambian la magnitud (± 0,2,
+supuesto; cambia qué estaciones alcanzan a disparar), si cada estación dispara según su
+probabilidad, el instante del disparo y el retraso de los datos de cada estación: el disparo cae
+en cualquier punto del paquete y el viaje del paquete es lognormal con la mediana y el p90
+medidos en esa estación (`latencia_paquete` en `calibracion.json`; las del SGC sin medir, la
+mediana de la red CM). Se reportan la mediana, los percentiles 10 y 90 del aviso (un sorteo sin
+alerta cuenta como sin aviso) y la probabilidad de aviso positivo (antes de la S).
 
 ## Redes
 

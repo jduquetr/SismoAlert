@@ -26,17 +26,18 @@ def exportar():
     redes = simular.redes(cal)
     tele = {f[0] for f in redes["sgc_telemetria"]}
     inv = json.loads((RAIZ / "estaciones_sgc.json").read_text(encoding="utf-8"))["estaciones"]
+    paq = lambda s: cal["latencia_paquete"].get(s, cal["latencia_paquete_cm"])
     est = []
     for s, v in sorted(inv.items()):
         est.append({"c": s, "lat": v["lat"], "lon": v["lon"], "sitio": simular._texto(v.get("sitio")),
                     "sis": bool(v.get("velocidad")), "acel": bool(v.get("aceleracion")),
                     "act": s in config.STATIONS, "tel": s in tele,
-                    "lat_s": cal["latencia_s"].get(s, cal["latencia_cm_mediana_s"])})
+                    "lat_s": cal["latencia_s"].get(s, cal["latencia_cm_mediana_s"]), "paq": paq(s)})
     for s, v in config.STATIONS.items():  # estaciones de la red actual que no son del SGC
         if s not in inv:
             est.append({"c": s, "lat": v[3], "lon": v[4], "sitio": f"Red {v[0]}", "sis": True,
                         "acel": False, "act": True, "tel": False, "otra_red": v[0],
-                        "lat_s": cal["latencia_s"].get(s, cal["latencia_cm_mediana_s"])})
+                        "lat_s": cal["latencia_s"].get(s, cal["latencia_cm_mediana_s"]), "paq": paq(s)})
     sismos = [{"id": e["id"], "t": e["hora"], "lat": e["lat"], "lon": e["lon"], "z": e["prof"] or 0,
                "m": e["mag"], "lugar": simular._texto(e.get("lugar")), "rep": e.get("sentido") or 0}
               for e in catalogo_sgc.cargar() if e["mag"] >= MAG_MIN]
@@ -62,7 +63,8 @@ def exportar():
         "calibracion": {k: cal[k] for k in ("retardo_disparo_s", "sigma_disparo_s", "deteccion",
                                             "latencia_cm_mediana_s", "periodo_disparos")},
         "supuestos": {"latencia_directa_s": simular.LATENCIA_DIRECTA_S, "ventana_s": simular.VENTANA_S,
-                      "proceso_s": simular.PROCESO_S, "mmi_acelerografo": simular.MMI_ACELEROGRAFO},
+                      "proceso_s": simular.PROCESO_S, "mmi_acelerografo": simular.MMI_ACELEROGRAFO,
+                      "sorteos": simular.SORTEOS, "sigma_mag": simular.SIGMA_MAG},
         "intensidad": {"medellin": json.loads((RAIZ / "intensidad_medellin.json").read_text(encoding="utf-8")),
                        "prof_intermedia_km": config.INTENSIDAD_PROF_INTERMEDIA_KM,
                        "umbral_mmi": config.ALERTA_MMI},
