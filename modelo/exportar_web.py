@@ -2,7 +2,7 @@
 
 Junta en un solo archivo: las estaciones (inventario del SGC más las de la red actual que no
 son del SGC), la calibración del modelo (modelo/calibracion.json), la corrección de intensidad
-de Medellín y los sismos reales del catálogo del SGC desde MAG_MIN. Así la página funciona
+de Medellín y los sismos reales del catálogo del SGC desde MAG_MIN, más los de Panamá del USGS. Así la página funciona
 igual servida por server.py o abierta como archivo suelto.
 
 Uso: python -m modelo.exportar_web
@@ -10,8 +10,11 @@ Uso: python -m modelo.exportar_web
 import json
 from pathlib import Path
 
+from obspy import UTCDateTime
+
 import config
-from modelo import catalogo_sgc, simular
+import sources
+from modelo import catalogo_panama, catalogo_sgc, simular
 
 RAIZ = Path(__file__).parent.parent
 SALIDA = RAIZ / "static" / "modelo-datos.js"
@@ -37,6 +40,22 @@ def exportar():
     sismos = [{"id": e["id"], "t": e["hora"], "lat": e["lat"], "lon": e["lon"], "z": e["prof"] or 0,
                "m": e["mag"], "lugar": simular._texto(e.get("lugar")), "rep": e.get("sentido") or 0}
               for e in catalogo_sgc.cargar() if e["mag"] >= MAG_MIN]
+    for s in sismos:
+        if "panam" in (s["lugar"] or "").lower():
+            s["pan"] = True
+    # Los de Panamá que el SGC no publica, del USGS (modelo/catalogo_panama.py). Si el SGC ya
+    # tiene el mismo sismo (menos de 20 s y 100 km), se queda el del SGC.
+    for e in catalogo_panama.cargar():
+        t = UTCDateTime(e["hora"])
+        igual = next((s for s in sismos if abs(UTCDateTime(s["t"]) - t) < 20
+                      and sources.distance_km(s["lat"], s["lon"], e["lat"], e["lon"]) < 100), None)
+        if igual:
+            igual["pan"] = True
+            continue
+        sismos.append({"id": e["id"], "t": e["hora"], "lat": e["lat"], "lon": e["lon"], "z": e["prof"] or 0,
+                       "m": e["mag"], "lugar": e["lugar"], "rep": e.get("sentido") or 0, "pan": True,
+                       "fuente": "USGS", "tipo_mag": e.get("tipo_mag")})
+    sismos.sort(key=lambda s: s["t"])
     datos = {
         "estaciones": est, "sismos": sismos, "medellin": config.MEDELLIN,
         "local": config.LOCAL_STATION,

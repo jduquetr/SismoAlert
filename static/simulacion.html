@@ -129,7 +129,7 @@
   <section class="controls" aria-label="Opciones de la simulación">
     <div class="row">
       <label class="k" for="evento">Sismo real</label>
-      <input type="search" id="buscar" placeholder="Buscar lugar o fecha…" aria-label="Buscar sismo">
+      <input type="search" id="buscar" placeholder="Buscar lugar o fecha (p. ej. Panamá)…" aria-label="Buscar sismo">
       <select id="magmin" aria-label="Magnitud mínima">
         <option value="3">M ≥ 3</option><option value="4" selected>M ≥ 4</option><option value="5">M ≥ 5</option>
       </select>
@@ -138,6 +138,10 @@
     <div class="row">
       <span class="k">Destacados</span>
       <div class="chips" id="chips"></div>
+    </div>
+    <div class="row">
+      <span class="k">Desde Panamá</span>
+      <div class="chips" id="chips-panama"></div>
     </div>
     <div class="row sitio-row">
       <label class="k" for="sitio">Sitio que recibe la alerta</label>
@@ -237,7 +241,8 @@
     <details open>
       <summary>Qué simula y con qué supuestos</summary>
       <ul>
-        <li><b>El sismo es real</b>: epicentro, profundidad y magnitud del catálogo revisado del SGC.</li>
+        <li><b>El sismo es real</b>: epicentro, profundidad y magnitud del catálogo revisado del SGC. Los de Panamá que el SGC no publica
+          (el Mw7,7 del 9 de octubre de 2026 y sus réplicas) vienen del USGS; algunos traen magnitud mb, que en los sismos grandes queda por debajo de la Mw.</li>
         <li><b>Las ondas</b> viajan con las mismas tablas de tiempos (IASP91, con la profundidad) que usa SismoAlert para ubicar y alertar.</li>
         <li><b>Qué estaciones disparan</b>: un sismómetro dispara si, con la magnitud y la distancia, la probabilidad medida en SismoAlert llega al 50 %
           (<span id="cal-pares"></span> casos reales, <span id="cal-periodo"></span>). Un acelerógrafo sin sismómetro solo si la intensidad prevista en su sitio llega a <span id="cal-acel"></span>.
@@ -381,20 +386,26 @@ const kmSitio = (s) => Math.round(distKm([s.lat, s.lon], [op.sitio.lat, op.sitio
 const etiqueta = (s) => `${s.t.slice(0, 10)} · M${num(s.m)} · ${s.lugar} · ${kmSitio(s)} km de ${op.sitio.nombre} · ${Math.round(s.z)} km prof.`;
 
 function llenarLista() {
-  const q = $("#buscar").value.trim().toLowerCase();
-  const lista = M.sismos.filter((s) => s.m >= op.magmin && (!q || (s.lugar + " " + s.t).toLowerCase().includes(q)))
+  const sinTilde = (x) => x.normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase();
+  const q = sinTilde($("#buscar").value.trim());
+  const lista = M.sismos.filter((s) => s.m >= op.magmin && (!q || sinTilde(s.lugar + " " + s.t).includes(q)))
     .sort((a, b) => b.t.localeCompare(a.t));
   if (ev && !lista.includes(ev)) lista.unshift(ev);
   $("#evento").innerHTML = lista.map((s) => `<option value="${esc(s.id)}">${esc(etiqueta(s))}</option>`).join("");
   if (ev) $("#evento").value = ev.id;
 }
 
+// Destacados: los M5+ de Colombia y sus costas, y aparte los de Panamá (el Mw7,7 del 9-oct y
+// sus réplicas, que vienen del USGS porque el SGC no los publica)
 function destacados() {
-  const fuertes = M.sismos.filter((s) => s.m >= 5).sort((a, b) => b.m - a.m).slice(0, 9);
-  $("#chips").innerHTML = fuertes.map((s) =>
-    `<button class="chip" data-id="${esc(s.id)}" title="${esc(etiqueta(s))}">M${num(s.m)} ${esc(s.lugar.split(" - ")[0].split(",")[0])} · ${s.t.slice(5, 10)}</button>`).join("");
-  $("#chips").querySelectorAll("button").forEach((b) => { b.onclick = () => elegir(b.dataset.id); });
+  const chip = (s) => `<button class="chip" data-id="${esc(s.id)}" title="${esc(etiqueta(s))}">M${num(s.m)} ${esc(s.lugar.split(" - ")[0].split(",")[0])} · ${s.t.slice(5, 10)}</button>`;
+  const colombia = M.sismos.filter((s) => s.m >= 5 && !s.pan).sort((a, b) => b.m - a.m).slice(0, 9);
+  const panama = M.sismos.filter((s) => s.pan && s.m >= 5.4).sort((a, b) => b.m - a.m).slice(0, 9);
+  $("#chips").innerHTML = colombia.map(chip).join("");
+  $("#chips-panama").innerHTML = panama.map(chip).join("");
+  document.querySelectorAll("#chips button, #chips-panama button").forEach((b) => { b.onclick = () => elegir(b.dataset.id); });
 }
+const fuente = (s) => s.fuente === "USGS" ? `USGS${s.tipo_mag ? ` (${s.tipo_mag})` : ""}` : "SGC";
 
 function marcarSeg(id, v) {
   document.querySelectorAll(`#${id} button`).forEach((b) => b.classList.toggle("on", b.dataset.v === String(v)));
@@ -470,7 +481,7 @@ function dibujarSismo(encuadrar) {
   const e = sim.ev, p = [op.sitio.lat, op.sitio.lon];
   L.polyline([p, [e.lat, e.lon]], { color: "#c62828", weight: 1, dashArray: "2 6", opacity: .6, interactive: false }).addTo(capaSismo);
   L.circleMarker([e.lat, e.lon], { radius: 6 + Math.max(0, e.m - 3) * 4, color: "#fff", weight: 2, fillColor: "#c62828", fillOpacity: .9 })
-    .addTo(capaSismo).bindPopup(`<b>M${num(e.m)}</b> · ${esc(e.lugar)}<br>${fmtFecha(e.t)} (Bogotá)<br>Profundidad ${Math.round(e.z)} km · ${Math.round(sim.obj.d)} km de ${esc(op.sitio.nombre)}<br>Catálogo del SGC · ${esc(e.id)}`);
+    .addTo(capaSismo).bindPopup(`<b>M${num(e.m)}</b> · ${esc(e.lugar)}<br>${fmtFecha(e.t)} (Bogotá)<br>Profundidad ${Math.round(e.z)} km · ${Math.round(sim.obj.d)} km de ${esc(op.sitio.nombre)}<br>Catálogo del ${fuente(e)} · ${esc(e.id)}`);
   pCirc = L.circle([e.lat, e.lon], { radius: 1, color: css("--p"), weight: 2, fill: false, interactive: false }).addTo(capaSismo);
   sCirc = L.circle([e.lat, e.lon], { radius: 1, color: css("--s"), weight: 2, fillColor: css("--s"), fillOpacity: .05, interactive: false }).addTo(capaSismo);
   zonaCiega = isFinite(sim.alerta)
@@ -604,7 +615,7 @@ function ficha() {
   const s = sim.ev, obj = sim.obj, nom = esc(op.sitio.nombre);
   const cerca = sim.masCercana ? `Estación más cercana a ${nom}: ${esc(sim.masCercana.c)} (${Math.round(sim.kmCercana)} km)` : "";
   $("#ficha").innerHTML = `<b>M${num(s.m)}</b> · ${esc(s.lugar)}<br>
-    <span class="muted">${fmtFecha(s.t)} (Bogotá) · prof. ${Math.round(s.z)} km${s.rep ? ` · ${s.rep.toLocaleString("es-CO")} reportes de “lo sentí” al SGC` : ""}</span>
+    <span class="muted">${fmtFecha(s.t)} (Bogotá) · prof. ${Math.round(s.z)} km · ${fuente(s)}${s.rep ? ` · ${s.rep.toLocaleString("es-CO")} reportes de “lo sentí”` : ""}</span>
     <div style="margin-top:6px"><b>${nom}</b> · a ${Math.round(obj.d)} km del epicentro</div>
     <span class="muted">Intensidad prevista ${num(obj.mmi)}${esMedellin(op.sitio) ? " (calibrada con HEL)" : " (sin calibración local)"}<br>${cerca}</span>`;
 }
@@ -786,7 +797,7 @@ function elegir(id) {
   if (!porId[id]) return;
   ev = porId[id];
   actualizarHash();
-  document.querySelectorAll("#chips button").forEach((b) => b.classList.toggle("on", b.dataset.id === id));
+  document.querySelectorAll("#chips button, #chips-panama button").forEach((b) => b.classList.toggle("on", b.dataset.id === id));
   llenarLista(); pausar(); recalcular(true);
 }
 function bucle(now) {
