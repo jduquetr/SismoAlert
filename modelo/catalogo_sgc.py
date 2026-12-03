@@ -5,6 +5,7 @@ así que se pide de a 7 días y se junta en datos/catalogo_sgc.json (git lo igno
 archivo ya existe, solo se piden los días que faltan desde el último sismo guardado.
 
 Uso: python -m modelo.catalogo_sgc [--desde 2026-01-01] [--hasta 2026-11-14]
+     python -m modelo.catalogo_sgc --servidor http://127.0.0.1:8765/sgc-sismos?dias=30
 """
 import argparse
 import json
@@ -73,6 +74,31 @@ def bajar(desde, hasta):
     return lista
 
 
+def desde_servidor(url):
+    """Suma los sismos que el servidor de SismoAlert ya bajó del SGC (/sgc-sismos?dias=30).
+
+    Sirve cuando la API del SGC no responde (desde dic-2026 devuelve 403 a ratos): el servidor
+    guarda en memoria su última consulta buena de los últimos 30 días. No trae los reportes de
+    "lo sentí" ni la intensidad.
+    """
+    d = sources._get_json(url, timeout=60)
+    i = {k: n for n, k in enumerate(d["fields"])} if isinstance(d["fields"][0], str) else None
+    sismos = {s["id"]: s for s in json.loads(ARCHIVO.read_text(encoding="utf-8"))} if ARCHIVO.exists() else {}
+    nuevos = 0
+    for f in d.get("sismos") or d.get("features") or d.get("events") or []:
+        lon, lat, prof, mag, hora, lugar, estado, eid = (f[i[k]] for k in ("lon", "lat", "depth", "mag", "time", "place", "status", "id")) if i else f
+        if eid in sismos or mag is None:
+            continue
+        sismos[eid] = {"id": eid, "hora": hora, "lat": round(lat, 4), "lon": round(lon, 4), "prof": prof,
+                       "mag": mag, "tipo_mag": None, "lugar": lugar, "estaciones": None, "gap": None,
+                       "rms": None, "sentido": 0, "cdi": 0, "mmi": None, "estado": estado}
+        nuevos += 1
+    lista = sorted(sismos.values(), key=lambda s: s["hora"])
+    ARCHIVO.write_text(json.dumps(lista, ensure_ascii=False), encoding="utf-8")
+    print(f"{nuevos} sismos nuevos desde {url} (total {len(lista)}, hasta {lista[-1]['hora']})")
+    return lista
+
+
 def cargar():
     return json.loads(ARCHIVO.read_text(encoding="utf-8"))
 
@@ -81,6 +107,11 @@ if __name__ == "__main__":
     ap = argparse.ArgumentParser()
     ap.add_argument("--desde", default="2026-01-01")
     ap.add_argument("--hasta", default=None)
+    ap.add_argument("--servidor", help="URL de /sgc-sismos?dias=30 de un servidor de SismoAlert, "
+                    "para cuando la API del SGC no responde")
     a = ap.parse_args()
+    if a.servidor:
+        desde_servidor(a.servidor)
+        raise SystemExit
     lista = bajar(UTCDateTime(a.desde), UTCDateTime(a.hasta) if a.hasta else UTCDateTime())
     print(f"{len(lista)} sismos en {ARCHIVO}")
