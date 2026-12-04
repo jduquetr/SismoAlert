@@ -1,8 +1,8 @@
 """Simula el aviso que tendría Medellín si SismoAlert recibiera toda la red del SGC.
 
 Para cada sismo del catálogo del SGC (ubicación, profundidad y magnitud ya revisadas) calcula
-cuándo llegaría la onda P a cada estación (tablas IASP91 de traveltime.py, las mismas de la
-alerta), cuándo dispararía la estación (retardo y probabilidad medidos en SismoAlert,
+cuándo llegaría la onda P a cada estación (modelo regional del SGC, modelo/ondas.py),
+cuándo dispararía la estación (retardo y probabilidad medidos en SismoAlert,
 modelo/calibracion.json), cuándo llegaría el dato al servidor (retraso de los paquetes) y en
 qué momento habría alerta. Lo compara con la llegada de las ondas P y S a Medellín.
 
@@ -39,8 +39,7 @@ import numpy as np
 import config
 import intensidad
 import sources
-import traveltime
-from modelo import catalogo_sgc
+from modelo import catalogo_sgc, ondas
 
 AQUI = Path(__file__).parent
 RESULTADOS = AQUI / "resultados"
@@ -121,7 +120,7 @@ def simular_sismo(ev, red, cal, rng):
     d = _dist(ev["lat"], ev["lon"], red.lat, red.lon)
     prof = ev["prof"] or 0
     r = np.maximum(np.hypot(d, prof), 1)
-    tp = traveltime._P(d, prof)
+    tp = ondas.P(d, prof)
     det = cal["deteccion"]
     mag = ev["mag"] + rng.normal(0, SIGMA_MAG, (SORTEOS, 1))
     p = 1 / (1 + np.exp(-(det["a"] + det["b_mag"] * mag + det["c_log10_r"] * np.log10(r))))
@@ -158,8 +157,8 @@ def correr(mag_min):
                 "km_medellin": round(dm), "mmi_medellin": round(mmi, 1),
                 "prob_sentido": round(intensidad.prob_excedencia(mmi, sigma, config.ALERTA_MMI), 2),
                 "reportes_sentido": ev.get("sentido") or 0,
-                "p_medellin_s": round(traveltime.p_time(dm, prof), 1),
-                "s_medellin_s": round(traveltime.s_time(dm, prof), 1)}
+                "p_medellin_s": round(ondas.p_time(dm, prof), 1),
+                "s_medellin_s": round(ondas.s_time(dm, prof), 1)}
         for red in REDES:
             res, cerca, dcerca = simular_sismo(ev, rs[red], cal, rng)
             fila[f"{red}_cercana"] = cerca

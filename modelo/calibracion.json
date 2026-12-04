@@ -3,15 +3,15 @@
   "2026-10-22",
   "2026-11-15"
  ],
- "retardo_disparo_s": 2.29,
- "sigma_disparo_s": 1.94,
- "disparos_que_encajan": 739,
+ "retardo_disparo_s": 2.99,
+ "sigma_disparo_s": 2.04,
+ "disparos_que_encajan": 738,
  "deteccion": {
-  "a": 13.232,
-  "b_mag": 2.955,
-  "c_log10_r": -8.602,
+  "a": 13.338,
+  "b_mag": 2.976,
+  "c_log10_r": -8.667,
   "pares": 4353,
-  "disparos": 739,
+  "disparos": 738,
   "por_estacion": {
    "HEL": [
     622,
@@ -27,7 +27,7 @@
    ],
    "ARGC": [
     622,
-    19
+    18
    ],
    "SMAR": [
     622,
@@ -35,11 +35,11 @@
    ],
    "URI": [
     622,
-    81
+    82
    ],
    "PRV": [
     621,
-    5
+    4
    ]
   }
  },

@@ -571,6 +571,11 @@ class Handler(BaseHTTPRequestHandler):
             self._send(200, (STATIC / "modelo-datos.js").read_bytes(), "text/javascript; charset=utf-8")
         elif path == "/tiempos.js":
             self._send(200, (STATIC / "tiempos.js").read_bytes(), "text/javascript; charset=utf-8")
+        elif path == "/tiempos-andes.js":
+            self._send(200, (STATIC / "tiempos-andes.js").read_bytes(), "text/javascript; charset=utf-8")
+        elif re.fullmatch(r"/sistema/[A-Za-z0-9_-]+\.json", path) and (STATIC / path[1:]).is_file():
+            # Pasadas de modelo/sistema.py para la simulación (se generan aparte, no están en git)
+            self._send(200, (STATIC / path[1:]).read_bytes(), "application/json; charset=utf-8")
         elif path == "/sgc-sismos":
             days = parse_qs(urlparse(self.path).query).get("dias", ["30"])[0]
             if not config.USE_SGC:

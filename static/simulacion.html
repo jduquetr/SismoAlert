@@ -7,6 +7,7 @@
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
 <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
 <script src="tiempos.js"></script>
+<script src="tiempos-andes.js"></script>
 <script src="modelo-datos.js"></script>
 <style>
   /* Mismos colores y tipografía que la página de alertas (index.html) */
@@ -87,6 +88,10 @@
   .rango { white-space: nowrap; } .rango .q { color: var(--muted); font-size: 13px; }
   .barra { display: inline-block; width: 46px; height: 6px; border-radius: 3px; background: var(--line); vertical-align: middle; margin-right: 6px; overflow: hidden; }
   .barra i { display: block; height: 100%; background: var(--ok); }
+  details.leer-mapa { margin-top: 8px; font-size: 14px; }
+  details.leer-mapa summary { cursor: pointer; color: var(--muted); }
+  details.leer-mapa p, details.leer-mapa ol { margin: 6px 0; }
+  i.calor { display: inline-block; width: 46px; height: 10px; border-radius: 2px; background: linear-gradient(90deg, #c62828, #eab308, #15803d); opacity: .7; }
 
   #traza { width: 100%; height: 420px; display: block; background: var(--panel); border: 1px solid var(--line); border-radius: 10px; }
   .legend { display: flex; flex-wrap: wrap; gap: 6px 16px; font-size: 13px; color: var(--muted); margin-top: 8px; }
@@ -113,8 +118,8 @@
   .sitio-label { background: var(--panel); border: 1px solid var(--line); color: var(--text); font: 700 12px system-ui, sans-serif; }
   .aviso-label { background: transparent; border: 0; box-shadow: none; font: 700 11px system-ui, sans-serif; padding: 0 2px; }
   .aviso-label::before { display: none; }
-  .aviso-label.pos { color: #15803d; } .aviso-label.neg { color: #c62828; }
-  @media (prefers-color-scheme: dark) { .aviso-label.pos { color: #4ade80; } .aviso-label.neg { color: #f87171; } }
+  .aviso-label.pos { color: #15803d; } .aviso-label.neg { color: #c62828; } .aviso-label.falsa { color: #b45309; }
+  @media (prefers-color-scheme: dark) { .aviso-label.pos { color: #4ade80; } .aviso-label.neg { color: #f87171; } .aviso-label.falsa { color: #fbbf24; } }
   tr.clic { cursor: pointer; }
   tr.clic:hover td { background: var(--bg); }
 </style>
@@ -166,6 +171,14 @@
         <button data-v="directo" title="Supuesto: conexión directa a la red">Directo (<span id="lat-dir"></span> s)</button>
       </div>
     </div>
+    <div class="row">
+      <span class="k">Ubicación y magnitud</span>
+      <div class="seg" id="vista">
+        <button data-v="catalogo" title="El epicentro y la magnitud revisados del catálogo, conocidos desde el primer instante">Del catálogo</button>
+        <button data-v="sistema" title="Como las estimaría SismoAlert en vivo: ubicación con las primeras estaciones y magnitud de pocos segundos">Como las vería el sistema</button>
+      </div>
+      <span class="muted" id="vista-nota"></span>
+    </div>
     <div class="row player">
       <button id="play" class="primary">▶ Simular</button>
       <button id="reiniciar" title="Volver al origen">↺</button>
@@ -188,10 +201,29 @@
         <span><svg width="10" height="10" viewBox="0 0 20 20"><polygon points="10,2 19,18 1,18" fill="#9ca3af" opacity=".35"/></svg>Fuera de la red elegida</span>
         <span><i class="ring" style="border-color:var(--p)"></i>Onda P</span>
         <span><i class="ring" style="border-color:var(--s)"></i>Onda S</span>
-        <span><i class="ring" style="border-color:#15803d;background:#15803d55"></i>Ciudad con aviso (segundos antes de la S)</span>
-        <span><i class="ring" style="border-color:#c62828;background:#c6282855"></i>Ciudad sin aviso: la sacudida llega antes que la alerta</span>
-        <span><i class="ring" style="border-color:#c62828;border-style:dashed"></i>Zona sin aviso del sitio elegido</span>
+        <span><i class="ring" style="border-color:#15803d;background:#15803d55"></i>Ciudad alertada: cuenta de los segundos que faltan para la sacudida (onda S)</span>
+        <span><i class="ring" style="border-color:#15803d;background:#15803d"></i>La onda S llegó y la ciudad sacude; tuvo aviso</span>
+        <span><i class="ring" style="border-color:#c62828;background:#c6282855"></i>La onda S llegó y la ciudad sacude sin aviso (alerta tarde o sin alerta)</span>
+        <span><i class="ring" style="border-color:#d97706;background:#d9770655"></i>Alerta donde no se siente</span>
+        <span><i class="ring" style="border-color:#c62828;border-style:dashed"></i>Zona sin aviso con el epicentro y la magnitud del catálogo</span>
+        <span><i class="ring" style="border-color:#7c3aed;border-width:2px"></i>Epicentro y magnitud según el sistema (pasada típica)</span>
+        <span><i class="calor"></i>Probabilidad de que la alerta llegue antes de la sacudida (onda S): rojo casi nunca (0 %), amarillo la mitad de las veces, verde casi siempre (100 %). Solo donde el sismo sacude (MMI ≥ 2); sin color: no se siente, no hace falta alerta</span>
       </div>
+      <details class="leer-mapa">
+        <summary>¿Cómo leer los colores del mapa?</summary>
+        <p>Cada punto coloreado es un lugar donde el sismo sí se va a sentir (intensidad MMI ≥ <span class="umbral-mmi"></span> con el epicentro y la magnitud del catálogo).
+          El color dice en qué porcentaje de las repeticiones la alerta le llega <b>antes</b> de la sacudida fuerte (onda S):
+          <span class="neg">rojo</span>, casi nunca; <span style="color:#d97706">amarillo</span>, la mitad de las veces; <span class="pos">verde</span>, casi siempre.</p>
+        <p>Un lugar sale rojo por dos razones:</p>
+        <ol>
+          <li><b>Está muy cerca del epicentro</b>: la sacudida llega antes de que las estaciones alcancen a confirmar el sismo. Es la zona sin aviso de siempre
+            (el círculo punteado) y aparece en las dos vistas.</li>
+          <li><b>Solo con “Como las vería el sistema”</b>: en los primeros segundos el sistema ve el sismo más pequeño de lo que es (la magnitud se satura) o lo ubica
+            en otro lugar, no prevé sacudida en ese sitio y no lo alerta a tiempo, aunque esté lejos.</li>
+        </ol>
+        <p><b>Para comparar</b>: alterna entre “Del catálogo” y “Como las vería el sistema”. Si la mancha roja crece o aparecen zonas amarillas fuera del círculo punteado,
+          ese es el aviso que se pierde por los errores reales de ubicación y magnitud.</p>
+      </details>
     </div>
     <div class="side">
       <div class="card estado espera" id="estado">
@@ -219,8 +251,9 @@
     <table id="ciudades"></table>
     <div class="muted" style="margin-top:6px">Con la red y el retraso elegidos. Cada ciudad tiene su propia hora de alerta: si hay una estación a menos de
       <span class="radio-local"></span> km, bastan 2 estaciones para confirmar. Aviso = llegada de la onda S − hora de la alerta; negativo: la alerta sale después.
-      El rango sale de <span class="n-sorteos"></span> sorteos (ver “Cómo funciona”): en el 10 % de ellos el aviso fue menor que el primer número y en el 10 % mayor que el último;
-      “sin alerta” cuenta como sin aviso. El mapa y la animación muestran el escenario típico.</div>
+      El rango sale de <span class="n-sorteos"></span> sorteos, o de las pasadas del sistema (ver “Cómo funciona”): en el 10 % de ellos el aviso fue menor que el primer número y en el 10 % mayor que el último;
+      “sin alerta” cuenta como sin aviso. “Aviso a tiempo” solo cuenta en las ciudades que sacuden (MMI ≥ <span class="umbral-mmi"></span> con el catálogo); en las demás,
+      cuántas veces les llega una alerta falsa. El mapa y la animación muestran el escenario típico.</div>
   </div>
 
   <h2>Señal en las estaciones más cercanas al sismo (sintética)</h2>
@@ -249,7 +282,11 @@
       <ul>
         <li><b>El sismo es real</b>: epicentro, profundidad y magnitud del catálogo revisado del SGC. Los de Panamá que el SGC no publica
           (el Mw7,7 del 9 de octubre de 2026 y sus réplicas) vienen del USGS; algunos traen magnitud mb, que en los sismos grandes queda por debajo de la Mw.</li>
-        <li><b>Las ondas</b> viajan con las mismas tablas de tiempos (IASP91, con la profundidad) que usa SismoAlert para ubicar y alertar.</li>
+        <li><b>Las ondas</b> viajan con un modelo regional de velocidades para los Andes de Colombia: el modelo de capas que usa el SGC para localizar (Ojeda y Havskov, 2001),
+          con el Moho a <span id="tt-moho"></span> km y velocidades de la onda P de <span id="tt-vp"></span> km/s; la onda S, la del movimiento fuerte, va <span id="tt-vpvs"></span> veces más lenta.
+          Es el mismo con que el SGC obtuvo el epicentro, la profundidad y la hora de cada sismo. Frente al modelo mundial IASP91, que usa SismoAlert para ubicar,
+          la onda S llega de 2 a 5 s antes entre 200 y 1.000 km, así que el aviso sale algo menor. Con los disparos reales de las estaciones los dos explican igual de bien la onda P;
+          la S no se ha podido comprobar.</li>
         <li><b>Qué estaciones disparan</b> en el escenario típico (la animación y el mapa): un sismómetro dispara si, con la magnitud y la distancia, la probabilidad medida en SismoAlert llega al 50 %
           (<span id="cal-pares"></span> casos reales, <span id="cal-periodo"></span>). Un acelerógrafo sin sismómetro solo si la intensidad prevista en su sitio llega a <span id="cal-acel"></span>.
           El disparo llega <span id="cal-ret"></span> s después de la P teórica, como en operación.</li>
@@ -259,6 +296,14 @@
           varía como se ha medido en cada estación (las del SGC que no se han medido, como la mediana de la red). Con conexión directa, paquetes de 1 s.
           El sorteo es reproducible: el mismo sismo da siempre los mismos números.</li>
         <li><b>El retraso de los datos</b> “de hoy” es el medido por estación en la ruta SGC → EarthScope → SismoAlert; “directo” supone <span id="cal-dir"></span> s.</li>
+        <li><b>A quién se alerta</b>: como en SismoAlert (prevision.py), un sitio recibe la alerta solo si la probabilidad de que su intensidad llegue a
+          MMI <span class="umbral-mmi"></span> es de al menos <span id="cal-pmin"></span> %, con la ecuación de intensidad. Un sitio “sacude” si con el epicentro y la magnitud
+          del catálogo su intensidad llega a MMI <span class="umbral-mmi"></span>. Aviso a tiempo: alerta antes de la onda S en un sitio que sacude; alerta falsa: alerta en uno que no.</li>
+        <li><b>“Como las vería el sistema”</b>: en vivo SismoAlert no conoce el epicentro ni la magnitud del catálogo. Para cada sismo M≥4, red y retraso se precalcularon
+          <span id="n-pasadas"></span> pasadas (modelo/sistema.py): con cada estación nueva, hasta 10, el ubicador real de SismoAlert ubica el sismo (con su error), y la magnitud
+          sale como en magnitud.py, de las estaciones más cercanas al epicentro estimado, con el sesgo y el error medidos para las ventanas de 5 s y 30 s, el error que trae un
+          epicentro errado y la saturación de los sismos grandes (en 5 s de señal solo se ve hasta ~M6,6). La alerta de cada sitio sale en la primera actualización que
+          cruza el umbral. El mapa de colores muestra cómo cambia la zona sin aviso; el círculo punteado es la de “Del catálogo”.</li>
         <li><b>La alerta</b> sale con 3 estaciones, o con 2 si una está a menos de <span class="radio-local"></span> km del sitio (como HEL para Medellín),
           más <span id="cal-vent"></span> s para medir la magnitud y el cálculo. Es la regla que usa SismoAlert para Medellín, aplicada a cada sitio.</li>
         <li><b>La intensidad</b> prevista usa la ecuación de Allen, Wald y Worden (2012). Solo en Medellín lleva la corrección calibrada con HEL; en los demás sitios no hay calibración local.</li>
@@ -294,8 +339,11 @@ const CIUDADES = [
 ].map(([nombre, lat, lon]) => ({ nombre, lat, lon }));
 
 // ------------------------------------------------- tiempos de viaje (copiado de index.html)
+// Las ondas viajan con el modelo regional de los Andes de Colombia (el 1D del SGC,
+// tools/tabla_tiempos_andes.py). Si no carga, con IASP91, el de la alerta en vivo.
+const TT = typeof TIEMPOS_ANDES !== "undefined" ? TIEMPOS_ANDES : TIEMPOS;
 function tiempoTabla(fila, d, h) {
-  const D = TIEMPOS.distancias_km, Z = TIEMPOS.profundidades_km;
+  const D = TT.distancias_km, Z = TT.profundidades_km;
   const z = Math.min(Math.max(h || 0, Z[0]), Z[Z.length - 1]);
   let i = 0; while (i < Z.length - 2 && Z[i + 1] < z) i++;
   const fz = (z - Z[i]) / (Z[i + 1] - Z[i]);
@@ -308,8 +356,8 @@ function tiempoTabla(fila, d, h) {
   const x = Math.max(0, d);
   return (1 - fz) * en(fila[i], x) + fz * en(fila[i + 1], x);
 }
-const pTime = (d, h) => tiempoTabla(TIEMPOS.p, d, h);
-const sTime = (d, h) => tiempoTabla(TIEMPOS.s, d, h);
+const pTime = (d, h) => tiempoTabla(TT.p, d, h);
+const sTime = (d, h) => tiempoTabla(TT.s, d, h);
 function frente(tiempo, t, h) {
   if (t <= tiempo(0, h)) return 0;
   let lo = 0, hi = 500;
@@ -430,10 +478,8 @@ function sorteos(ev, red, ret) {
 }
 
 const cuantil = (orden, q) => orden[Math.round((orden.length - 1) * q)];
-// Para un sitio: la misma regla de alerta que alertaPara() en cada sorteo
-function avisoMC(mc, sitio) {
-  const ev = mc.ev, d = distKm([ev.lat, ev.lon], [sitio.lat, sitio.lon]);
-  const tP = pTime(d, ev.z), tS = sTime(d, ev.z);
+// Para un sitio: la misma regla de alerta que alertaPara() en cada sorteo (horas, sin ordenar)
+function alertasMC(mc, sitio) {
   const locales = mc.sts.map((s, i) => [s, i]).filter(([s]) => distKm([s.lat, s.lon], [sitio.lat, sitio.lon]) <= RADIO_LOCAL_KM).map(([, i]) => i);
   const N = mc.lista.length, alerta = new Float64Array(N);
   mc.lista.forEach((x, j) => {
@@ -441,22 +487,97 @@ function avisoMC(mc, sitio) {
     for (const i of locales) tl = Math.min(tl, x.t[i]);
     alerta[j] = Math.min(x.t3, Math.max(x.t2, tl)) + SUP.ventana_s + SUP.proceso_s;
   });
-  alerta.sort();
-  const avisoS = alerta.map((a) => tS - a).sort(), avisoP = alerta.map((a) => tP - a).sort();
-  let positivos = 0; avisoS.forEach((x) => { if (x > 0) positivos++; });
-  let conAlerta = 0; alerta.forEach((x) => { if (isFinite(x)) conAlerta++; });
-  return { n: N, alerta50: cuantil(alerta, 0.5), avisoP50: cuantil(avisoP, 0.5),
-           s10: cuantil(avisoS, 0.1), s50: cuantil(avisoS, 0.5), s90: cuantil(avisoS, 0.9),
-           probAviso: positivos / N, probAlerta: conAlerta / N };
+  return alerta;
 }
+// ------------------------------------------------ a quién se alerta (como prevision.py)
+const SIS = M.sistema || { ids: [], prob_alerta: 0.3, aww12_sigma: { s1: 0.82, s2: 0.37, s3: 22.9 } };
+const UMBRAL = M.intensidad.umbral_mmi, PMIN = SIS.prob_alerta, conSistema = new Set(SIS.ids);
+function erfc(x) {  // Abramowitz y Stegun 7.1.26
+  const z = Math.abs(x), k = 1 / (1 + 0.3275911 * z);
+  const y = k * (0.254829592 + k * (-0.284496736 + k * (1.421413741 + k * (-1.453152027 + k * 1.061405429)))) * Math.exp(-z * z);
+  return x >= 0 ? y : 2 - y;
+}
+// Intensidad prevista en un sitio y su sigma, con la incertidumbre de la magnitud (intensidad.py)
+function prevista(sitio, m, lat, lon, z, sm, med) {
+  const r = Math.max(Math.hypot(distKm([lat, lon], [sitio.lat, sitio.lon]), z), 1);
+  const f = med ? (x) => mmiMedellin(x, r, z) : (x) => mmiAww12(x, r);
+  const a = SIS.aww12_sigma;
+  let sigma = med ? M.intensidad.medellin.sigma : a.s1 + a.s2 / (1 + (r / a.s3) ** 2);
+  if (sm) sigma = Math.hypot(sigma, (f(m + 0.05) - f(m - 0.05)) / 0.1 * sm);
+  return [f(m), sigma];
+}
+const probSupera = ([mmi, sigma]) => 0.5 * erfc((UMBRAL - mmi) / (sigma * Math.SQRT2));
+const alertaCatalogo = (ev, sitio) => probSupera(prevista(sitio, ev.m, ev.lat, ev.lon, ev.z, 0, esMedellin(sitio))) >= PMIN;
+
+// Pasadas precalculadas por modelo/sistema.py (static/sistema/<id>.json): por red y retraso,
+// {o: [[estación, llegada], ...], u: [[hora, lat, lon, prof, M, sigma M, n.º estaciones], ...]}
+const datosSistema = new Map();
+async function cargarSistema(id) {
+  if (datosSistema.has(id)) return datosSistema.get(id);
+  let d = null;
+  if (conSistema.has(id)) {
+    try { const r = await fetch(`sistema/${encodeURIComponent(id)}.json`); if (r.ok) d = await r.json(); } catch (e) { /* abierta como archivo */ }
+  }
+  datosSistema.set(id, d);
+  return d;
+}
+const pasadasDe = (ev) => (op.vista === "sistema" && datosSistema.get(ev.id)) || null;
+const localesDe = (sitio, red) => new Set(M.estaciones.filter((e) => enRed(e, red) && distKm([e.lat, e.lon], [sitio.lat, sitio.lon]) <= RADIO_LOCAL_KM).map((e) => e.c));
+// Hora de la alerta de un sitio en una pasada: la primera actualización con estaciones
+// suficientes (3, o 2 con una del sitio) que prevé MMI >= UMBRAL con probabilidad PMIN.
+// hasta: no hace falta mirar más allá (para el mapa: después de la S ya no es a tiempo).
+function alertaPasada(pas, sitio, locales, med, hasta = Infinity) {
+  if (!pas || !pas.u) return Infinity;
+  for (const [hora, lat, lon, z, m, sm, k] of pas.u) {
+    if (hora >= hasta) return Infinity;
+    if (k < 3 && !pas.o.slice(0, k).some(([c]) => locales.has(c))) continue;
+    if (probSupera(prevista(sitio, m, lat, lon, z, sm, med)) >= PMIN) return hora;
+  }
+  return Infinity;
+}
+// Horas de alerta en cada sorteo (catálogo) o pasada (sistema)
+function alertasSitio(ev, red, ret, sitio, hasta) {
+  const ds = pasadasDe(ev);
+  if (ds) {
+    const loc = localesDe(sitio, red), med = esMedellin(sitio);
+    return Float64Array.from(ds.esc[`${red}|${ret}`], (p) => alertaPasada(p, sitio, loc, med, hasta));
+  }
+  const mc = sorteos(ev, red, ret);
+  return alertaCatalogo(ev, sitio) ? alertasMC(mc, sitio) : new Float64Array(mc.lista.length).fill(Infinity);
+}
+// Resultado en un sitio: rango de aviso, probabilidad de aviso a tiempo (si sacude) o de alerta falsa
+function resultado(ev, red, ret, sitio) {
+  const d = distKm([ev.lat, ev.lon], [sitio.lat, sitio.lon]), r = Math.max(Math.hypot(d, ev.z), 1);
+  const tP = pTime(d, ev.z), tS = sTime(d, ev.z), mmiReal = mmiSitio(ev, sitio, r);
+  const alertas = alertasSitio(ev, red, ret, sitio);
+  const N = alertas.length, orden = Float64Array.from(alertas).sort();
+  const avisoS = orden.map((a) => tS - a).sort(), avisoP = orden.map((a) => tP - a).sort();
+  let aTiempo = 0, conAlerta = 0;
+  alertas.forEach((a) => { if (isFinite(a)) conAlerta++; if (tS - a > 0) aTiempo++; });
+  return { n: N, alertas, tS, mmiReal, sacude: mmiReal >= UMBRAL, alerta50: cuantil(orden, 0.5),
+           avisoP50: cuantil(avisoP, 0.5), s10: cuantil(avisoS, 0.1), s50: cuantil(avisoS, 0.5), s90: cuantil(avisoS, 0.9),
+           probAviso: aTiempo / N, probAlerta: conAlerta / N };
+}
+// La pasada típica para el sitio elegido: la de la hora de alerta mediana
+function pasadaTipica(res) {
+  const idx = Array.from(res.alertas.keys()).sort((a, b) => res.alertas[a] - res.alertas[b]);
+  return idx[Math.floor((idx.length - 1) / 2)];
+}
+// Estimación del sistema vigente a la hora t en una pasada
+const vigente = (pas, t) => { let u = null; for (const x of (pas && pas.u) || []) { if (x[0] <= t) u = x; else break; } return u; };
+
 // Formatos: un aviso puede ser −∞ (sin alerta en ese sorteo)
 const fmtAviso = (x) => isFinite(x) ? `<span class="${x >= 0 ? "pos" : "neg"}">${sgn(x)} s</span>` : `<span class="muted">sin alerta</span>`;
 const fmtRango = (r) => `<span class="rango"><span class="q">${isFinite(r.s10) ? sgn(r.s10, 0) : "—"} · </span>${fmtAviso(r.s50)}<span class="q"> · ${isFinite(r.s90) ? sgn(r.s90, 0) : "sin alerta"}</span></span>`;
 const fmtProb = (p) => `<span class="barra"><i style="width:${Math.round(p * 100)}%"></i></span>${Math.round(p * 100)} %`;
+// Resultado de un sitio en una celda: a tiempo si sacude; si no, alerta falsa o nada
+const fmtResultado = (r) => r.sacude ? `${fmtProb(r.probAviso)} <span class="muted">a tiempo</span>`
+  : `<span class="muted">no sacude${r.probAlerta > 0 ? ` · alerta falsa en ${Math.round(r.probAlerta * 100)} %` : " · sin alerta"}</span>`;
+const fmtRangoSi = (r) => r.sacude ? fmtRango(r) : `<span class="muted">—</span>`;
 
 // --------------------------------------------------------------------------- estado de la página
 const LS = "sismo-sim-opciones";
-let op = { red: "completa", ret: "directo", vel: 5, magmin: 4, sitio: { nombre: "Medellín", lat: MEDELLIN[0], lon: MEDELLIN[1] } };
+let op = { red: "completa", ret: "directo", vista: "catalogo", vel: 5, magmin: 4, sitio: { nombre: "Medellín", lat: MEDELLIN[0], lon: MEDELLIN[1] } };
 try { Object.assign(op, JSON.parse(localStorage.getItem(LS)) || {}); } catch (e) { /* sin almacenamiento */ }
 const guardar = () => { try { localStorage.setItem(LS, JSON.stringify(op)); } catch (e) { /* sin almacenamiento */ } };
 let ev = null, sim = null, ciudades = [], t = 0, fin = 60, jugando = false, ultimo = 0, alertado = false;
@@ -495,7 +616,64 @@ function marcarSeg(id, v) {
 
 // ------------------------------------------------------------------------------------ mapa
 let map, capaSismo, capaSitio, capaCiudades, marcas = {}, pCirc, sCirc, objP, objS, zonaCiega, eligiendo = false;
-const marcasCiudad = [];
+let lineaSistema = null, marcaSistema = null, capaCalor = null;
+const cacheCalor = new Map();   // no depende del sitio: por sismo, red, retraso y vista
+
+// Probabilidad de aviso a tiempo en cada punto donde habrá sacudida (MMI real >= UMBRAL),
+// con la red, el retraso y la vista elegidos: una imagen sobre el mapa
+function dibujarCalor() {
+  if (capaCalor) { capaCalor.remove(); capaCalor = null; }
+  const ev = sim.ev;
+  const clave = `${ev.id}|${op.red}|${op.ret}|${pasadasDe(ev) ? "sistema" : "catalogo"}`;
+  if (cacheCalor.has(clave)) {
+    const c = cacheCalor.get(clave);
+    if (c) { capaCalor = L.imageOverlay(c.url, c.limites, { opacity: 0.4, interactive: false }).addTo(map); capaCalor.bringToBack(); }
+    return;
+  }
+  cacheCalor.set(clave, null);
+  let rmax = 0;
+  for (let r = 5; r <= 2500; r += 5) if (mmiAww12(ev.m, Math.max(Math.hypot(r, ev.z), 1)) >= UMBRAL) rmax = r;
+  if (!rmax) return;
+  const dLat = rmax / 111, dLon = rmax / (111 * Math.cos(ev.lat * Math.PI / 180));
+  let paso = 0.05;
+  while (((2 * dLat) / paso) * ((2 * dLon) / paso) > 9000) paso *= 1.25;
+  const nI = Math.ceil(2 * dLat / paso), nJ = Math.ceil(2 * dLon / paso);
+  const lat1 = ev.lat + dLat, lon0 = ev.lon - dLon;
+  const ds = pasadasDe(ev), pasadas = ds && ds.esc[`${op.red}|${op.ret}`];
+  const mc = ds ? null : sorteos(ev, op.red, op.ret);
+  const red = M.estaciones.filter((e) => enRed(e, op.red));
+  const cv = document.createElement("canvas"); cv.width = nJ; cv.height = nI;
+  const cx = cv.getContext("2d"), img = cx.createImageData(nJ, nI);
+  const color = (p) => p < 0.5 ? [198 + (234 - 198) * 2 * p, 40 + (179 - 40) * 2 * p, 40 - 32 * 2 * p]
+                                : [234 - (234 - 21) * (2 * p - 1), 179 - (179 - 128) * (2 * p - 1), 8 + (61 - 8) * (2 * p - 1)];
+  for (let i = 0; i < nI; i++) {
+    const lat = lat1 - (i + 0.5) * paso;
+    for (let j = 0; j < nJ; j++) {
+      const lon = lon0 + (j + 0.5) * paso, sitio = { lat, lon };
+      const d = distKm([ev.lat, ev.lon], [lat, lon]), r = Math.max(Math.hypot(d, ev.z), 1);
+      if (mmiAww12(ev.m, r) < UMBRAL) continue;
+      const tS = sTime(d, ev.z);
+      let ok = 0, n;
+      if (pasadas) {
+        const loc = new Set(red.filter((e) => Math.abs(e.lat - lat) < 0.3 && distKm([e.lat, e.lon], [lat, lon]) <= RADIO_LOCAL_KM).map((e) => e.c));
+        n = pasadas.length;
+        for (const pas of pasadas) if (alertaPasada(pas, sitio, loc, false, tS) < tS) ok++;
+      } else {
+        const al = alertaCatalogo(ev, sitio) ? alertasMC(mc, sitio) : null;
+        n = mc.lista.length;
+        if (al) al.forEach((a) => { if (a < tS) ok++; });
+      }
+      const [R, G, B] = color(ok / n), k = 4 * (i * nJ + j);
+      img.data[k] = R; img.data[k + 1] = G; img.data[k + 2] = B; img.data[k + 3] = 255;
+    }
+  }
+  cx.putImageData(img, 0, 0);
+  const c = { url: cv.toDataURL(), limites: [[lat1 - nI * paso, lon0], [lat1, lon0 + nJ * paso]] };
+  cacheCalor.set(clave, c);
+  capaCalor = L.imageOverlay(c.url, c.limites, { opacity: 0.4, interactive: false }).addTo(map);
+  capaCalor.bringToBack();
+}
+const marcasCiudad = [], pulsosCiudad = [];
 function initMap() {
   map = L.map("map", { zoomSnap: 0.5 }).setView([6.0, -75.0], 6);
   const oscuro = matchMedia("(prefers-color-scheme: dark)").matches;
@@ -516,6 +694,7 @@ function initMap() {
       .addTo(capaCiudades).bindTooltip(c.nombre, { direction: "top", offset: [0, -4] });
     m.on("click", () => ponerSitio({ ...c }));
     marcasCiudad[i] = m;
+    pulsosCiudad[i] = L.circleMarker([c.lat, c.lon], { radius: 6, fill: false, interactive: false });
   });
   M.estaciones.forEach((e) => {
     marcas[e.c] = L.marker([e.lat, e.lon], { icon: icono("fuera") }).addTo(map)
@@ -566,11 +745,15 @@ function dibujarSismo(encuadrar) {
     .addTo(capaSismo).bindPopup(`<b>M${num(e.m)}</b> · ${esc(e.lugar)}<br>${fmtFecha(e.t)} (Bogotá)<br>Profundidad ${Math.round(e.z)} km · ${Math.round(sim.obj.d)} km de ${esc(op.sitio.nombre)}<br>Catálogo del ${fuente(e)} · ${esc(e.id)}`);
   pCirc = L.circle([e.lat, e.lon], { radius: 1, color: css("--p"), weight: 2, fill: false, interactive: false }).addTo(capaSismo);
   sCirc = L.circle([e.lat, e.lon], { radius: 1, color: css("--s"), weight: 2, fillColor: css("--s"), fillOpacity: .05, interactive: false }).addTo(capaSismo);
-  zonaCiega = isFinite(sim.alerta)
-    ? L.circle([e.lat, e.lon], { radius: Math.max(1, frente(sTime, sim.alerta, e.z) * 1000), color: "#c62828", weight: 2, dashArray: "8 6",
+  zonaCiega = isFinite(sim.alertaRed)
+    ? L.circle([e.lat, e.lon], { radius: Math.max(1, frente(sTime, sim.alertaRed, e.z) * 1000), color: "#c62828", weight: 2, dashArray: "8 6",
         fill: false, interactive: false })
-        .bindTooltip(`Zona sin aviso: aquí la sacudida (onda S) llega antes que la alerta · ${Math.round(frente(sTime, sim.alerta, e.z))} km`, { sticky: true })
+        .bindTooltip(`Zona sin aviso con el catálogo: aquí la sacudida (onda S) llega antes que la alerta · ${Math.round(frente(sTime, sim.alertaRed, e.z))} km`, { sticky: true })
     : null;
+  dibujarCalor();
+  lineaSistema = L.polyline([[e.lat, e.lon], [e.lat, e.lon]], { color: "#7c3aed", weight: 1.5, dashArray: "3 5", interactive: false });
+  marcaSistema = L.circleMarker([e.lat, e.lon], { radius: 8, color: "#7c3aed", weight: 3, fill: false })
+    .bindTooltip("", { direction: "right", offset: [8, 0] });
   objP = L.circleMarker(p, { radius: 12, color: css("--p"), weight: 3, fill: false, interactive: false });
   objS = L.circleMarker(p, { radius: 18, color: css("--s"), weight: 3, fill: false, interactive: false });
   if (encuadrar) {
@@ -612,7 +795,14 @@ function pintar() {
   });
   (t >= sim.obj.tP ? objP.addTo(capaSismo) : objP.remove());
   (t >= sim.obj.tS ? objS.addTo(capaSismo) : objS.remove());
-  if (zonaCiega) (t >= sim.alerta ? zonaCiega.addTo(capaSismo) : zonaCiega.remove());
+  if (zonaCiega) (t >= sim.alertaRed ? zonaCiega.addTo(capaSismo) : zonaCiega.remove());
+  const u = sim.pasada && vigente(sim.pasada, t);
+  if (u) {
+    const err = Math.round(distKm([u[1], u[2]], [e.lat, e.lon]));
+    marcaSistema.setLatLng([u[1], u[2]]).setRadius(5 + Math.max(0, u[4] - 3) * 3).addTo(capaSismo);
+    marcaSistema.setTooltipContent(`Sistema: M${num(u[4])} · ${err} km del epicentro real · ${u[6]} estaciones`);
+    lineaSistema.setLatLngs([[e.lat, e.lon], [u[1], u[2]]]).addTo(capaSismo);
+  } else if (marcaSistema) { marcaSistema.remove(); lineaSistema.remove(); }
   pintarCiudades();
   tablero();
   cronologia();
@@ -621,17 +811,34 @@ function pintar() {
 }
 
 // Ciudades en el mapa: grises hasta su alerta; luego verdes (con aviso) o rojas (la onda S ya pasó)
+// Ciudades en el mapa. Grises hasta que algo les pasa. Con alerta y la onda S en camino: cuenta
+// regresiva en verde. Cuando llega la onda S: un pulso, y queda "sacude" (verde si hubo aviso,
+// rojo si no) con su intensidad; si allí no se siente (MMI < UMBRAL), solo se rellena.
+const PULSO_S = 8;   // s (de la simulación) que dura el pulso de llegada
 function pintarCiudades() {
   ciudades.forEach((c, i) => {
-    const m = marcasCiudad[i];
-    let color = "#6b7280", relleno = .25, txt = c.nombre, clase = "", etiqueta = null;
-    if (isFinite(c.alerta) && t >= c.alerta) {
-      const aviso = c.obj.tS - c.alerta;
-      color = aviso > 0 ? "#15803d" : "#c62828"; clase = aviso > 0 ? "pos" : "neg";
-      etiqueta = aviso > 0 ? `+${Math.round(aviso)} s` : "sin aviso";
-      txt = `${c.nombre}: ${aviso > 0 ? `aviso de ${num(aviso)} s antes de la sacudida` : `la sacudida llega ${num(-aviso)} s antes que la alerta`} · intensidad ${num(c.obj.mmi)}`;
+    const m = marcasCiudad[i], tS = c.obj.tS, llego = t >= tS, sacude = c.mc.sacude;
+    const conAlerta = isFinite(c.alerta), aviso = tS - c.alerta;
+    let color = "#6b7280", relleno = llego ? .85 : .25, txt = c.nombre, clase = "", etiqueta = null;
+    if (llego && sacude) {
+      const bien = conAlerta && aviso > 0;
+      color = bien ? "#15803d" : "#c62828"; clase = bien ? "pos" : "neg";
+      etiqueta = `sacude · ${bien ? `tuvo ${Math.round(aviso)} s` : conAlerta ? "alerta tarde" : "sin alerta"}`;
+      txt = `${c.nombre}: la sacudida (onda S) llegó a los ${num(tS)} s, intensidad ${num(c.obj.mmi)}. ${bien ? `Tuvo ${num(aviso)} s de aviso.` : conAlerta ? `La alerta salió ${num(-aviso)} s después.` : "No recibió alerta."}`;
+    } else if (llego) {
+      txt = `${c.nombre}: la onda S llegó a los ${num(tS)} s, pero aquí no se siente (intensidad ${num(c.obj.mmi)})${conAlerta && t >= c.alerta ? "; recibió una alerta que no hacía falta" : ""}`;
+      if (conAlerta && t >= c.alerta) { color = "#d97706"; clase = "falsa"; etiqueta = "alerta sin sacudida"; }
+    } else if (conAlerta && t >= c.alerta) {
+      color = sacude ? "#15803d" : "#d97706"; clase = sacude ? "pos" : "falsa";
+      etiqueta = sacude ? `S en ${Math.ceil(tS - t)} s` : "alerta sin sacudida";
+      txt = `${c.nombre}: alertada; la sacudida (onda S) llega en ${num(tS - t)} s${sacude ? ` con intensidad ${num(c.obj.mmi)}` : ", pero aquí no se sentirá"}`;
     }
-    if (t >= c.obj.tS) relleno = .85;
+    // pulso de llegada de la onda S (solo donde se siente)
+    const pulso = pulsosCiudad[i], f = (t - tS) / PULSO_S;
+    if (sacude && f >= 0 && f < 1) {
+      pulso.setStyle({ color, opacity: 1 - f, weight: 3 }).setRadius(6 + 22 * f);
+      if (!map.hasLayer(pulso)) pulso.addTo(capaCiudades);
+    } else if (map.hasLayer(pulso)) pulso.remove();
     const k = color + relleno + etiqueta;
     if (m._k === k) return;
     m._k = k;
@@ -640,6 +847,12 @@ function pintarCiudades() {
     if (etiqueta) m.bindTooltip(`<span class="aviso-label ${clase}">${etiqueta}</span>`, { permanent: true, direction: "right", offset: [5, 0], className: `aviso-label ${clase}` });
     else m.bindTooltip(txt, { direction: "top", offset: [0, -4] });
     m.options._txt = txt;
+  });
+  // la misma cuenta en la tabla de ciudades
+  document.querySelectorAll("#ciudades td.cuenta-s").forEach((td) => {
+    const c = ciudades[Number(td.dataset.i)], falta = c.obj.tS - t;
+    const texto = falta > 0 ? `en ${Math.ceil(falta)} s` : c.mc.sacude ? "sacudiendo" : "llegó (no se siente)";
+    if (td.textContent !== texto) { td.textContent = texto; td.className = "cuenta-s" + (falta > 0 ? "" : c.mc.sacude ? " neg" : " muted"); }
   });
 }
 
@@ -664,9 +877,17 @@ function tablero() {
     det = `A ${sgn(sim.alerta)} s del origen. ${aP > 0 ? `${num(aP)} s antes de la P` : `${num(-aP)} s después de la P`} y ${aS > 0 ? `${num(aS)} s antes de la S` : `${num(-aS)} s después de la S`}. Intensidad prevista: ${num(obj.mmi)}. ${conAviso} de ${ciudades.length} ciudades principales tendrían aviso.`;
     if (!alertado) { alertado = true; est.classList.remove("flash"); void est.offsetWidth; est.classList.add("flash"); }
   } else alertado = false;
-  if (!isFinite(sim.alerta) && t > Math.max(...sim.sts.map((s) => s.tP).filter(isFinite), 0)) {
+  if (!isFinite(sim.alerta) && isFinite(sim.tConf) && t >= sim.tConf + SUP.ventana_s + SUP.proceso_s) {
+    const sac = sim.mc.sacude;
+    cls = sac ? "tarde" : "espera";
+    tit = sac ? `Sin alerta para ${nom}` : `Sin alerta: no hace falta en ${nom}`;
+    det = sac ? `El sistema no previó sacudida en ${nom}, pero la intensidad real llega a ${num(obj.mmi)}.`
+              : `La intensidad prevista en ${nom} no alcanza MMI ${num(UMBRAL, 0)} (real: ${num(obj.mmi)}): no se alerta.`;
+  } else if (!isFinite(sim.alerta) && t > Math.max(...sim.sts.map((s) => s.tP).filter(isFinite), 0)) {
     cls = "tarde"; tit = "Sin alerta"; det = "No hubo suficientes estaciones que dispararan para confirmar el sismo.";
   }
+  const u = sim.pasada && vigente(sim.pasada, t);
+  if (u) det += ` El sistema ve M${num(u[4])} a ${Math.round(distKm([u[1], u[2]], [sim.ev.lat, sim.ev.lon]))} km del epicentro real (${u[6]} estaciones).`;
   est.className = "card estado " + cls + (est.classList.contains("flash") ? " flash" : "");
   $("#estado-t").textContent = tit; $("#estado-d").textContent = det;
   const cuenta = (tOnda, n, n2, card) => {
@@ -688,6 +909,12 @@ function cronologia() {
   if (sim.llegan[0]) items.push([sim.llegan[0].tServ, `Primera señal en SismoAlert (${sim.llegan[0].c})`]);
   if (isFinite(sim.tConf)) items.push([sim.tConf, `Confirmado (${sim.conf.length} estaciones)`]);
   if (isFinite(sim.alerta)) items.push([sim.alerta, "<b style='color:var(--alta)'>Alerta</b>"]);
+  if (sim.pasada && sim.pasada.u && sim.pasada.u.length) {
+    const p = sim.pasada.u[0], f = sim.pasada.u[sim.pasada.u.length - 1];
+    const km = (x) => Math.round(distKm([x[1], x[2]], [sim.ev.lat, sim.ev.lon]));
+    items.push([p[0], `Primera estimación: M${num(p[4])} a ${km(p)} km del epicentro real`]);
+    if (f !== p) items.push([f[0], `Última estimación: M${num(f[4])} a ${km(f)} km`]);
+  }
   items.push([obj.tP, `Onda P en ${nom} (${Math.round(obj.d)} km)`], [obj.tS, `Onda S en ${nom}: sacudida fuerte`]);
   $("#cronologia").innerHTML = items.sort((a, b) => a[0] - b[0])
     .map(([s, txt]) => `<li${s > t ? ' class="muted" style="opacity:.55"' : ""}><b>${sgn(s)} s</b><span>${txt}</span></li>`).join("");
@@ -700,31 +927,33 @@ function ficha() {
     <span class="muted">${fmtFecha(s.t)} (Bogotá) · prof. ${Math.round(s.z)} km · ${fuente(s)}${s.rep ? ` · ${s.rep.toLocaleString("es-CO")} reportes de “lo sentí”` : ""}</span>
     <div style="margin-top:6px"><b>${nom}</b> · a ${Math.round(obj.d)} km del epicentro</div>
     <span class="muted">Intensidad prevista ${num(obj.mmi)}${esMedellin(op.sitio) ? " (calibrada con HEL)" : " (sin calibración local)"}<br>${cerca}</span>
-    <div style="margin-top:6px"><b>Probabilidad de aviso antes de la S: ${Math.round(sim.mc.probAviso * 100)} %</b></div>
-    <span class="muted">Aviso en ${sim.mc.n} sorteos: ${fmtRango(sim.mc)} (percentiles 10, 50 y 90)</span>`;
+    <div style="margin-top:6px"><b>${sim.mc.sacude ? `Probabilidad de aviso a tiempo: ${Math.round(sim.mc.probAviso * 100)} %`
+      : `No sacude (MMI < ${num(UMBRAL, 0)}): alerta falsa en ${Math.round(sim.mc.probAlerta * 100)} %`}</b></div>
+    <span class="muted">${sim.mc.sacude ? `Aviso antes de la S en ${sim.mc.n} ${pasadasDe(s) ? "pasadas" : "sorteos"}: ${fmtRango(sim.mc)} (percentiles 10, 50 y 90)` : ""}</span>
+    ${pasadasDe(s) ? `<div class="muted" style="margin-top:4px">Ubicación y magnitud como las vería el sistema (${sim.mc.n} pasadas)</div>` : ""}`;
 }
 
 function comparar() {
   const filas = [];
   for (const [red, nombre] of [["actual", "Actual"], ["tel", "SGC en tiempo real"], ["completa", "SGC completa"]]) {
     for (const [ret, rn] of [["publico", "el de hoy"], ["directo", "directo"]]) {
-      const r = simular(sim.ev, red, ret, op.sitio), mc = avisoMC(sorteos(sim.ev, red, ret), op.sitio);
+      const r = simular(sim.ev, red, ret, op.sitio), mc = resultado(sim.ev, red, ret, op.sitio);
       const a = isFinite(r.alerta);
       const veces = mc.probAlerta < 0.995 ? ` <span class="muted">(alerta en ${Math.round(mc.probAlerta * 100)} %)</span>` : "";
       filas.push(`<tr class="${red === op.red && ret === op.ret ? "sel" : ""}"><td>${nombre} (${r.sts.length})</td><td>${rn}</td>
-        <td>${isFinite(mc.alerta50) ? sgn(mc.alerta50) + " s" : "sin alerta"}${veces}</td><td>${fmtAviso(mc.avisoP50)}</td><td>${fmtRango(mc)}</td>
-        <td>${fmtProb(mc.probAviso)}</td><td>${a ? r.conf.map((s) => s.c).join(", ") : ""}</td></tr>`);
+        <td>${isFinite(mc.alerta50) ? sgn(mc.alerta50) + " s" : "sin alerta"}${veces}</td><td>${mc.sacude ? fmtAviso(mc.avisoP50) : "—"}</td><td>${fmtRangoSi(mc)}</td>
+        <td>${fmtResultado(mc)}</td><td>${a ? r.conf.map((s) => s.c).join(", ") : ""}</td></tr>`);
     }
   }
-  $("#comparar").innerHTML = `<tr><th>Red</th><th>Retraso</th><th>Alerta (desde el origen)</th><th>Aviso antes de la P</th><th>Aviso antes de la S<br>P10 · mediana · P90</th><th>Prob. de aviso</th><th>Confirman</th></tr>${filas.join("")}`;
+  $("#comparar").innerHTML = `<tr><th>Red</th><th>Retraso</th><th>Alerta (desde el origen)</th><th>Aviso antes de la P</th><th>Aviso antes de la S<br>P10 · mediana · P90</th><th>Aviso a tiempo</th><th>Confirman</th></tr>${filas.join("")}`;
 }
 
 function tablaCiudades() {
   const filas = ciudades.map((c, i) => ({ c, i })).sort((a, b) => a.c.obj.d - b.c.obj.d);
-  $("#ciudades").innerHTML = `<tr><th>Ciudad</th><th>Distancia</th><th>Intensidad prevista</th><th>Alerta (mediana)</th><th>Onda S llega</th><th>Aviso antes de la P (mediana)</th><th>Aviso antes de la S<br>P10 · mediana · P90</th><th>Prob. de aviso</th></tr>` +
+  $("#ciudades").innerHTML = `<tr><th>Ciudad</th><th>Distancia</th><th>Intensidad (catálogo)</th><th>Alerta (mediana)</th><th>Sacudida (onda S)</th><th>Ahora</th><th>Aviso antes de la S<br>P10 · mediana · P90</th><th>Aviso a tiempo</th></tr>` +
     filas.map(({ c, i }) => `<tr class="clic${c.nombre === op.sitio.nombre ? " sel" : ""}" data-i="${i}"><td>${esc(c.nombre)}</td><td>${Math.round(c.obj.d)} km</td>
-        <td>${num(c.obj.mmi)}</td><td>${isFinite(c.mc.alerta50) ? sgn(c.mc.alerta50) + " s" : "sin alerta"}</td><td>${sgn(c.obj.tS)} s</td>
-        <td>${fmtAviso(c.mc.avisoP50)}</td><td>${fmtRango(c.mc)}</td><td>${fmtProb(c.mc.probAviso)}</td></tr>`).join("");
+        <td>${num(c.obj.mmi)}</td><td>${isFinite(c.mc.alerta50) ? sgn(c.mc.alerta50) + " s" : "sin alerta"}</td><td>${sgn(c.obj.tS)} s</td><td class="cuenta-s" data-i="${i}"></td>
+        <td>${fmtRangoSi(c.mc)}</td><td>${fmtResultado(c.mc)}</td></tr>`).join("");
   $("#ciudades").querySelectorAll("tr.clic").forEach((tr) => { tr.onclick = () => { ponerSitio({ ...CIUDADES[Number(tr.dataset.i)] }); window.scrollTo({ top: 0, behavior: "smooth" }); }; });
 }
 
@@ -866,20 +1095,39 @@ function actualizarHash() {
 // ------------------------------------------------------------------------- reproducción
 function recalcular(desdeCero, soloSitio) {
   sim = simular(ev, op.red, op.ret, op.sitio);
-  const mc = sorteos(ev, op.red, op.ret);
-  sim.mc = avisoMC(mc, op.sitio);
-  ciudades = CIUDADES.map((c) => ({ ...c, ...alertaPara(sim, c), mc: avisoMC(mc, c) }));
+  sim.alertaRed = sim.alerta;   // la de las estaciones, sin mirar la intensidad (zona del catálogo)
+  sim.mc = resultado(ev, op.red, op.ret, op.sitio);
+  const ds = pasadasDe(ev);
+  sim.pasada = null;
+  if (ds) {
+    const i = pasadaTipica(sim.mc);
+    sim.pasada = ds.esc[`${op.red}|${op.ret}`][i];
+    sim.alerta = sim.mc.alertas[i];
+  } else if (!alertaCatalogo(ev, op.sitio)) sim.alerta = Infinity;
+  ciudades = CIUDADES.map((c) => {
+    const x = { ...c, ...alertaPara(sim, c), mc: resultado(ev, op.red, op.ret, c) };
+    if (ds) x.alerta = alertaPasada(sim.pasada, c, localesDe(c, op.red), esMedellin(c));
+    else if (!alertaCatalogo(ev, c)) x.alerta = Infinity;
+    return x;
+  });
+  const hay = conSistema.has(ev.id);
+  document.querySelector('#vista [data-v="sistema"]').disabled = !hay;
+  $("#vista-nota").textContent = op.vista === "sistema" && !ds
+    ? (hay ? "No se pudieron cargar los datos del sistema: se muestra con el catálogo." : "Precalculado solo para sismos M≥4: se muestra con el catálogo.")
+    : "";
   const ultimaP = Math.max(...sim.sts.filter((s) => s.dispara).map((s) => s.tServ), 0);
   fin = Math.ceil(Math.max(sim.obj.tS + 10, isFinite(sim.alerta) ? sim.alerta + 10 : 0, Math.min(ultimaP, sim.obj.tS + 60)) / 5) * 5;
   $("#tiempo").max = fin;
   if (desdeCero) t = 0; else t = Math.min(t, fin);
   dibujarSismo(desdeCero && !soloSitio); ficha(); comparar(); tablaCiudades(); prepararTrazas(); pintar();
 }
-function elegir(id) {
+async function elegir(id) {
   if (!porId[id]) return;
   ev = porId[id];
   actualizarHash();
   document.querySelectorAll("#chips button, #chips-panama button").forEach((b) => b.classList.toggle("on", b.dataset.id === id));
+  if (op.vista === "sistema") await cargarSistema(id);
+  if (ev.id !== id) return;   // ya eligió otro mientras cargaba
   llenarLista(); pausar(); recalcular(true);
 }
 function bucle(now) {
@@ -903,6 +1151,20 @@ $("#cal-acel").textContent = num(SUP.mmi_acelerografo);
 $("#cal-ret").textContent = num(CAL.retardo_disparo_s);
 $("#cal-sig").textContent = num(CAL.sigma_disparo_s);
 $("#cal-sigmag").textContent = num(SUP.sigma_mag);
+$("#cal-pmin").textContent = Math.round(PMIN * 100);
+if (TT.capas) {
+  $("#tt-moho").textContent = TT.capas.moho_km;
+  $("#tt-vp").textContent = TT.capas.vp_km_s.filter((v, i) => TT.capas.techo_km[i] <= 100).map((v) => num(v)).join(" · ");
+  $("#tt-vpvs").textContent = num(TT.capas.vp_vs, 2);
+}
+$("#n-pasadas").textContent = 30;
+document.querySelectorAll(".umbral-mmi").forEach((el) => { el.textContent = num(UMBRAL, 0); });
+marcarSeg("vista", op.vista);
+document.querySelectorAll("#vista button").forEach((b) => { b.onclick = async () => {
+  op.vista = b.dataset.v; marcarSeg("vista", op.vista); guardar();
+  if (op.vista === "sistema" && ev) await cargarSistema(ev.id);
+  recalcular(false);
+}; });
 document.querySelectorAll(".n-sorteos").forEach((el) => { el.textContent = SUP.sorteos; });
 $("#cal-dir").textContent = num(SUP.latencia_directa_s, 0);
 $("#cal-vent").textContent = num(SUP.ventana_s + SUP.proceso_s, 0);

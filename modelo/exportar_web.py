@@ -13,6 +13,7 @@ from pathlib import Path
 from obspy import UTCDateTime
 
 import config
+import intensidad
 import sources
 from modelo import catalogo_panama, catalogo_sgc, simular
 
@@ -21,23 +22,8 @@ SALIDA = RAIZ / "static" / "modelo-datos.js"
 MAG_MIN = 3.0
 
 
-def exportar():
-    cal = json.loads((Path(__file__).parent / "calibracion.json").read_text(encoding="utf-8"))
-    redes = simular.redes(cal)
-    tele = {f[0] for f in redes["sgc_telemetria"]}
-    inv = json.loads((RAIZ / "estaciones_sgc.json").read_text(encoding="utf-8"))["estaciones"]
-    paq = lambda s: cal["latencia_paquete"].get(s, cal["latencia_paquete_cm"])
-    est = []
-    for s, v in sorted(inv.items()):
-        est.append({"c": s, "lat": v["lat"], "lon": v["lon"], "sitio": simular._texto(v.get("sitio")),
-                    "sis": bool(v.get("velocidad")), "acel": bool(v.get("aceleracion")),
-                    "act": s in config.STATIONS, "tel": s in tele,
-                    "lat_s": cal["latencia_s"].get(s, cal["latencia_cm_mediana_s"]), "paq": paq(s)})
-    for s, v in config.STATIONS.items():  # estaciones de la red actual que no son del SGC
-        if s not in inv:
-            est.append({"c": s, "lat": v[3], "lon": v[4], "sitio": f"Red {v[0]}", "sis": True,
-                        "acel": False, "act": True, "tel": False, "otra_red": v[0],
-                        "lat_s": cal["latencia_s"].get(s, cal["latencia_cm_mediana_s"]), "paq": paq(s)})
+def lista_sismos():
+    """Sismos reales para la página: catálogo del SGC desde MAG_MIN más los de Panamá del USGS."""
     sismos = [{"id": e["id"], "t": e["hora"], "lat": e["lat"], "lon": e["lon"], "z": e["prof"] or 0,
                "m": e["mag"], "lugar": simular._texto(e.get("lugar")), "rep": e.get("sentido") or 0}
               for e in catalogo_sgc.cargar() if e["mag"] >= MAG_MIN]
@@ -57,6 +43,27 @@ def exportar():
                        "m": e["mag"], "lugar": e["lugar"], "rep": e.get("sentido") or 0, "pan": True,
                        "fuente": "USGS", "tipo_mag": e.get("tipo_mag")})
     sismos.sort(key=lambda s: s["t"])
+    return sismos
+
+
+def exportar():
+    cal = json.loads((Path(__file__).parent / "calibracion.json").read_text(encoding="utf-8"))
+    redes = simular.redes(cal)
+    tele = {f[0] for f in redes["sgc_telemetria"]}
+    inv = json.loads((RAIZ / "estaciones_sgc.json").read_text(encoding="utf-8"))["estaciones"]
+    paq = lambda s: cal["latencia_paquete"].get(s, cal["latencia_paquete_cm"])
+    est = []
+    for s, v in sorted(inv.items()):
+        est.append({"c": s, "lat": v["lat"], "lon": v["lon"], "sitio": simular._texto(v.get("sitio")),
+                    "sis": bool(v.get("velocidad")), "acel": bool(v.get("aceleracion")),
+                    "act": s in config.STATIONS, "tel": s in tele,
+                    "lat_s": cal["latencia_s"].get(s, cal["latencia_cm_mediana_s"]), "paq": paq(s)})
+    for s, v in config.STATIONS.items():  # estaciones de la red actual que no son del SGC
+        if s not in inv:
+            est.append({"c": s, "lat": v[3], "lon": v[4], "sitio": f"Red {v[0]}", "sis": True,
+                        "acel": False, "act": True, "tel": False, "otra_red": v[0],
+                        "lat_s": cal["latencia_s"].get(s, cal["latencia_cm_mediana_s"]), "paq": paq(s)})
+    sismos = lista_sismos()
     datos = {
         "estaciones": est, "sismos": sismos, "medellin": config.MEDELLIN,
         "local": config.LOCAL_STATION,
@@ -65,6 +72,9 @@ def exportar():
         "supuestos": {"latencia_directa_s": simular.LATENCIA_DIRECTA_S, "ventana_s": simular.VENTANA_S,
                       "proceso_s": simular.PROCESO_S, "mmi_acelerografo": simular.MMI_ACELEROGRAFO,
                       "sorteos": simular.SORTEOS, "sigma_mag": simular.SIGMA_MAG},
+        "sistema": {"ids": sorted(p.stem for p in (RAIZ / "static" / "sistema").glob("*.json")),
+                    "prob_alerta": config.ALERTA_PROB_MAGNITUD,
+                    "aww12_sigma": {k: intensidad.AWW12[k] for k in ("s1", "s2", "s3")}},
         "intensidad": {"medellin": json.loads((RAIZ / "intensidad_medellin.json").read_text(encoding="utf-8")),
                        "prof_intermedia_km": config.INTENSIDAD_PROF_INTERMEDIA_KM,
                        "umbral_mmi": config.ALERTA_MMI},

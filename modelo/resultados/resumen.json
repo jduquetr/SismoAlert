@@ -24,48 +24,48 @@
    "escenarios": {
     "actual_publico": {
      "alertados": 2,
-     "aviso_p_mediana_s": -39.4,
-     "aviso_s_mediana_s": -15.1,
+     "aviso_p_mediana_s": -39.9,
+     "aviso_s_mediana_s": -16.1,
      "alerta_antes_de_p": 0,
      "alerta_antes_de_s": 0,
-     "prob_aviso_s_media": 0.09
+     "prob_aviso_s_media": 0.04
     },
     "actual_directo": {
      "alertados": 2,
-     "aviso_p_mediana_s": -26.1,
-     "aviso_s_mediana_s": -1.8,
+     "aviso_p_mediana_s": -26.7,
+     "aviso_s_mediana_s": -2.9,
      "alerta_antes_de_p": 0,
      "alerta_antes_de_s": 1,
      "prob_aviso_s_media": 0.5
     },
     "sgc_telemetria_publico": {
      "alertados": 2,
-     "aviso_p_mediana_s": -5.5,
-     "aviso_s_mediana_s": 18.9,
+     "aviso_p_mediana_s": -6.3,
+     "aviso_s_mediana_s": 17.5,
      "alerta_antes_de_p": 0,
      "alerta_antes_de_s": 2,
      "prob_aviso_s_media": 1.0
     },
     "sgc_telemetria_directo": {
      "alertados": 2,
-     "aviso_p_mediana_s": 4.9,
-     "aviso_s_mediana_s": 29.2,
-     "alerta_antes_de_p": 2,
+     "aviso_p_mediana_s": 4.2,
+     "aviso_s_mediana_s": 28.0,
+     "alerta_antes_de_p": 1,
      "alerta_antes_de_s": 2,
      "prob_aviso_s_media": 1.0
     },
     "sgc_completa_publico": {
      "alertados": 2,
-     "aviso_p_mediana_s": -2.8,
-     "aviso_s_mediana_s": 21.5,
+     "aviso_p_mediana_s": -3.7,
+     "aviso_s_mediana_s": 20.1,
      "alerta_antes_de_p": 1,
      "alerta_antes_de_s": 2,
      "prob_aviso_s_media": 1.0
     },
     "sgc_completa_directo": {
      "alertados": 2,
-     "aviso_p_mediana_s": 7.4,
-     "aviso_s_mediana_s": 31.7,
+     "aviso_p_mediana_s": 6.5,
+     "aviso_s_mediana_s": 30.3,
      "alerta_antes_de_p": 2,
      "alerta_antes_de_s": 2,
      "prob_aviso_s_media": 1.0
@@ -77,49 +77,49 @@
    "escenarios": {
     "actual_publico": {
      "alertados": 102,
-     "aviso_p_mediana_s": -34.2,
-     "aviso_s_mediana_s": -4.8,
+     "aviso_p_mediana_s": -34.8,
+     "aviso_s_mediana_s": -6.0,
      "alerta_antes_de_p": 2,
-     "alerta_antes_de_s": 27,
-     "prob_aviso_s_media": 0.29
+     "alerta_antes_de_s": 26,
+     "prob_aviso_s_media": 0.27
     },
     "actual_directo": {
      "alertados": 102,
-     "aviso_p_mediana_s": -20.5,
-     "aviso_s_mediana_s": 9.1,
+     "aviso_p_mediana_s": -21.1,
+     "aviso_s_mediana_s": 7.8,
      "alerta_antes_de_p": 2,
-     "alerta_antes_de_s": 74,
-     "prob_aviso_s_media": 0.72
+     "alerta_antes_de_s": 66,
+     "prob_aviso_s_media": 0.67
     },
     "sgc_telemetria_publico": {
      "alertados": 102,
-     "aviso_p_mediana_s": -3.3,
-     "aviso_s_mediana_s": 27.6,
-     "alerta_antes_de_p": 37,
+     "aviso_p_mediana_s": -4.3,
+     "aviso_s_mediana_s": 26.0,
+     "alerta_antes_de_p": 36,
      "alerta_antes_de_s": 101,
      "prob_aviso_s_media": 0.99
     },
     "sgc_telemetria_directo": {
      "alertados": 102,
-     "aviso_p_mediana_s": 8.9,
-     "aviso_s_mediana_s": 40.0,
-     "alerta_antes_de_p": 94,
+     "aviso_p_mediana_s": 8.1,
+     "aviso_s_mediana_s": 38.3,
+     "alerta_antes_de_p": 91,
      "alerta_antes_de_s": 102,
      "prob_aviso_s_media": 1.0
     },
     "sgc_completa_publico": {
      "alertados": 102,
-     "aviso_p_mediana_s": 0.9,
-     "aviso_s_mediana_s": 31.9,
-     "alerta_antes_de_p": 56,
+     "aviso_p_mediana_s": -0.1,
+     "aviso_s_mediana_s": 30.2,
+     "alerta_antes_de_p": 49,
      "alerta_antes_de_s": 101,
      "prob_aviso_s_media": 0.99
     },
     "sgc_completa_directo": {
      "alertados": 102,
-     "aviso_p_mediana_s": 11.4,
-     "aviso_s_mediana_s": 42.2,
-     "alerta_antes_de_p": 99,
+     "aviso_p_mediana_s": 10.4,
+     "aviso_s_mediana_s": 40.6,
+     "alerta_antes_de_p": 98,
      "alerta_antes_de_s": 102,
      "prob_aviso_s_media": 1.0
     }
@@ -130,49 +130,49 @@
    "escenarios": {
     "actual_publico": {
      "alertados": 914,
-     "aviso_p_mediana_s": -35.8,
-     "aviso_s_mediana_s": -6.1,
+     "aviso_p_mediana_s": -36.4,
+     "aviso_s_mediana_s": -7.4,
      "alerta_antes_de_p": 27,
-     "alerta_antes_de_s": 297,
-     "prob_aviso_s_media": 0.29
+     "alerta_antes_de_s": 294,
+     "prob_aviso_s_media": 0.26
     },
     "actual_directo": {
      "alertados": 914,
-     "aviso_p_mediana_s": -21.4,
-     "aviso_s_mediana_s": 8.3,
-     "alerta_antes_de_p": 31,
-     "alerta_antes_de_s": 704,
-     "prob_aviso_s_media": 0.62
+     "aviso_p_mediana_s": -22.0,
+     "aviso_s_mediana_s": 7.0,
+     "alerta_antes_de_p": 30,
+     "alerta_antes_de_s": 663,
+     "prob_aviso_s_media": 0.59
     },
     "sgc_telemetria_publico": {
      "alertados": 929,
-     "aviso_p_mediana_s": -3.1,
-     "aviso_s_mediana_s": 28.4,
-     "alerta_antes_de_p": 396,
-     "alerta_antes_de_s": 899,
+     "aviso_p_mediana_s": -4.1,
+     "aviso_s_mediana_s": 26.7,
+     "alerta_antes_de_p": 394,
+     "alerta_antes_de_s": 897,
      "prob_aviso_s_media": 0.97
     },
     "sgc_telemetria_directo": {
      "alertados": 929,
-     "aviso_p_mediana_s": 9.4,
-     "aviso_s_mediana_s": 40.9,
-     "alerta_antes_de_p": 862,
+     "aviso_p_mediana_s": 8.4,
+     "aviso_s_mediana_s": 39.2,
+     "alerta_antes_de_p": 839,
      "alerta_antes_de_s": 928,
      "prob_aviso_s_media": 1.0
     },
     "sgc_completa_publico": {
      "alertados": 929,
-     "aviso_p_mediana_s": 1.2,
-     "aviso_s_mediana_s": 32.7,
-     "alerta_antes_de_p": 577,
-     "alerta_antes_de_s": 908,
+     "aviso_p_mediana_s": 0.3,
+     "aviso_s_mediana_s": 31.0,
+     "alerta_antes_de_p": 527,
+     "alerta_antes_de_s": 905,
      "prob_aviso_s_media": 0.98
     },
     "sgc_completa_directo": {
      "alertados": 929,
-     "aviso_p_mediana_s": 11.6,
-     "aviso_s_mediana_s": 43.0,
-     "alerta_antes_de_p": 893,
+     "aviso_p_mediana_s": 10.6,
+     "aviso_s_mediana_s": 41.3,
+     "alerta_antes_de_p": 889,
      "alerta_antes_de_s": 929,
      "prob_aviso_s_media": 1.0
     }

@@ -5,7 +5,7 @@ Cruza el catálogo del SGC (modelo/catalogo_sgc.py) con todos los disparos del s
 (datos/disparos.jsonl) y con el retraso medido de los paquetes (datos/latencia.jsonl), y
 escribe modelo/calibracion.json:
 
-- retardo_disparo_s, sigma_disparo_s: disparo STA/LTA menos P teórica (IASP91, traveltime.py)
+- retardo_disparo_s, sigma_disparo_s: disparo STA/LTA menos P teórica (modelo regional, modelo/ondas.py)
   en los disparos fuertes que encajan con un sismo del SGC.
 - deteccion: P(disparo fuerte) = logística(a + b·M + c·log10(R hipocentral)), ajustada con
   cada par sismo-estación del periodo de los disparos (estaciones de la red CM con sismómetro).
@@ -26,8 +26,7 @@ from obspy import UTCDateTime
 
 import config
 import sources
-import traveltime
-from modelo import catalogo_sgc
+from modelo import catalogo_sgc, ondas
 
 DATOS = Path(__file__).parent.parent / "datos"
 SALIDA = Path(__file__).parent / "calibracion.json"
@@ -87,7 +86,7 @@ def calibrar():
             r = math.hypot(d, ev["prof"] or 0)
             if r > R_MAX_KM:
                 continue
-            tp = t + traveltime.p_time(d, ev["prof"])
+            tp = t + ondas.p_time(d, ev["prof"])
             ts = [x[0] for x in disparos[s]]
             i = bisect.bisect_left(ts, tp + RES_MIN_S)
             fuerte = 0
