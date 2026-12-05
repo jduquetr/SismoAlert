@@ -7,7 +7,7 @@ import threading
 import websockets
 from obspy import UTCDateTime
 
-import config
+import sources
 from sources import SSL_CONTEXT, _event
 
 log = logging.getLogger("sismos")
@@ -15,8 +15,8 @@ URL = "wss://www.seismicportal.eu/standing_order/websocket"
 
 
 def in_region(ev):
-    r = config.REGION
-    return r["minlat"] <= ev["lat"] <= r["maxlat"] and r["minlon"] <= ev["lon"] <= r["maxlon"]
+    """De la región, o grande y lejano (sources.lejano): esos también disparan las estaciones."""
+    return sources.en_region(ev) or sources.lejano(ev)
 
 
 class EmscStream:
@@ -32,9 +32,11 @@ class EmscStream:
     def start(self):
         threading.Thread(target=lambda: asyncio.run(self._run()), daemon=True).start()
 
-    def search(self, start, end):
+    def search(self, start, end, region=None, minmag=None):
         with self.lock:
-            return [e for e in self.events.values() if start <= e["time"] <= end]
+            return [e for e in self.events.values() if start <= e["time"] <= end
+                    and (region is None or sources.en_region(e, region))
+                    and (minmag is None or (e["mag"] or 0) >= minmag)]
 
     async def _run(self):
         delay = 5
