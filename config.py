@@ -195,6 +195,25 @@ REGION = dict(minlat=-6.0, maxlat=20.0, minlon=-86.0, maxlon=-60.0)  # incluye C
 # Ventana para emparejar un evento de catálogo con la detección
 MATCH_BEFORE_S = 300  # el origen puede ser hasta 5 min antes del primer disparo
 MATCH_AFTER_S = 15
+# Cruce por ubicación: si la red ubicó el sismo con incertidumbre de hasta CRUCE_INC_MAX_KM, el
+# epicentro del catálogo debe caer a menos de max(CRUCE_DIST_MIN_KM, CRUCE_INC_FACTOR ×
+# incertidumbre) del de la red, y su hora de origen a menos de CRUCE_ORIGEN_MAX_S. Con peor ubicación (una o dos
+# estaciones) solo se exige que los tiempos de llegada encajen.
+CRUCE_INC_MAX_KM = 300
+CRUCE_DIST_MIN_KM = 150
+# La incertidumbre del ubicador se queda corta en sismos lejanos: el M5,0 de Mulatupo (Panamá)
+# del 2-dic-2026 quedó a 438 km del epicentro del USGS con incertidumbre de 204 km
+CRUCE_INC_FACTOR = 3
+CRUCE_ORIGEN_MAX_S = 60
+# Cruce tardío: el USGS y el EMSC a veces publican 30-60 min después del sismo, cuando la
+# búsqueda de SEARCH_DURATION_S ya terminó (el M4,6 de Bagadó del 1-dic-2026 salió a los 53 min
+# y quedó como "las estaciones no lo detectaron"). Cada CRUCE_TARDIO_CADA_S se vuelven a buscar
+# las detecciones de las últimas CRUCE_TARDIO_HORAS que no tienen todos los catálogos.
+CRUCE_TARDIO_CADA_S = 10 * 60
+CRUCE_TARDIO_HORAS = 24
+# Si el SGC responde 403 (bloquea la IP), no volver a consultarlo durante tanto tiempo: insistir
+# cada minuto puede alargar el bloqueo
+SGC_PAUSA_403_S = 6 * 3600
 # Sismos lejanos: los grandes de fuera de REGION también disparan nuestras estaciones (el M6,8
 # de Chiapas del 30-nov-2026 disparó PRV, SMAR, HEL, URI y RUS a 1.800-2.400 km), pero como
 # REGION los dejaba fuera, la detección nunca se emparejaba con el catálogo. Se buscan además
