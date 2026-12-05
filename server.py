@@ -215,13 +215,12 @@ def location_check(det, ev):
     CRUCE_INC_MAX_KM) devuelve (True, None, None): solo cuentan los tiempos de llegada.
     """
     u = det.get("ubicacion")
-    if not u or u.get("origin") is None or u.get("incertidumbre_km") is None:
+    if (not u or u.get("origin") is None or u.get("incertidumbre_km") is None
+            or u["incertidumbre_km"] > config.CRUCE_INC_MAX_KM):
         return True, None, None
     dist = round(sources.distance_km(u["lat"], u["lon"], ev["lat"], ev["lon"]))
     dt = round(float(ev["time"] - UTCDateTime(u["origin"])), 1)
     inc = u["incertidumbre_km"]
-    if inc > config.CRUCE_INC_MAX_KM:
-        return True, dist, dt
     ok = (dist <= max(config.CRUCE_DIST_MIN_KM, config.CRUCE_INC_FACTOR * inc)
           and abs(dt) <= config.CRUCE_ORIGEN_MAX_S)
     return ok, dist, dt
