@@ -12,6 +12,7 @@ import queue
 import re
 import threading
 import time
+import urllib.error
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from urllib.parse import parse_qs, urlparse
@@ -110,11 +111,30 @@ def emsc_search(start, end, region=None, minmag=None):
             or sources.emsc(start, end, region, minmag))
 
 
+_sgc_pausa = {"hasta": 0.0}
+
+
+def sgc_disponible():
+    return config.USE_SGC and time.time() >= _sgc_pausa["hasta"]
+
+
+def sgc_consulta(start, end):
+    """sources.sgc_biweekly, pero si el SGC bloquea la IP (403) se deja de consultar un rato."""
+    try:
+        return sources.sgc_biweekly(start, end)
+    except urllib.error.HTTPError as e:
+        if e.code == 403 and time.time() >= _sgc_pausa["hasta"]:
+            _sgc_pausa["hasta"] = time.time() + config.SGC_PAUSA_403_S
+            hub.note(f"El SGC bloquea esta IP (HTTP 403): no se consultará durante "
+                     f"{config.SGC_PAUSA_403_S // 3600} h; los sismos se cruzan con USGS y EMSC")
+        raise
+
+
 def catalog_sources():
     srcs = [("USGS", sources.con_lejanos(sources.usgs)),
             ("EMSC", sources.con_lejanos(emsc_search))]
-    if config.USE_SGC:
-        srcs.insert(0, ("SGC", sources.sgc_biweekly))
+    if sgc_disponible():
+        srcs.insert(0, ("SGC", sgc_consulta))
     if config.USE_SGC_ARCHIVE_FEED:
         srcs.insert(0, ("SGC-feed", sources.sgc_archive))
     return srcs
@@ -187,13 +207,49 @@ def arrival_misfit(det, ev):
     return min(misfits) if misfits else None
 
 
+def location_check(det, ev):
+    """Compara el epicentro y la hora de origen del catálogo con los de la red.
+
+    Devuelve (encaja, distancia entre epicentros en km, diferencia de hora de origen en s).
+    Si la red no tiene una ubicación útil (una o dos estaciones: incertidumbre mayor que
+    CRUCE_INC_MAX_KM) devuelve (True, None, None): solo cuentan los tiempos de llegada.
+    """
+    u = det.get("ubicacion")
+    if not u or u.get("origin") is None or u.get("incertidumbre_km") is None:
+        return True, None, None
+    dist = round(sources.distance_km(u["lat"], u["lon"], ev["lat"], ev["lon"]))
+    dt = round(float(ev["time"] - UTCDateTime(u["origin"])), 1)
+    inc = u["incertidumbre_km"]
+    if inc > config.CRUCE_INC_MAX_KM:
+        return True, dist, dt
+    ok = (dist <= max(config.CRUCE_DIST_MIN_KM, config.CRUCE_INC_FACTOR * inc)
+          and abs(dt) <= config.CRUCE_ORIGEN_MAX_S)
+    return ok, dist, dt
+
+
 def best_match(det, evs):
-    scored = [(arrival_misfit(det, e), e) for e in evs]
-    scored = [(m, e) for m, e in scored if m is not None]
+    """El evento de catálogo que corresponde a la detección, o None.
+
+    Dos condiciones: los tiempos de llegada a las estaciones deben encajar (arrival_misfit) y,
+    si la red ubicó el sismo, el epicentro y la hora de origen deben estar cerca de los suyos
+    (location_check). El evento devuelto lleva en "cruce" con qué se emparejó.
+    """
+    scored = []
+    for e in evs:
+        m = arrival_misfit(det, e)
+        if m is None:
+            continue
+        ok, dist, dt = location_check(det, e)
+        if ok:
+            scored.append((m, dist, dt, e))
     if not scored:
         return None
-    # El que mejor explica los tiempos; a igualdad, el de mayor magnitud
-    return min(scored, key=lambda x: (round(x[0] / 5), -(x[1]["mag"] or 0)))[1]
+    # El que mejor explica los tiempos; a igualdad, el más cercano al epicentro de la red y
+    # luego el de mayor magnitud
+    m, dist, dt, e = min(scored, key=lambda x: (round(x[0] / 5), x[1] if x[1] is not None else 0,
+                                                -(x[3]["mag"] or 0)))
+    return dict(e, cruce={"ajuste_llegadas_s": round(m, 1), "distancia_epicentros_km": dist,
+                          "diferencia_origen_s": dt})
 
 
 def attach(det, name, ev):
@@ -211,9 +267,29 @@ def attach(det, name, ev):
         cat[name] = ev
         det["priority"] = max((e["priority"] for e in cat.values()), key=PRIORITY_ORDER.index)
     verb = "actualiza" if prev else "confirma"
+    c = ev.get("cruce") or {}
+    extra = (f"; epicentro a {c['distancia_epicentros_km']} km del de la red, origen "
+             f"{c['diferencia_origen_s']:+.0f} s" if c.get("distancia_epicentros_km") is not None else "")
     hub.note(f"{name} {verb} {det['id']}: M{ev['mag']} {ev['place']}, "
-             f"a {dist} km de Medellín ({level})")
+             f"a {dist} km de Medellín ({level}){extra}")
     hub.upsert_detection(det, "catalog")
+    if det.get("stations"):
+        fusionar_duplicados(det)
+
+
+def fusionar_duplicados(det):
+    """Si el sismo ya estaba como "Reportado por un catálogo" (las estaciones no lo
+    detectaron), esa entrada sobra: se marca como fusionada en la detección de las estaciones."""
+    ids = {(n, e["id"]) for n, e in det.get("catalog", {}).items()}
+    with hub.lock:
+        candidatas = [d for d in hub.detections.values()
+                      if not d.get("stations") and not d.get("fusionada_en") and d is not det]
+    for d in candidatas:
+        if ids & {(n, e["id"]) for n, e in d.get("catalog", {}).items()} or \
+                any(d["id"] == f"EMSC-{e['id']}" for n, e in det["catalog"].items() if n == "EMSC"):
+            d["fusionada_en"] = det["id"]
+            hub.note(f"{d['id']} era el mismo sismo que {det['id']}: las estaciones sí lo detectaron")
+            hub.upsert_detection(d, "update")
 
 
 def refresh_felt_reports(det):
@@ -287,13 +363,68 @@ def on_update(det):
     hub.upsert_detection(det, "update")
 
 
+def detecciones_para_cruce(segundos, incluir_activas=False):
+    """Detecciones de las estaciones de los últimos `segundos`, para buscarles catálogo."""
+    ahora = UTCDateTime()
+    with hub.lock:
+        dets = list(hub.detections.values())
+    vistos = {d["id"] for d in dets}
+    # Las de memoria (hub) son los mismos objetos que actualiza el asociador; del archivo
+    # se agregan las que ya salieron de la lista en memoria
+    dets += [d for d in store.load_recent(limit=500) if d["id"] not in vistos]
+    out = []
+    for d in dets:
+        if not d.get("stations") or d.get("test"):
+            continue
+        if d["id"] in active and not incluir_activas:
+            continue
+        if ahora - UTCDateTime(d["first_onset"]) <= segundos:
+            out.append(active.get(d["id"], d))
+    return out
+
+
+def cruce_tardio():
+    """Busca en los catálogos las detecciones recientes que se quedaron sin todos ellos."""
+    dets = [d for d in detecciones_para_cruce(config.CRUCE_TARDIO_HORAS * 3600)
+            if not all(n in d.get("catalog", {}) for n, _ in catalog_sources())]
+    if not dets:
+        return
+    ventanas = [detection_window(d) for d in dets]
+    start = min(w[0] for w in ventanas) - config.LEJANOS_ANTES_S
+    end = max(w[1] for w in ventanas)
+    for name, fn in catalog_sources():
+        try:
+            evs = fn(start, end)
+        except Exception as e:
+            log.warning("Cruce tardío: error consultando %s: %s", name, e)
+            continue
+        for det in dets:
+            if name in det.get("catalog", {}):
+                continue
+            ev = best_match(det, [e for e in evs if in_window(det, e)])
+            if ev:
+                det.setdefault("catalog", {})
+                attach(det, name, ev)
+
+
+def cruce_tardio_loop():
+    while True:
+        time.sleep(config.CRUCE_TARDIO_CADA_S)
+        try:
+            cruce_tardio()
+        except Exception:
+            log.exception("Error en el cruce tardío con los catálogos")
+
+
 def on_emsc_event(ev, action):
     """Evento empujado por el websocket de EMSC."""
     matched = False
-    for det in list(active.values()):
-        if in_window(det, ev) and arrival_misfit(det, ev) is not None:
-            attach(det, "EMSC", ev)
-            matched = True
+    for det in detecciones_para_cruce(config.CRUCE_TARDIO_HORAS * 3600, incluir_activas=True):
+        if in_window(det, ev):
+            m = best_match(det, [ev])
+            if m:
+                attach(det, "EMSC", m)
+                matched = True
     if matched or action != "create":
         return
     level, dist, _ = sources.priority(ev)
@@ -519,7 +650,7 @@ def refresh_sgc_background():
     events = {}
     while t < end:
         t2 = min(t + 14 * 86400, end)
-        for ev in sources.sgc_biweekly(t, t2):
+        for ev in sgc_consulta(t, t2):
             events[ev["id"]] = ev
         t = t2
     rows = sorted(([round(ev["lon"], 3), round(ev["lat"], 3), ev["depth"], ev["mag"],
@@ -535,10 +666,11 @@ def sgc_background_loop():
         log.info("SGC desactivado (config.USE_SGC): el mapa lo consultará desde el navegador")
         return
     while True:
-        try:
-            refresh_sgc_background()
-        except Exception as e:
-            log.warning("No se pudo actualizar el catálogo del SGC: %s", e)
+        if sgc_disponible():
+            try:
+                refresh_sgc_background()
+            except Exception as e:
+                log.warning("No se pudo actualizar el catálogo del SGC: %s", e)
         time.sleep(config.SGC_BACKGROUND_REFRESH_S)
 
 
@@ -756,6 +888,7 @@ def main():
         threading.Thread(target=lejanos_loop, daemon=True).start()
     emsc_stream.start()
     threading.Thread(target=sgc_background_loop, daemon=True).start()
+    threading.Thread(target=cruce_tardio_loop, daemon=True).start()
     threading.Thread(target=gdacs_loop, daemon=True).start()
     threading.Thread(target=status_loop, daemon=True).start()
     server = ThreadingHTTPServer((config.HTTP_HOST, config.HTTP_PORT), Handler)

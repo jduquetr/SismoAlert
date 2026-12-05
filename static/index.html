@@ -967,8 +967,19 @@ function catalogStatus(d) {
     : "Sin coincidencia en SGC, USGS ni EMSC tras 30 min: probable falsa alarma o sismo muy pequeño.";
 }
 
+// Con qué se emparejó el sismo del catálogo: epicentro y hora de origen frente a los de la red
+function cruceTexto(c) {
+  if (!c) return "";
+  if (c.distancia_epicentros_km == null) return `<br>Cruce: llegadas a las estaciones (±${c.ajuste_llegadas_s} s)`;
+  const dt = c.diferencia_origen_s;
+  return `<br>Cruce: epicentro a ${c.distancia_epicentros_km} km del de la red · origen ${dt >= 0 ? "+" : ""}${Math.round(dt)} s · llegadas ±${c.ajuste_llegadas_s} s`;
+}
+
 function renderDets() {
-  const list = [...dets.values()].sort((a, b) => b.first_onset.localeCompare(a.first_onset));
+  // Las entradas "Reportado por un catálogo" que resultaron ser un sismo que las estaciones sí
+  // detectaron se muestran solo dentro de esa detección
+  const list = [...dets.values()].filter((d) => !d.fusionada_en)
+    .sort((a, b) => b.first_onset.localeCompare(a.first_onset));
   if (!list.length) { $("#dets").innerHTML = '<div class="empty">Sin detecciones todavía.</div>'; return; }
   $("#dets").innerHTML = list.map((d) => {
     const sts = Object.entries(d.stations).map(([s, v]) => `${s} (${v.ratio})`).join(", ") || "ninguna";
@@ -976,7 +987,7 @@ function renderDets() {
     const rows = cat.map(([src, e]) => `<tr>
         <td><a href="${esc(e.url)}" target="_blank" rel="noopener">${esc(src)}</a></td>
         <td><b>M${esc(e.mag)}</b> ${esc(e.magtype || "")}</td>
-        <td>${esc(e.place)}<br><span class="muted">${fmtTime(e.time)} · prof. ${Math.round(e.depth ?? 0)} km · ${esc(e.status || "")}${e.felt_reports ? ` · <b>${e.felt_reports} lo sintieron</b>` : ""}</span></td>
+        <td>${esc(e.place)}<br><span class="muted">${fmtTime(e.time)} · prof. ${Math.round(e.depth ?? 0)} km · ${esc(e.status || "")}${e.felt_reports ? ` · <b>${e.felt_reports} lo sintieron</b>` : ""}${cruceTexto(e.cruce)}</span></td>
         <td>${e.distance_km} km</td>
         <td><span class="tag ${esc(e.priority)}">${esc(e.priority)}</span></td></tr>`).join("");
     const lv = shownLevel(d);
