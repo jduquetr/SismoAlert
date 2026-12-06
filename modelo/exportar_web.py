@@ -19,6 +19,22 @@ from modelo import catalogo_panama, catalogo_sgc, simular
 
 RAIZ = Path(__file__).parent.parent
 SALIDA = RAIZ / "static" / "modelo-datos.js"
+# Ciudades con la intensidad calibrada por una estación del SGC (tools/calibrar_intensidad.py
+# --estacion X ajustar --salida intensidad_sitios/X.json). HEL.json, si está, reemplaza a
+# intensidad_medellin.json en la página porque trae la covarianza para la banda de incertidumbre.
+SITIOS_INTENSIDAD = {"BOG": ["Bogotá"], "MAN1C": ["Manizales"], "CIRS": ["Pereira", "Armenia"]}
+DIR_SITIOS = RAIZ / "intensidad_sitios"
+
+
+def intensidad_sitios():
+    sitios = []
+    for cod, ciudades in SITIOS_INTENSIDAD.items():
+        f = DIR_SITIOS / f"{cod}.json"
+        if f.exists():
+            sitios.append(dict(json.loads(f.read_text(encoding="utf-8")), codigo=cod, ciudades=ciudades))
+    hel = DIR_SITIOS / "HEL.json"
+    medellin = hel if hel.exists() else RAIZ / "intensidad_medellin.json"
+    return json.loads(medellin.read_text(encoding="utf-8")), sitios
 MAG_MIN = 3.0
 
 
@@ -64,6 +80,7 @@ def exportar():
                         "acel": False, "act": True, "tel": False, "otra_red": v[0],
                         "lat_s": cal["latencia_s"].get(s, cal["latencia_cm_mediana_s"]), "paq": paq(s)})
     sismos = lista_sismos()
+    medellin, sitios_int = intensidad_sitios()
     datos = {
         "estaciones": est, "sismos": sismos, "medellin": config.MEDELLIN,
         "local": config.LOCAL_STATION,
@@ -75,7 +92,7 @@ def exportar():
         "sistema": {"ids": sorted(p.stem for p in (RAIZ / "static" / "sistema").glob("*.json")),
                     "prob_alerta": config.ALERTA_PROB_MAGNITUD,
                     "aww12_sigma": {k: intensidad.AWW12[k] for k in ("s1", "s2", "s3")}},
-        "intensidad": {"medellin": json.loads((RAIZ / "intensidad_medellin.json").read_text(encoding="utf-8")),
+        "intensidad": {"medellin": medellin, "sitios": sitios_int,
                        "prof_intermedia_km": config.INTENSIDAD_PROF_INTERMEDIA_KM,
                        "umbral_mmi": config.ALERTA_MMI},
     }

@@ -122,6 +122,7 @@
   @media (prefers-color-scheme: dark) { .aviso-label.pos { color: #4ade80; } .aviso-label.neg { color: #f87171; } .aviso-label.falsa { color: #fbbf24; } }
   tr.clic { cursor: pointer; }
   tr.clic:hover td { background: var(--bg); }
+  .tag-cal { font-size: 10px; padding: 0 4px; border: 1px solid var(--line, #bbb); border-radius: 4px; color: inherit; opacity: .75; }
 </style>
 </head>
 <body>
@@ -251,6 +252,8 @@
     <table id="ciudades"></table>
     <div class="muted" style="margin-top:6px">Con la red y el retraso elegidos. Cada ciudad tiene su propia hora de alerta: si hay una estación a menos de
       <span class="radio-local"></span> km, bastan 2 estaciones para confirmar. Aviso = llegada de la onda S − hora de la alerta; negativo: la alerta sale después.
+      Intensidad: la media y, entre paréntesis, la banda donde cae en 8 de cada 10 casos. Las ciudades con una etiqueta (HEL, BOG…) tienen la ecuación
+      calibrada con lo que midió esa estación del SGC en cientos de sismos; en las demás se usa la ecuación sin corregir, con su dispersión publicada.
       El rango sale de <span class="n-sorteos"></span> sorteos, o de las pasadas del sistema (ver “Cómo funciona”): en el 10 % de ellos el aviso fue menor que el primer número y en el 10 % mayor que el último;
       “sin alerta” cuenta como sin aviso. “Aviso a tiempo” solo cuenta en las ciudades que sacuden (MMI ≥ <span class="umbral-mmi"></span> con el catálogo); en las demás,
       cuántas veces les llega una alerta falsa. El mapa y la animación muestran el escenario típico.</div>
@@ -306,7 +309,9 @@
           cruza el umbral. El mapa de colores muestra cómo cambia la zona sin aviso; el círculo punteado es la de “Del catálogo”.</li>
         <li><b>La alerta</b> sale con 3 estaciones, o con 2 si una está a menos de <span class="radio-local"></span> km del sitio (como HEL para Medellín),
           más <span id="cal-vent"></span> s para medir la magnitud y el cálculo. Es la regla que usa SismoAlert para Medellín, aplicada a cada sitio.</li>
-        <li><b>La intensidad</b> prevista usa la ecuación de Allen, Wald y Worden (2012). Solo en Medellín lleva la corrección calibrada con HEL; en los demás sitios no hay calibración local.</li>
+        <li><b>La intensidad</b> prevista usa la ecuación de Allen, Wald y Worden (2012). En Medellín, Bogotá, Manizales, Pereira y Armenia lleva una corrección calibrada con la intensidad
+          medida por una estación del SGC en la ciudad o cerca (<span id="cal-sitios"></span>), ajustada aparte para sismos someros e intermedios.
+          La banda de incertidumbre suma la dispersión del ajuste y la incertidumbre de la propia corrección (remuestreo). En los demás sitios no hay calibración local.</li>
         <li><b>Los sitios</b> que buscas o marcas se ubican con OpenStreetMap (Nominatim).</li>
         <li>Las estaciones “en tiempo real” son las que tienen señal en el archivo del SGC al día siguiente (sin confirmar con el SGC). No se simulan falsas alertas ni estaciones caídas.</li>
       </ul>
@@ -379,14 +384,41 @@ function mmiAww12(mag, r) {
   if (r > 50) mmi += AWW.c4 * Math.log(r / 50);
   return mmi;
 }
-function mmiMedellin(mag, r, prof) {
-  const c = M.intensidad.medellin;
-  const zona = c[prof >= M.intensidad.prof_intermedia_km ? "intermedio" : "somero"];
+// Corrección calibrada de un sitio (tools/calibrar_intensidad.py): AWW12 + a + b·ln(R/100), con a y b
+// distintos para sismos someros e intermedios
+const zonaCal = (cal, prof) => cal[prof >= M.intensidad.prof_intermedia_km ? "intermedio" : "somero"];
+function mmiCal(cal, mag, r, prof) {
+  const zona = zonaCal(cal, prof);
   return mmiAww12(mag, r) + zona.a + zona.b * Math.log(Math.max(r, 1) / 100);
 }
 const esMedellin = (s) => distKm([s.lat, s.lon], MEDELLIN) < 15;
-// Intensidad en un sitio: la calibrada con HEL en Medellín; en los demás, AWW12 sin corregir
-const mmiSitio = (ev, s, r) => esMedellin(s) ? mmiMedellin(ev.m, Math.max(r, 1), ev.z) : mmiAww12(ev.m, Math.max(r, 1));
+// Calibración local de un sitio: la de HEL en Medellín y la de una estación del SGC en las ciudades
+// que tienen una (intensidad_sitios/, modelo/exportar_web.py); null en los demás: AWW12 sin corregir
+const SITIOS_CAL = (M.intensidad.sitios || []).map((c) => ({
+  ...c, puntos: c.ciudades.map((n) => CIUDADES.find((x) => x.nombre === n)).filter(Boolean) }));
+function calDe(s) {
+  if (esMedellin(s)) return M.intensidad.medellin;
+  return SITIOS_CAL.find((c) => c.puntos.some((x) => distKm([s.lat, s.lon], [x.lat, x.lon]) < 15)) || null;
+}
+const mmiSitio = (ev, s, r) => {
+  const c = calDe(s);
+  return c ? mmiCal(c, ev.m, Math.max(r, 1), ev.z) : mmiAww12(ev.m, Math.max(r, 1));
+};
+// Dispersión de la intensidad en un sitio: la de AWW12 sin calibración; con calibración, la del
+// ajuste (sigma) más la incertidumbre de la propia corrección (covarianza de a y b por remuestreo)
+function sigmaSitio(cal, r, prof) {
+  if (!cal) { const a = SIS.aww12_sigma; return a.s1 + a.s2 / (1 + (r / a.s3) ** 2); }
+  const k = zonaCal(cal, prof).cov, L = Math.log(Math.max(r, 1) / 100);
+  const vPar = k ? k[0][0] + 2 * L * k[0][1] + L * L * k[1][1] : 0;
+  return Math.sqrt(cal.sigma ** 2 + Math.max(vPar, 0));
+}
+// Banda del 80 % (P10-P90) de la intensidad en un sitio, con el epicentro y la magnitud del catálogo
+const Z90 = 1.2816;
+function bandaSitio(ev, s, r) {
+  const mu = mmiSitio(ev, s, r), sg = sigmaSitio(calDe(s), Math.max(r, 1), ev.z);
+  return [mu - Z90 * sg, mu + Z90 * sg];
+}
+const nombreCal = (c) => c === M.intensidad.medellin ? "HEL" : c.codigo;
 
 // -------------------------------------------------------------- el modelo (modelo/simular.py)
 // Sin sorteo: dispara la estación cuya probabilidad llega al 50 %, con el retardo medio.
@@ -422,7 +454,7 @@ function alertaPara(base, sitio) {
   const conf = isFinite(tConf) ? ll.filter((s) => s.tServ <= tConf) : [];
   const alerta = tConf + SUP.ventana_s + SUP.proceso_s;
   const d = distKm([ev.lat, ev.lon], [sitio.lat, sitio.lon]), r = Math.hypot(d, ev.z);
-  const obj = { d, r, tP: pTime(d, ev.z), tS: sTime(d, ev.z), mmi: mmiSitio(ev, sitio, r) };
+  const obj = { d, r, tP: pTime(d, ev.z), tS: sTime(d, ev.z), mmi: mmiSitio(ev, sitio, r), banda: bandaSitio(ev, sitio, r) };
   return { tConf, conf, alerta, obj, local, masCercana: masCercana && masCercana.s, kmCercana: masCercana && masCercana.k };
 }
 
@@ -498,16 +530,15 @@ function erfc(x) {  // Abramowitz y Stegun 7.1.26
   return x >= 0 ? y : 2 - y;
 }
 // Intensidad prevista en un sitio y su sigma, con la incertidumbre de la magnitud (intensidad.py)
-function prevista(sitio, m, lat, lon, z, sm, med) {
+function prevista(sitio, m, lat, lon, z, sm, cal) {
   const r = Math.max(Math.hypot(distKm([lat, lon], [sitio.lat, sitio.lon]), z), 1);
-  const f = med ? (x) => mmiMedellin(x, r, z) : (x) => mmiAww12(x, r);
-  const a = SIS.aww12_sigma;
-  let sigma = med ? M.intensidad.medellin.sigma : a.s1 + a.s2 / (1 + (r / a.s3) ** 2);
+  const f = cal ? (x) => mmiCal(cal, x, r, z) : (x) => mmiAww12(x, r);
+  let sigma = sigmaSitio(cal, r, z);
   if (sm) sigma = Math.hypot(sigma, (f(m + 0.05) - f(m - 0.05)) / 0.1 * sm);
   return [f(m), sigma];
 }
 const probSupera = ([mmi, sigma]) => 0.5 * erfc((UMBRAL - mmi) / (sigma * Math.SQRT2));
-const alertaCatalogo = (ev, sitio) => probSupera(prevista(sitio, ev.m, ev.lat, ev.lon, ev.z, 0, esMedellin(sitio))) >= PMIN;
+const alertaCatalogo = (ev, sitio) => probSupera(prevista(sitio, ev.m, ev.lat, ev.lon, ev.z, 0, calDe(sitio))) >= PMIN;
 
 // Pasadas precalculadas por modelo/sistema.py (static/sistema/<id>.json): por red y retraso,
 // {o: [[estación, llegada], ...], u: [[hora, lat, lon, prof, M, sigma M, n.º estaciones], ...]}
@@ -539,7 +570,7 @@ function alertaPasada(pas, sitio, locales, med, hasta = Infinity) {
 function alertasSitio(ev, red, ret, sitio, hasta) {
   const ds = pasadasDe(ev);
   if (ds) {
-    const loc = localesDe(sitio, red), med = esMedellin(sitio);
+    const loc = localesDe(sitio, red), med = calDe(sitio);
     return Float64Array.from(ds.esc[`${red}|${ret}`], (p) => alertaPasada(p, sitio, loc, med, hasta));
   }
   const mc = sorteos(ev, red, ret);
@@ -926,7 +957,7 @@ function ficha() {
   $("#ficha").innerHTML = `<b>M${num(s.m)}</b> · ${esc(s.lugar)}<br>
     <span class="muted">${fmtFecha(s.t)} (Bogotá) · prof. ${Math.round(s.z)} km · ${fuente(s)}${s.rep ? ` · ${s.rep.toLocaleString("es-CO")} reportes de “lo sentí”` : ""}</span>
     <div style="margin-top:6px"><b>${nom}</b> · a ${Math.round(obj.d)} km del epicentro</div>
-    <span class="muted">Intensidad prevista ${num(obj.mmi)}${esMedellin(op.sitio) ? " (calibrada con HEL)" : " (sin calibración local)"}<br>${cerca}</span>
+    <span class="muted">Intensidad prevista ${num(obj.mmi)} (80 %: ${num(obj.banda[0])} a ${num(obj.banda[1])}; ${calDe(op.sitio) ? `calibrada con ${nombreCal(calDe(op.sitio))}` : "sin calibración local"})<br>${cerca}</span>
     <div style="margin-top:6px"><b>${sim.mc.sacude ? `Probabilidad de aviso a tiempo: ${Math.round(sim.mc.probAviso * 100)} %`
       : `No sacude (MMI < ${num(UMBRAL, 0)}): alerta falsa en ${Math.round(sim.mc.probAlerta * 100)} %`}</b></div>
     <span class="muted">${sim.mc.sacude ? `Aviso antes de la S en ${sim.mc.n} ${pasadasDe(s) ? "pasadas" : "sorteos"}: ${fmtRango(sim.mc)} (percentiles 10, 50 y 90)` : ""}</span>
@@ -950,9 +981,9 @@ function comparar() {
 
 function tablaCiudades() {
   const filas = ciudades.map((c, i) => ({ c, i })).sort((a, b) => a.c.obj.d - b.c.obj.d);
-  $("#ciudades").innerHTML = `<tr><th>Ciudad</th><th>Distancia</th><th>Intensidad (catálogo)</th><th>Alerta (mediana)</th><th>Sacudida (onda S)</th><th>Ahora</th><th>Aviso antes de la S<br>P10 · mediana · P90</th><th>Aviso a tiempo</th></tr>` +
+  $("#ciudades").innerHTML = `<tr><th>Ciudad</th><th>Distancia</th><th>Intensidad (catálogo)<br>media (P10–P90)</th><th>Alerta (mediana)</th><th>Sacudida (onda S)</th><th>Ahora</th><th>Aviso antes de la S<br>P10 · mediana · P90</th><th>Aviso a tiempo</th></tr>` +
     filas.map(({ c, i }) => `<tr class="clic${c.nombre === op.sitio.nombre ? " sel" : ""}" data-i="${i}"><td>${esc(c.nombre)}</td><td>${Math.round(c.obj.d)} km</td>
-        <td>${num(c.obj.mmi)}</td><td>${isFinite(c.mc.alerta50) ? sgn(c.mc.alerta50) + " s" : "sin alerta"}</td><td>${sgn(c.obj.tS)} s</td><td class="cuenta-s" data-i="${i}"></td>
+        <td>${num(c.obj.mmi)} <span class="muted">(${num(c.obj.banda[0])}–${num(c.obj.banda[1])})</span>${calDe(c) ? ` <span class="tag-cal" title="Calibrada con la estación ${nombreCal(calDe(c))}">${nombreCal(calDe(c))}</span>` : ""}</td><td>${isFinite(c.mc.alerta50) ? sgn(c.mc.alerta50) + " s" : "sin alerta"}</td><td>${sgn(c.obj.tS)} s</td><td class="cuenta-s" data-i="${i}"></td>
         <td>${fmtRangoSi(c.mc)}</td><td>${fmtResultado(c.mc)}</td></tr>`).join("");
   $("#ciudades").querySelectorAll("tr.clic").forEach((tr) => { tr.onclick = () => { ponerSitio({ ...CIUDADES[Number(tr.dataset.i)] }); window.scrollTo({ top: 0, behavior: "smooth" }); }; });
 }
@@ -1106,7 +1137,7 @@ function recalcular(desdeCero, soloSitio) {
   } else if (!alertaCatalogo(ev, op.sitio)) sim.alerta = Infinity;
   ciudades = CIUDADES.map((c) => {
     const x = { ...c, ...alertaPara(sim, c), mc: resultado(ev, op.red, op.ret, c) };
-    if (ds) x.alerta = alertaPasada(sim.pasada, c, localesDe(c, op.red), esMedellin(c));
+    if (ds) x.alerta = alertaPasada(sim.pasada, c, localesDe(c, op.red), calDe(c));
     else if (!alertaCatalogo(ev, c)) x.alerta = Infinity;
     return x;
   });
@@ -1151,6 +1182,8 @@ $("#cal-acel").textContent = num(SUP.mmi_acelerografo);
 $("#cal-ret").textContent = num(CAL.retardo_disparo_s);
 $("#cal-sig").textContent = num(CAL.sigma_disparo_s);
 $("#cal-sigmag").textContent = num(SUP.sigma_mag);
+$("#cal-sitios").textContent = [{ codigo: "HEL", ciudades: ["Medellín"], ...M.intensidad.medellin }, ...SITIOS_CAL]
+  .map((c) => `${c.codigo} para ${c.ciudades.join(" y ")}: ${c.sobre_ruido} de ${c.sismos} sismos sobre el ruido, desv. ${num(c.sigma, 2)}`).join("; ");
 $("#cal-pmin").textContent = Math.round(PMIN * 100);
 if (TT.capas) {
   $("#tt-moho").textContent = TT.capas.moho_km;

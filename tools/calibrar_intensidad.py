@@ -17,6 +17,9 @@ el ruido aporta la probabilidad de quedar por debajo, no un valor.
     python tools/calibrar_intensidad.py medir --catalogo cal/cat.json --obs cal/obs_hel.json
     python tools/calibrar_intensidad.py ajustar --catalogo cal/cat.json --obs cal/obs_hel.json
 
+Con --estacion (antes del subcomando) se calibra otro sitio con una estación de la red CM, por
+ejemplo BOG (Bogotá) o MAN1C (Manizales), para la simulación (modelo/): intensidad_sitios.json.
+
 `ajustar` imprime los coeficientes para intensidad.CORRECCION_MEDELLIN y la comparación con
 la ecuación sin corregir. Los sismos se reparten en ajuste y validación (los años impares
 validan) para no juzgar con los mismos datos con que se ajusta.
@@ -43,7 +46,7 @@ import sources  # noqa: E402
 from evaluacion import catalogo, observado  # noqa: E402
 from evaluacion.fuentes import ClienteMixto  # noqa: E402
 
-DESDE = UTCDateTime("2011-06-18")  # inicio de CM.HEL
+DESDE = UTCDateTime("2011-06-18")  # inicio de CM.HEL (con --estacion, el del canal elegido)
 MAG_MIN, RADIO_KM = 3.5, 1000
 # Solo se miden los sismos que la ecuación, con 2 grados de holgura, deja en MMI ≥ 1,5: el resto
 # no tiene cómo sentirse en HEL y solo alarga la descarga
@@ -51,11 +54,29 @@ HOLGURA = 2.0
 # Una MMI medida cuenta como valor (no censurada) si supera el ruido en este margen y llega a 1,5
 MARGEN_RUIDO = 0.3
 MMI_MIN_VALOR = 1.5
-HEL = config.STATIONS[config.LOCAL_STATION]
+# Estación donde se mide la intensidad: (red, código, ubicación, canal, lat, lon). Por defecto HEL
+# (Medellín); con --estacion, otra de la red CM tomada de estaciones_sgc.json (_elegir_estacion)
+_h = config.STATIONS[config.LOCAL_STATION]
+SITIO = (_h[0], config.LOCAL_STATION, _h[1], _h[2], _h[3], _h[4])
+
+
+def _elegir_estacion(codigo, canal=None):
+    """Toma la estación del inventario del SGC: el sismómetro (HH/BH/EH) si lo tiene, si no el
+    acelerógrafo (HN), o el que diga canal ("vel" o "acc"). Fija SITIO y DESDE."""
+    global SITIO, DESDE
+    e = json.load(open(Path(__file__).resolve().parent.parent / "estaciones_sgc.json",
+                       encoding="utf-8"))["estaciones"][codigo]
+    v = e.get("velocidad")
+    clase = canal or ("vel" if v and v["canal"][:2] in ("HH", "BH", "EH") else "acc")
+    c = v if clase == "vel" else e["aceleracion"]
+    SITIO = ("CM", codigo, c["ubicacion"], c["canal"], e["lat"], e["lon"])
+    DESDE = UTCDateTime(c["desde"])
+    print(f"{codigo}: {c['ubicacion']}.{c['canal'][:2]}? desde {c['desde']} ({e['sitio']})",
+          file=sys.stderr)
 
 
 def _rhyp_hel(ev):
-    return catalogo.rhyp(ev, *HEL[3:5])
+    return catalogo.rhyp(ev, *SITIO[4:6])
 
 
 def _json_ev(e):
@@ -71,16 +92,16 @@ def bajar(args):
     evs = [e for e in evs if e.get("mag") is not None and e.get("lat") is not None]
     keep = [e for e in evs
             if intensidad.mmi_aww12(e["mag"], _rhyp_hel(e)) + HOLGURA >= MMI_MIN_VALOR]
-    print(f"{len(evs)} sismos, {len(keep)} con alguna posibilidad de sentirse en HEL",
+    print(f"{len(evs)} sismos, {len(keep)} con alguna posibilidad de sentirse en {SITIO[1]}",
           file=sys.stderr)
     Path(args.salida).parent.mkdir(parents=True, exist_ok=True)
     json.dump([_json_ev(e) for e in keep], open(args.salida, "w", encoding="utf-8"))
 
 
 def _medir_hel(ev, client, inv):
-    net, loc, cha, lat, lon = HEL
+    net, sta, loc, cha, lat, lon = SITIO
     tp = catalogo.tiempo_p(ev, lat, lon)
-    bulk = [(net, config.LOCAL_STATION, loc or "--", cha[:2] + "?", ev["time"] - 90,
+    bulk = [(net, sta, loc or "--", cha[:2] + "?", ev["time"] - 90,
              ev["time"] + min(1.8 * tp + 150, 900))]
     st = client.get_waveforms_bulk(bulk)
     st.merge(method=1, fill_value=0)
@@ -96,8 +117,8 @@ def medir(args):
     print(f"{len(faltan)} por medir de {len(evs)}", file=sys.stderr)
     if not faltan:
         return
-    net, loc, cha, *_ = HEL
-    inv = ClienteMixto().get_stations(network=net, station=config.LOCAL_STATION,
+    net, sta, loc, cha, *_ = SITIO
+    inv = ClienteMixto().get_stations(network=net, station=sta,
                                       location=loc or "--", channel=cha[:2] + "?",
                                       level="response")
     local = threading.local()
@@ -180,7 +201,7 @@ def _resumen(nombre, filas, theta):
             out.append(f"  {etiqueta}: {k.sum()} medidos, sesgo {np.mean(y[k] - mu[k]):+.2f}, "
                        f"desv. {np.std(y[k] - mu[k]):.2f}")
     tp = int((sentido & avisa).sum())
-    out.append(f"  sentidos en HEL {int(sentido.sum())}: avisa {tp}, pierde "
+    out.append(f"  sentidos en {SITIO[1]} {int(sentido.sum())}: avisa {tp}, pierde "
                f"{int((sentido & ~avisa).sum())}; avisa sin sentirse {int((~sentido & avisa).sum())}")
     return "\n".join(out)
 
@@ -201,10 +222,21 @@ def ajustar(args):
     coef = {"somero": {"a": round(final[0], 2), "b": round(final[1], 2)},
             "intermedio": {"a": round(final[2], 2), "b": round(final[3], 2)},
             "sigma": round(math.exp(final[4]), 2)}
+    if args.bootstrap:
+        # Incertidumbre de la corrección misma: se repite el ajuste remuestreando los sismos
+        rng = np.random.default_rng(7)
+        ths = np.array([ajustar_filas([filas[i] for i in rng.integers(0, len(filas), len(filas))])
+                        for _ in range(args.bootstrap)])
+        for k, zona in ((0, "somero"), (2, "intermedio")):
+            cov = np.cov(ths[:, k:k + 2].T)
+            coef[zona]["cov"] = [[round(float(x), 4) for x in fila] for fila in cov]
+        print(f"Bootstrap ({args.bootstrap}): desv. de a somero {ths[:, 0].std():.2f}, "
+              f"intermedio {ths[:, 2].std():.2f}")
     print("\nCORRECCION_MEDELLIN =", json.dumps(coef))
     if args.salida:
         json.dump(dict(coef, sismos=len(filas), sobre_ruido=sum(1 for f in filas if not f[4]),
-                       fuente=f"USGS M>={MAG_MIN} a <{RADIO_KM} km, MMI medida en HEL, "
+                       estacion=".".join(SITIO[:3]) + "." + SITIO[3][:2],
+                       fuente=f"USGS M>={MAG_MIN} a <{RADIO_KM} km, MMI medida en {SITIO[1]}, "
                               f"{DESDE.date} a {UTCDateTime().date}"),
                   open(args.salida, "w", encoding="utf-8"), indent=1)
 
@@ -269,12 +301,18 @@ def main():
     a.add_argument("--catalogo", required=True)
     a.add_argument("--obs", required=True)
     a.add_argument("--salida")
+    a.add_argument("--bootstrap", type=int, default=0,
+                   help="repeticiones para la covarianza de a y b (0: no se calcula)")
     a = sub.add_parser("umbral")
     a.add_argument("--catalogo", required=True)
     a.add_argument("--obs", required=True)
     a.add_argument("--sigma-mag", type=float, default=0.35)
     a.add_argument("--repeticiones", type=int, default=30)
+    ap.add_argument("--estacion", help="código CM de estaciones_sgc.json (por defecto HEL)")
+    ap.add_argument("--canal", choices=("vel", "acc"), help="sismómetro o acelerógrafo")
     args = ap.parse_args()
+    if args.estacion and args.estacion != config.LOCAL_STATION:
+        _elegir_estacion(args.estacion, args.canal)
     {"catalogo": bajar, "medir": medir, "ajustar": ajustar, "umbral": umbral}[args.cmd](args)
 
 
