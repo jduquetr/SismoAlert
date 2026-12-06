@@ -2,30 +2,23 @@
 
 MEDELLIN = (6.2476, -75.5658)  # lat, lon
 
-# SeedLink público de EarthScope (rtserve.iris.washington.edu dejó de existir en oct-2026)
-SEEDLINK_SERVER = "rtserve.earthscope.org:18000"
+import red as _red
+
+# Las estaciones salen de red.json (ver red.py): grupo, estado (activa, prueba, excluida) y
+# servidores que las transmiten. SISMOALERT_FUENTES elige los servidores (por defecto
+# "earthscope"); para agregar estaciones se corre tools/inventario_red.py, no se edita esto.
+SERVIDORES = _red.servidores()
+SEEDLINK_SERVER = SERVIDORES.get("earthscope", "rtserve.earthscope.org:18000")
 # Estación -> (red, ubicación, canal vertical, lat, lon)
-STATIONS = {
-    # Red CM del SGC
-    "HEL": ("CM", "00", "HHZ", 6.1909, -75.529),     # Santa Elena, Medellín (8 km)
-    "RUS": ("CM", "00", "HHZ", 5.8927, -73.0828),    # La Rusia, Boyacá
-    "OCA": ("CM", "00", "HHZ", 8.2386, -73.3194),    # Ocaña
-    "ARGC": ("CM", "00", "HHZ", 9.8577, -74.2458),   # Ariguaní
-    "SMAR": ("CM", "00", "HHZ", 11.1638, -74.2245),  # Santa Marta
-    "TUM": ("CM", "00", "HHZ", 1.8231, -78.7282),    # Tumaco
-    "CRJC": ("CM", "00", "HHZ", 11.0200, -72.8816),  # Cerrejón
-    "URI": ("CM", "00", "HHZ", 11.7022, -71.9941),   # Uribia
-    "PRV": ("CM", "00", "HHZ", 13.3756, -81.3627),   # Providencia
-    # Sur: red global IU y red EC del Instituto Geofísico de Ecuador. PULU y ANTS
-    # también están en rtserve, pero están en volcanes y en la prueba del 27-sep
-    # dieron 20-29 disparos de ruido en 15 minutos; por eso no se usan.
-    "OTAV": ("IU", "00", "BHZ", 0.2376, -78.4508),   # Otavalo, Ecuador
-    "PUYO": ("EC", "", "HHZ", -1.4930, -78.0249),    # Puyo, Ecuador
-}
+STATIONS = _red.estaciones("local")
+# Se escuchan y se registran (disparos-prueba.jsonl) pero no cuentan para la alerta
+STATIONS_PRUEBA = _red.estaciones("local", ("prueba",))
+# De qué servidor se toma cada estación (la primera fuente de SISMOALERT_FUENTES que la tiene)
+FUENTE_DE = _red.fuente_por_estacion()
 LOCAL_STATION = "HEL"  # estación de Medellín
 # Estaciones muy cercanas entre sí cuentan como una sola confirmación. Así un sismo
-# local o actividad volcánica en Ecuador no produce una alerta por sí solo.
-STATION_GROUPS = {"OTAV": "ecuador", "PUYO": "ecuador"}
+# local o actividad volcánica en Ecuador no produce una alerta por sí solo ("zona" en red.json)
+STATION_GROUPS = _red.grupos()
 
 # Detector STA/LTA
 BANDPASS = (2.0, 10.0)  # Hz
@@ -91,9 +84,7 @@ UBICADOR_NYAD_MARGEN_S = 3.0
 # cerca del sismo que la segunda que disparó fuerte (registro de la VM, 25-sep a 21-oct, 764
 # casos con sismos del SGC y el USGS). Solo HEL y RUS casi nunca fallan; OCA calla el 62 %.
 # Sin piso, OCA callada sacaba del nido de Bucaramanga los sismos que solo vieron RUS y HEL.
-UBICADOR_PISO_CALLADA = {"HEL": 0.15, "RUS": 0.13, "OCA": 0.62, "ARGC": 0.81, "SMAR": 0.80,
-                         "URI": 0.85, "PRV": 0.38, "TUM": 0.9, "CRJC": 0.42, "OTAV": 0.9,
-                         "PUYO": 0.9}
+UBICADOR_PISO_CALLADA = _red.piso_callada()  # parametros_estaciones.json
 UBICADOR_PISO_CALLADA_OTRA = 0.5
 # Término de amplitud (magnitud.py): magnitud de cada estación frente a la del sismo, con
 # σ = 0,7 como en el artículo. Apagado: en el registro de la VM bajó poco las falsas (348 a
@@ -233,39 +224,8 @@ LEJANOS_MATCH_S = 30
 # Estaciones lejanas (lejanos.py): banda ancha de México a Chile que transmite en abierto por el
 # SeedLink de EarthScope (comprobado el 30-nov-2026), una cada ~4° cerca y más espaciadas lejos.
 # Solo ubican sismos lejanos para informar: no abren detecciones ni cuentan para la alerta.
-# Estación -> (red, ubicación, canal vertical, lat, lon)
 USAR_LEJANAS = True
-ESTACIONES_LEJANAS = {
-    "TUC": ("IU", "00", "BHZ", 32.310, -110.785),    # Tucson, Arizona
-    "HKT": ("IU", "00", "BHZ", 29.965, -95.838),     # Hockley, Texas
-    "DWPF": ("IU", "00", "BHZ", 28.110, -81.433),    # Florida
-    "ZAIG": ("MX", "", "BHZ", 22.769, -102.567),     # Zacatecas
-    "MOIG": ("MX", "", "BHZ", 19.647, -101.227),     # Morelia
-    "UNM": ("G", "00", "BHZ", 19.330, -99.178),      # Ciudad de México
-    "TLIG": ("MX", "", "BHZ", 17.563, -98.566),      # Tlapa, Guerrero
-    "CCIG": ("MX", "", "BHZ", 16.282, -92.137),      # Comitán, Chiapas
-    "TEIG": ("IU", "00", "BHZ", 20.226, -88.276),    # Tepich, Yucatán
-    "SNET": ("SV", "", "BHZ", 13.687, -89.231),      # El Salvador
-    "TGUH": ("CU", "00", "BHZ", 14.057, -87.273),    # Tegucigalpa
-    "HDC": ("G", "00", "BHZ", 10.002, -84.111),      # Heredia, Costa Rica
-    "DRK0": ("TC", "", "HHZ", 9.262, -83.245),       # Durika, Costa Rica
-    "BCIP": ("CU", "00", "BHZ", 9.166, -79.837),     # Barro Colorado, Panamá
-    "MTDJ": ("CU", "00", "BHZ", 18.226, -77.535),    # Jamaica
-    "GTBY": ("CU", "00", "BHZ", 19.927, -75.111),    # Guantánamo, Cuba
-    "GRTK": ("CU", "00", "BHZ", 21.511, -71.134),    # Grand Turk
-    "SJG": ("IU", "00", "BHZ", 18.109, -66.150),     # San Juan, Puerto Rico
-    "ANWB": ("CU", "00", "BHZ", 17.668, -61.786),    # Barbuda
-    "GRGR": ("CU", "00", "BHZ", 12.132, -61.654),    # Granada
-    "BBGH": ("CU", "00", "BHZ", 13.143, -59.559),    # Barbados
-    "MPG": ("G", "00", "BHZ", 5.110, -52.644),       # Guayana Francesa
-    "COHC": ("EC", "", "HHZ", -2.466, -79.257),      # Ecuador (sur)
-    "NNA": ("II", "00", "BHZ", -11.988, -76.842),    # Ñaña, Perú
-    "LPAZ": ("GT", "00", "BHZ", -16.288, -68.131),   # La Paz, Bolivia
-    "MATO": ("G", "00", "HHZ", -15.497, -58.160),    # Mato Grosso, Brasil
-    "GO01": ("C", "", "BHZ", -19.669, -69.194),      # Chusmiza, Chile
-    "LCO": ("IU", "00", "BHZ", -29.011, -70.701),    # Las Campanas, Chile
-    "ML03": ("C1", "", "BHZ", -35.717, -72.422),     # Chanco, Chile
-}
+ESTACIONES_LEJANAS = _red.estaciones("lejana")  # red.json, grupo "lejana"
 # Disparos de las estaciones lejanas que se guardan (s) y desde cuánto antes del primer disparo
 # de la detección se buscan (LEJANOS_ANTES_S)
 LEJANOS_GUARDAR_S = 1800

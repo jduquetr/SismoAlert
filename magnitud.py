@@ -26,6 +26,7 @@ from pathlib import Path
 import numpy as np
 
 import config
+import red
 from ubicador import _distance_km
 
 HERE = Path(__file__).parent
@@ -76,7 +77,9 @@ class Magnitud:
         if not self.ok:
             return
         t = json.loads(path.read_text(encoding="utf-8"))
-        self.sens = t["sensibilidad"]
+        # Las estaciones sin calibración propia usan la sensibilidad del inventario (red.json)
+        # y corrección 0: así una estación recién activada ya aporta magnitud
+        self.sens = {**red.sensibilidades(), **t["sensibilidad"]}
         self.coef = {tipo: {int(w): k for w, k in v.items()} for tipo, v in t["tipos"].items()}
 
     def tipo(self, amps, w):

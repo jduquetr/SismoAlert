@@ -97,6 +97,9 @@ class Hub:
 
 hub = Hub()
 triggers = {s: StationTrigger(s) for s in config.STATIONS}
+# Estaciones en prueba (red.json): se escuchan y se guardan sus disparos y su retraso, pero
+# no entran al asociador
+triggers_prueba = {s: StationTrigger(s) for s in config.STATIONS_PRUEBA if s not in config.STATIONS}
 
 
 # ---------------------------------------------------------------- búsqueda en catálogos
@@ -469,12 +472,13 @@ assoc = make_associator()
 # Todos los disparos, también los que no llegan a detección: con ellos se puede volver a
 # pasar un periodo por cualquiera de los dos asociadores (tools/evaluar_asociador.py)
 PICKS_LOG = store.DATA / "disparos.jsonl"
+PICKS_PRUEBA_LOG = store.DATA / "disparos-prueba.jsonl"
 
 
-def log_pick(sta, onset, ratio):
+def log_pick(sta, onset, ratio, archivo=None):
     try:
         store.DATA.mkdir(parents=True, exist_ok=True)
-        with PICKS_LOG.open("a", encoding="utf-8") as f:
+        with (archivo or PICKS_LOG).open("a", encoding="utf-8") as f:
             f.write(json.dumps({"station": sta, "onset": str(onset),
                                 "ratio": round(float(ratio), 1)}) + "\n")
     except OSError:
@@ -589,10 +593,41 @@ def lejanos_loop():
                 log.exception("Error al ubicar %s con las estaciones lejanas", det.get("id"))
 
 
+def on_trace_prueba(trace, trig):
+    """Estación en prueba: se mide su retraso y se guardan sus disparos, sin alertar."""
+    sta = trace.stats.station
+    if not trace.stats.channel.endswith("Z"):
+        return
+    lat.paquete(sta, trace.stats.starttime.timestamp, trace.stats.endtime.timestamp, time.time())
+    was, was_peak = (trig.onset, trig.peak_ratio) if trig.triggered else (None, 0)
+    try:
+        onset = trig.add(trace)
+    except Exception:
+        log.exception("Error procesando %s", sta)
+        return
+    if was and (onset or not trig.triggered):
+        log_pick(sta, was, trig.peak_ratio if trig.onset == was else was_peak, PICKS_PRUEBA_LOG)
+    if onset and not trig.triggered:
+        log_pick(sta, onset, trig.peak_ratio, PICKS_PRUEBA_LOG)
+
+
+# Con varias fuentes, cada una llega por su propio hilo: las trazas se procesan de a una
+_traza_lock = threading.Lock()
+
+
 def on_trace(trace):
+    with _traza_lock:
+        _on_trace(trace)
+
+
+def _on_trace(trace):
     sta = trace.stats.station
     trig = triggers.get(sta)
     if not trig:
+        trig = triggers_prueba.get(sta)
+        if trig:
+            on_trace_prueba(trace, trig)
+            return
         trig = triggers_lejanas.get(sta)
         if trig and trace.stats.channel.endswith("Z"):
             on_trace_lejana(trace, trig)
@@ -617,19 +652,35 @@ def on_trace(trace):
         assoc.peak(sta, trig.peak_ratio)
 
 
-def seedlink_loop():
-    delay = 5
+def streams_por_fuente():
+    """{fuente: [(red, estación, selector)]}: cada estación se pide a un solo servidor."""
+    out = {}
+
+    def poner(sta, stream):
+        fuente = config.FUENTE_DE.get(sta)
+        if fuente in config.SERVIDORES:
+            out.setdefault(fuente, []).append(stream)
     # Las tres componentes: la vertical dispara, las horizontales miden la sacudida
-    streams = [(net, sta, loc + cha[:2] + "?") for sta, (net, loc, cha, *_) in config.STATIONS.items()]
-    # De las lejanas solo la vertical: no miden sacudida
-    streams += [(net, sta, loc + cha) for sta, (net, loc, cha, *_) in lejanas_activas().items()]
+    for sta, (net, loc, cha, *_) in config.STATIONS.items():
+        poner(sta, (net, sta, loc + cha[:2] + "?"))
+    # De las de prueba y las lejanas solo la vertical
+    for sta, (net, loc, cha, *_) in config.STATIONS_PRUEBA.items():
+        if sta in triggers_prueba:
+            poner(sta, (net, sta, loc + cha))
+    for sta, (net, loc, cha, *_) in lejanas_activas().items():
+        poner(sta, (net, sta, loc + cha))
+    return out
+
+
+def seedlink_loop(fuente, servidor, streams):
+    delay = 5
     while True:
-        hub.note(f"Conectando a {config.SEEDLINK_SERVER}")
+        hub.note(f"Conectando a {servidor} ({fuente}, {len(streams)} canales)")
         connected_at = time.time()
         try:
-            SeedLinkClient(config.SEEDLINK_SERVER, streams, on_trace).run()
+            SeedLinkClient(servidor, streams, on_trace).run()
         except Exception as e:
-            hub.note(f"SeedLink desconectado: {e}. Reintento en {delay} s")
+            hub.note(f"SeedLink {fuente} desconectado: {e}. Reintento en {delay} s")
         # Si la conexión duró, volver a empezar con espera corta
         delay = 5 if time.time() - connected_at > 300 else min(delay * 2, 300)
         time.sleep(delay)
@@ -880,7 +931,9 @@ def main():
         hub.detections = {d["id"]: d for d in saved}
     if saved:
         log.info("Cargadas %d detecciones guardadas en %s", len(saved), store.GEOJSON)
-    threading.Thread(target=seedlink_loop, daemon=True).start()
+    for fuente, streams in streams_por_fuente().items():
+        threading.Thread(target=seedlink_loop, args=(fuente, config.SERVIDORES[fuente], streams),
+                         daemon=True).start()
     if hasattr(assoc, "refresh"):
         threading.Thread(target=refresh_loop, daemon=True).start()
     if triggers_lejanas:
