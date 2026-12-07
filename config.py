@@ -168,6 +168,15 @@ PREVISION_MARGEN_MAG = 0.0
 # 28 falsas en vez de 26 y el aviso mediano bajó de 21 a 16 s. Agrandar la sigma sube la
 # probabilidad de los sismos que quedan justo por debajo del umbral (ver JAPON.md)
 PREVISION_NUBE = False
+# Corrección con lo medido (prevision.correccion_observada, De Matteis y Convertito 2015): la
+# diferencia media entre la MMI medida y la prevista en las estaciones a las que ya les pasó la
+# S se suma a la previsión por magnitud de Medellín y de las ciudades. Siempre se calcula y se
+# guarda (det["medellin"]["correccion"]); se aplica solo con PREVISION_CORRECCION
+PREVISION_CORRECCION = os.environ.get("SISMOALERT_CORRECCION", "0") == "1"
+CORRECCION_TRAS_S = 10
+CORRECCION_MMI_MIN = 1.5
+CORRECCION_MIN_ESTACIONES = 2
+CORRECCION_ENCOGER = 2
 PREVISION_NUBE_PESO = 0.99
 PREVISION_NUBE_MAX = 400
 # PLUM (Kodera et al., 2021): la intensidad medida en una estación vale para los sitios a
