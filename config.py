@@ -1,4 +1,5 @@
 """Configuración del sistema de alertas de sismos para Medellín."""
+import os
 
 MEDELLIN = (6.2476, -75.5658)  # lat, lon
 
@@ -182,6 +183,13 @@ PD_SIGMA = 0.8
 # Previsión para las demás ciudades (prevision.ciudades, ciudades.json), en modo sombra: se
 # guardan las que tienen al menos esta probabilidad de superar ALERTA_MMI
 CIUDADES_PROB_GUARDAR = 0.05
+# Clasificador de disparos (clasificador.py, Meier et al. 2019): "apagado", "sombra" (calcula y
+# registra p_sismo de cada disparo) o "filtro" (además, el asociador no usa los disparos con
+# p_sismo < CLASIFICADOR_UMBRAL). Sin el modelo o sin scikit-learn queda apagado.
+CLASIFICADOR_MODO = os.environ.get("SISMOALERT_CLASIFICADOR", "sombra")
+CLASIFICADOR_UMBRAL = 0.5
+CLASIFICADOR_MODELO = os.environ.get("SISMOALERT_CLASIFICADOR_MODELO",
+                                     os.path.join(os.path.dirname(__file__), "datos", "clasificador.joblib"))
 # Cada cuánto se recalculan magnitud e intensidad prevista de los sismos en curso (s)
 REFRESCO_S = 1
 

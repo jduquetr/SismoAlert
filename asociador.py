@@ -25,6 +25,7 @@ from itertools import count
 
 from obspy import UTCDateTime
 
+import clasificador
 import config
 import prevision
 from detector import Associator, n_groups
@@ -151,6 +152,11 @@ class BayesAssociator:
         (con un solo disparo cualquier cosa encaja). Cuando al menos 3 disparos fuertes
         encajan, los que no son de otra cosa: se quitan y se vuelve a ubicar.
         """
+        # Los disparos que el clasificador ya marcó como ruido se sacan (modo "filtro")
+        ruido = [s for s, p in ev.picks.items() if clasificador.es_ruido(p)]
+        if ruido and len(ruido) < len(ev.picks):
+            ev.picks = {s: p for s, p in ev.picks.items() if s not in ruido}
+            ev.first = min(p["onset"] for p in ev.picks.values())
         ev.loc = self._ubicar(ev.picks, now)
         strong = {s for s, p in ev.picks.items() if p["ratio"] >= config.MIN_RATIO}
         fit = set(ev.loc.fits())
@@ -243,7 +249,8 @@ class BayesAssociator:
 
     def _decide(self, ev, quiet=False):
         """Declara la detección cuando sus disparos propios cumplen las reglas de siempre."""
-        strong = [s for s, p in ev.picks.items() if p["ratio"] >= config.MIN_RATIO]
+        strong = [s for s, p in ev.picks.items()
+                  if p["ratio"] >= config.MIN_RATIO and not clasificador.es_ruido(p)]
         local = ev.picks.get(config.LOCAL_STATION)
         local_strong = (config.ALERT_LOCAL_ONLY and local is not None
                         and local["ratio"] >= config.LOCAL_ONLY_MIN_RATIO)
@@ -261,7 +268,9 @@ class BayesAssociator:
                       "detected_at": self.clock()}
         det = ev.det
         old_level = det.get("level")
-        det["stations"] = {s: {"onset": str(p["onset"]), "ratio": round(p["ratio"], 1)}
+        det["stations"] = {s: {"onset": str(p["onset"]), "ratio": round(p["ratio"], 1),
+                               **({"p_sismo": p["amps"]["p_sismo"]}
+                                  if (p.get("amps") or {}).get("p_sismo") is not None else {})}
                            for s, p in sorted(ev.picks.items(), key=lambda x: x[1]["onset"])}
         det["ubicacion"] = ev.loc.to_dict()
         Associator._set_level(det)

@@ -6,6 +6,7 @@ import numpy as np
 from obspy import Stream, UTCDateTime
 from obspy.signal.trigger import classic_sta_lta
 
+import clasificador
 import config
 import magnitud
 import red
@@ -121,6 +122,12 @@ class StationTrigger:
                 s["pgv_comp"] = comp
         if "pd" not in s and z.stats.endtime >= self.onset + 3:
             s["pd"] = sacudida.pd_tauc(z, self.onset, sens, acc=acc) or {}
+        if ("p_sismo" not in s and config.CLASIFICADOR_MODO != "apagado"
+                and z.stats.endtime >= self.onset + clasificador.VENTANA_S):
+            # ¿sismo o ruido? (clasificador.py); se calcula una vez por disparo
+            s["p_sismo"] = clasificador.probabilidad(
+                z, [st[0] for st in self.horiz.values() if len(st)], self.onset, sens, acc,
+                self.peak_ratio)
         self.amps.update(s)
 
     def _evaluate(self):
