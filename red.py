@@ -97,9 +97,17 @@ def grupos():
 
 
 def sensibilidades():
-    """{estación: cuentas por m/s} del inventario, para las que no tienen calibración propia."""
+    """{estación: sensibilidad} del inventario, para las que no tienen calibración propia:
+    cuentas por m/s en los sismómetros y cuentas por m/s² en los acelerógrafos
+    (ver acelerografos())."""
     return {s: e["sensibilidad"] for s, e in cargar()["estaciones"].items()
-            if e.get("sensibilidad") and e.get("unidades", "M/S") == "M/S"}
+            if e.get("sensibilidad")}
+
+
+def acelerografos():
+    """Estaciones cuyo canal es de aceleración (unidades M/S**2, canales HN): sus medidas de
+    velocidad y desplazamiento se obtienen integrando una vez más (sacudida.py, magnitud.py)."""
+    return {s for s, e in cargar()["estaciones"].items() if e.get("unidades") == "M/S**2"}
 
 
 def _leer(p):

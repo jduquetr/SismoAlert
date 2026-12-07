@@ -86,6 +86,13 @@ UBICADOR_NYAD_MARGEN_S = 3.0
 # Sin piso, OCA callada sacaba del nido de Bucaramanga los sismos que solo vieron RUS y HEL.
 UBICADOR_PISO_CALLADA = _red.piso_callada()  # parametros_estaciones.json
 UBICADOR_PISO_CALLADA_OTRA = 0.5
+# Coherencia (asociador.coherente): no se declara una detección si en su epicentro se quedó
+# callada más de esta fracción de las estaciones que debieron registrarla (cada una pesada por
+# la probabilidad de que dispare). Solo se juzga con al menos COHERENCIA_MIN_ESPERADAS de
+# esas estaciones: con la red de hoy casi nunca; con la del SGC, el ruido que coincide en
+# estaciones a cientos de kilómetros armaba diez veces más detecciones sin sismo
+COHERENCIA_MAX_CALLADAS = 0.5
+COHERENCIA_MIN_ESPERADAS = 2.0
 # Término de amplitud (magnitud.py): magnitud de cada estación frente a la del sismo, con
 # σ = 0,7 como en el artículo. Apagado: en el registro de la VM bajó poco las falsas (348 a
 # 338) y empeoró la ubicación dentro de la red (mediana 149 a 203 km; ver JAPON.md)
@@ -172,6 +179,9 @@ PLUM_SIGMA = 0.5
 # intensidad que se prevé con él
 PD_SNR_MIN = 3
 PD_SIGMA = 0.8
+# Previsión para las demás ciudades (prevision.ciudades, ciudades.json), en modo sombra: se
+# guardan las que tienen al menos esta probabilidad de superar ALERTA_MMI
+CIUDADES_PROB_GUARDAR = 0.05
 # Cada cuánto se recalculan magnitud e intensidad prevista de los sismos en curso (s)
 REFRESCO_S = 1
 

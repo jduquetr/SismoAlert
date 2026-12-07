@@ -8,11 +8,14 @@ from obspy.signal.trigger import classic_sta_lta
 
 import config
 import magnitud
+import red
 import sacudida
 
 # Sensibilidad de cada sensor (cuentas por m/s, la de la vertical: las horizontales difieren
 # menos de 8 %), para pasar la señal a velocidad del suelo
 SENS = getattr(magnitud.Magnitud(), "sens", {})
+# Acelerógrafos (red.json): sus medidas de velocidad salen integrando una vez
+ACELEROGRAFOS = red.acelerografos()
 # Niveles de intensidad cuyo primer cruce se anota (los de la evaluación)
 NIVELES_MMI = [x / 2 for x in range(3, 15)]
 
@@ -101,8 +104,9 @@ class StationTrigger:
         h = [st[0] for st in self.horiz.values() if len(st)
              and st[0].stats.endtime > self.onset - 30]
         trazas, comp = (h[:2], "h") if len(h) >= 2 else ([z], "z")
+        acc = self.station in ACELEROGRAFOS
         serie = sacudida.serie(trazas, sens, self.onset,
-                               1.0 if comp == "h" else config.INTENSIDAD_FACTOR_Z)
+                               1.0 if comp == "h" else config.INTENSIDAD_FACTOR_Z, acc)
         if serie is not None:
             t0, df, v = serie
             if comp == "h" or s.get("pgv_comp") != "h":
@@ -116,7 +120,7 @@ class StationTrigger:
                     s.update(pgv_cms=float(v.max()), mmi=round(float(mmi.max()), 2))
                 s["pgv_comp"] = comp
         if "pd" not in s and z.stats.endtime >= self.onset + 3:
-            s["pd"] = sacudida.pd_tauc(z, self.onset, sens) or {}
+            s["pd"] = sacudida.pd_tauc(z, self.onset, sens, acc=acc) or {}
         self.amps.update(s)
 
     def _evaluate(self):
@@ -157,7 +161,8 @@ class StationTrigger:
         # Amplitudes para la magnitud, hasta que se completa la ventana más larga
         if self.onset is not None and (new_onset or tr.stats.endtime - self.onset
                                        <= max(config.MAGNITUD_VENTANAS_S) + 10):
-            self.amps = dict(magnitud.medir(self.stream[0], self.onset), **self.sacudida)
+            self.amps = dict(magnitud.medir(self.stream[0], self.onset,
+                                            acc=self.station in ACELEROGRAFOS), **self.sacudida)
         return new_onset
 
     def status(self):

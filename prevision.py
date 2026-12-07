@@ -18,12 +18,32 @@ que más probabilidad da de superar config.ALERTA_MMI:
 
 Una alerta dada no se retira: "alerta" y "alerta_desde" quedan aunque la previsión baje.
 """
+import json
+from pathlib import Path
+
 import numpy as np
 
 import config
 import intensidad
 import sacudida
+import traveltime
 from ubicador import _distance_km
+
+
+def _cargar_ciudades():
+    path = Path(__file__).parent / "ciudades.json"
+    if not path.exists():
+        return []
+    out = []
+    for c in json.loads(path.read_text(encoding="utf-8"))["ciudades"]:
+        if c["nombre"] == "Medellín":
+            continue  # la de siempre: medellin()
+        out.append(dict(c, cal=intensidad.cargar_sitio(c.get("intensidad"))))
+    return out
+
+
+# Las demás ciudades (ciudades.json), con la corrección de intensidad de su estación si la hay
+CIUDADES = _cargar_ciudades()
 
 
 def _km_a_medellin(lat, lon):
@@ -60,6 +80,15 @@ def _nube(loc, m_nodos, sesgo, sigma_mag):
     return media, float(np.sqrt(np.sum(w * (s ** 2 + (mu - media) ** 2))))
 
 
+def _sesgo(picks, mag, now):
+    """Lo que se suma a la magnitud temprana mientras ninguna estación completa su ventana de
+    30 s (arranca baja): config.PREVISION_MARGEN_MAG."""
+    if not any(now - picks[s]["onset"] >= max(config.MAGNITUD_VENTANAS_S)
+               for s in mag.get("estaciones", {}) if s in picks):
+        return config.PREVISION_MARGEN_MAG
+    return 0.0
+
+
 def candidatos(picks, loc, mag, now, m_nodos=None):
     """[(fuente, mmi, sigma)] para Medellín. picks: {estación: {"onset", "amps"}}.
 
@@ -72,10 +101,7 @@ def candidatos(picks, loc, mag, now, m_nodos=None):
         # magnitud: contada dos veces, ALERTA_PROB dejaba de ser una probabilidad). Lo único
         # que se suma es el sesgo medido de la magnitud temprana, mientras ninguna estación
         # completa su ventana de 30 s (arranca baja)
-        sesgo = 0.0
-        if not any(now - picks[s]["onset"] >= max(config.MAGNITUD_VENTANAS_S)
-                   for s in mag.get("estaciones", {}) if s in picks):
-            sesgo = config.PREVISION_MARGEN_MAG
+        sesgo = _sesgo(picks, mag, now)
         unc = mag.get("incertidumbre") or 0
         if config.PREVISION_NUBE and m_nodos is not None and getattr(loc, "w", None) is not None:
             mmi, sigma = _nube(loc, m_nodos, sesgo, unc)
@@ -150,6 +176,74 @@ def medellin(picks, loc, mag, now, previo=None, m_nodos=None):
         out["pd"] = {"pd_cm": float(f"{pd['pd_cm']:.3g}"), "tauc_s": pd["tauc_s"],
                      "m_tauc": round(sacudida.m_de_tauc(pd["tauc_s"]), 1), "snr": pd.get("snr")}
     return out
+
+
+def ciudades(picks, loc, mag, now, previo=None):
+    """{ciudad: previsión} para las demás ciudades de ciudades.json, en modo sombra: se guarda
+    y se muestra, pero no avisa (la alerta sigue siendo la de Medellín).
+
+    Por ciudad, como medellin(): la previsión por magnitud y ubicación (con la corrección de
+    intensidad de su estación, si la hay) y PLUM con las estaciones activas (la intensidad
+    medida tal cual si están a menos de PLUM_RADIO_KM; si no, extendido); se queda la de más probabilidad de superar ALERTA_MMI, y la
+    alerta, una vez dada, no se retira. "llegada_s": cuándo debe llegarle la onda S (desde la
+    ubicación y hora de origen de la red). Solo se guardan las ciudades con alguna posibilidad
+    de sentirlo (probabilidad ≥ CIUDADES_PROB_GUARDAR) y las que ya estaban.
+    """
+    previo = previo or {}
+    if not CIUDADES:
+        return dict(previo)
+    umbral = config.ALERTA_MMI
+    sesgo = _sesgo(picks, mag, now) if mag else 0.0
+    unc = (mag or {}).get("incertidumbre") or 0
+    out = {}
+    for c in CIUDADES:
+        cands = []
+        dist = r = None
+        if loc is not None:
+            dist = float(_distance_km(loc.lat, loc.lon, c["lat"], c["lon"]))
+            r = max(1.0, float(np.hypot(dist, loc.depth)))
+        if mag and loc is not None:
+            mmi, sigma = intensidad.mmi_ciudad(c["cal"], mag["valor"] + sesgo, r, loc.depth, unc)
+            cands.append(("magnitud", mmi, sigma))
+        for sta, p in picks.items():
+            a = p.get("amps") or {}
+            if sta not in config.STATIONS or not a.get("mmi"):
+                continue
+            d = float(_distance_km(*config.STATIONS[sta][3:5], c["lat"], c["lon"]))
+            if d <= config.PLUM_RADIO_KM:
+                cands.append((f"plum-{sta}", a["mmi"], config.PLUM_SIGMA))
+            else:  # PLUM extendido, como en candidatos(): el sismo a PLUM_FUENTE_KM de la estación
+                m = _m_de_intensidad(a["mmi"], config.PLUM_FUENTE_KM)
+                mmi, sigma = intensidad.mmi_ciudad(c["cal"], m, max(d, config.PLUM_FUENTE_KM), 0)
+                cands.append((f"plum-{sta}", mmi, sigma))
+        antes = previo.get(c["nombre"]) or {}
+        mejor = max(((intensidad.prob_excedencia(m, sg, umbral), f, m, sg) for f, m, sg in cands),
+                    default=None, key=lambda x: (x[0], x[2]))
+        if mejor is None or (mejor[0] < config.CIUDADES_PROB_GUARDAR and not antes):
+            continue
+        p, fuente, mmi, sigma = mejor
+        prev = {"mmi": round(min(max(float(mmi), 1.0), 10.0), 1), "sigma": round(float(sigma), 2),
+                "prob": round(float(p), 2), "fuente": fuente,
+                "calibrada": c.get("intensidad") if c["cal"] else None,
+                "distancia_km": round(dist) if dist is not None else None,
+                "llegada_s": (str(loc.origin + traveltime.s_time(dist, loc.depth))
+                              if dist is not None else None),
+                "alerta": bool(antes.get("alerta")), "alerta_desde": antes.get("alerta_desde")}
+        if not prev["alerta"]:
+            for f, m, sg in cands:
+                if intensidad.prob_excedencia(m, sg, umbral) >= prob_minima(f):
+                    prev.update(alerta=True, alerta_desde=str(now), alerta_fuente=f)
+                    break
+        elif antes.get("alerta_fuente"):
+            prev["alerta_fuente"] = antes["alerta_fuente"]
+        out[c["nombre"]] = prev
+    return out
+
+
+def alertas_nuevas(a, b):
+    """Ciudades que pasaron a alerta entre dos previsiones de ciudades()."""
+    return sorted(n for n, v in (b or {}).items()
+                  if v.get("alerta") and not ((a or {}).get(n) or {}).get("alerta"))
 
 
 def cambio(a, b):

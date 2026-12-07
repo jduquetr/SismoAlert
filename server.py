@@ -464,7 +464,8 @@ def make_associator():
     if config.ASOCIADOR == "bayesiano":
         from asociador import BayesAssociator
         log.info("Asociador bayesiano (JAPON.md)")
-        return BayesAssociator(on_detection, on_update, alive=alive_stations, amps=amplitudes)
+        return BayesAssociator(on_detection, on_update, alive=alive_stations, amps=amplitudes,
+                               hasta=lambda s: triggers[s].last_sample if s in triggers else None)
     return Associator(on_detection, on_update)
 
 

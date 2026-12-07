@@ -48,14 +48,26 @@ class _Sismo:
         return {s: p["onset"] for s, p in self.picks.items()}
 
 
+def coherente(loc):
+    """False si en el epicentro estimado se quedaron calladas demasiadas de las estaciones que
+    debieron registrar el sismo (ubicador._coherencia). Solo juzga cuando hay al menos
+    COHERENCIA_MIN_ESPERADAS estaciones que preguntar, es decir, con una red densa."""
+    c = getattr(loc, "coherencia", None)
+    if not c or c["esperadas"] < config.COHERENCIA_MIN_ESPERADAS:
+        return True
+    return c["calladas"] <= config.COHERENCIA_MAX_CALLADAS * c["esperadas"]
+
+
 class BayesAssociator:
     def __init__(self, on_detection, on_update, malla=None, alive=None, clock=None,
-                 amps=None, magnitud=None):
+                 amps=None, magnitud=None, hasta=None):
         self.on_detection = on_detection
         self.on_update = on_update
         self.malla = malla or Malla()
         self.alive = alive or (lambda: list(self.malla.stations))  # estaciones con datos
         self.clock = clock or UTCDateTime  # en pruebas: la hora simulada
+        # hasta(estación) -> hora de su última muestra recibida (coherencia del ubicador)
+        self.hasta = hasta
         # amps(estación) -> (hora del disparo, magnitud.medir(...)) del último disparo
         self.amps = amps
         self.magnitud = magnitud or Magnitud()
@@ -151,7 +163,7 @@ class BayesAssociator:
         weak = {s for s, p in picks.items() if p["ratio"] < config.MIN_RATIO}
         amps = {s: (p["amps"], now - p["onset"] >= 5) for s, p in picks.items() if p.get("amps")}
         return ubicar(self.malla, {s: p["onset"] for s, p in picks.items()}, now, self.alive(),
-                      weak, amps, self.magnitud)
+                      weak, amps, self.magnitud, self.hasta)
 
     def _same_quake(self, a, b, now):
         """¿Son a y b el mismo sismo? Devuelve la ubicación conjunta si lo son.
@@ -239,6 +251,8 @@ class BayesAssociator:
                   else config.MIN_STATIONS_REMOTE)
         if ev.det is None and not (n_groups(strong) >= needed or local_strong):
             return
+        if ev.det is None and not coherente(ev.loc):
+            return
         anchors = strong or [config.LOCAL_STATION]
         first = min(ev.picks[s]["onset"] for s in anchors if s in ev.picks)
         new = ev.det is None
@@ -258,7 +272,10 @@ class BayesAssociator:
         antes = det.get("medellin")
         det["medellin"] = prevision.medellin(ev.picks, ev.loc, mag, self.clock(), antes,
                                              self._magnitude_nodos(ev))
-        quiet = quiet and not prevision.cambio(antes, det["medellin"])
+        antes_c = det.get("ciudades")
+        det["ciudades"] = prevision.ciudades(ev.picks, ev.loc, mag, self.clock(), antes_c)
+        quiet = (quiet and not prevision.cambio(antes, det["medellin"])
+                 and not prevision.alertas_nuevas(antes_c, det["ciudades"]))
         texto = prevision.texto(det["medellin"])
         if det["medellin"].get("alerta"):
             det["message"] = f"{texto}. {det['message']}"

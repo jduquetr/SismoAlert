@@ -2,6 +2,8 @@
 
 Dos medidas, ambas solo hacia atrás en el tiempo (filtros causales), como en vivo:
 
+Los acelerógrafos (canales HN, red.acelerografos()) se integran una vez para tener velocidad.
+
 - PGV: velocidad máxima del suelo, suma vectorial de las dos horizontales (como ShakeMap y
   la evaluación, Meier 2017). De ella sale la intensidad observada (intensidad.py, Worden et
   al. 2012). Es lo que usa PLUM (Kodera et al., 2021): la intensidad que ya se mide en una
@@ -29,17 +31,27 @@ PD_HIGHPASS_HZ = 0.075
 VEL_HIGHPASS_HZ = 0.1
 
 
-def _velocidad(tr, sens):
-    """Velocidad en cm/s, filtro pasaaltos causal. tr: traza cruda (cuentas)."""
+def integrar(v, freq):
+    """Integra una traza en el lugar (regla del rectángulo) y le quita la deriva con un
+    pasaaltos causal en `freq`. Para pasar de aceleración a velocidad en los acelerógrafos."""
+    v.data = np.cumsum(v.data) / v.stats.sampling_rate
+    v.filter("highpass", freq=freq, corners=2, zerophase=False)
+
+
+def _velocidad(tr, sens, acc=False):
+    """Velocidad en cm/s, filtro pasaaltos causal. tr: traza cruda (cuentas); acc: si es de
+    un acelerógrafo (sens en cuentas por m/s²), se integra una vez."""
     v = tr.copy()
     v.data = v.data.astype(float)
     v.detrend("demean")
     v.taper(0.02, side="left")
     v.filter("highpass", freq=VEL_HIGHPASS_HZ, corners=2, zerophase=False)
+    if acc:
+        integrar(v, VEL_HIGHPASS_HZ)
     return v.data / sens * 100
 
 
-def serie(trazas, sens, desde, factor=1.0):
+def serie(trazas, sens, desde, factor=1.0, acc=False):
     """PGV (cm/s) muestra a muestra desde la hora `desde`: (hora de la primera, muestreo,
     valores). Suma vectorial si hay dos trazas; si no, |v|·factor. Se ignoran los primeros
     20 s del búfer, donde todavía se nota el arranque del filtro. None si no hay muestras.
@@ -54,7 +66,7 @@ def serie(trazas, sens, desde, factor=1.0):
         return None
     comp = []
     for t in trazas:
-        v = _velocidad(t, sens)
+        v = _velocidad(t, sens, acc)
         i0 = int(round((ini - t.stats.starttime) * df))
         i1 = int(round((fin - t.stats.starttime) * df)) + 1
         comp.append(v[i0:i1])
@@ -71,7 +83,7 @@ def mmi(pgv_cms):
     return intensidad.mmi_observada(None, pgv_cms)
 
 
-def pd_tauc(tr, onset, sens, ventana=3.0):
+def pd_tauc(tr, onset, sens, ventana=3.0, acc=False):
     """Pd (cm), τc (s) y ruido (cm) de los primeros `ventana` s desde el disparo, o None.
 
     La traza debe llegar al menos hasta onset + ventana y empezar 20 s antes del disparo.
@@ -86,6 +98,8 @@ def pd_tauc(tr, onset, sens, ventana=3.0):
     v.data /= sens
     v.taper(0.02, side="left")
     v.filter("highpass", freq=PD_HIGHPASS_HZ, corners=2, zerophase=False)
+    if acc:  # acelerógrafo: primero a velocidad
+        integrar(v, PD_HIGHPASS_HZ)
     vel = v.data.copy()
     u = np.cumsum(vel) / df
     v.data = u

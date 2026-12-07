@@ -33,13 +33,18 @@ HERE = Path(__file__).parent
 TIPOS = ("desp", "vel")  # en orden de preferencia
 
 
-def senal(tr, tipo):
+def senal(tr, tipo, acc=False):
     """Valor absoluto de la señal filtrada (cuentas; en "desp", cuentas·s), solo hacia atrás
-    en el tiempo, como en vivo. tr: traza cruda; no se modifica."""
+    en el tiempo, como en vivo. tr: traza cruda; no se modifica. acc: traza de acelerógrafo,
+    que se integra una vez (cuentas·s, que divididas por su sensibilidad en cuentas por m/s²
+    dan m/s, como las de un sismómetro)."""
     v = tr.copy()
     v.data = v.data.astype(float)
     v.detrend("demean")
     v.taper(0.02, side="left")
+    if acc:
+        v.filter("highpass", freq=config.MAGNITUD_BANDA_DESP_HZ[0], corners=2, zerophase=False)
+        v.data = np.cumsum(v.data) / v.stats.sampling_rate
     nyq = 0.4 * v.stats.sampling_rate
     if tipo == "vel":
         v.filter("bandpass", freqmin=config.BANDPASS[0], freqmax=min(config.BANDPASS[1], nyq),
@@ -52,7 +57,7 @@ def senal(tr, tipo):
     return np.abs(v.data)
 
 
-def medir(tr, onset, ventanas=None):
+def medir(tr, onset, ventanas=None, acc=False):
     """Amplitudes máximas tras el disparo y ruido antes de él, para cada tipo de señal.
 
     Devuelve {"desp": {ventana: máx}, "vel": {...}, "ruido": {"desp": máx, "vel": máx}}.
@@ -63,7 +68,7 @@ def medir(tr, onset, ventanas=None):
     i0 = int(round((onset - tr.stats.starttime) * df))
     out = {"ruido": {}}
     for tipo in TIPOS:
-        a = senal(tr, tipo)
+        a = senal(tr, tipo, acc)
         out["ruido"][tipo] = float(a[max(0, i0 - int(25 * df)):max(1, i0 - int(2 * df))].max())
         out[tipo] = {w: float(a[i0:i0 + int(w * df) + 1].max()) for w in ventanas
                      if i0 < len(a)}
