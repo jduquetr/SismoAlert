@@ -65,3 +65,36 @@ las IP del sistema (403), y el del USGS en la región trae pocos.
 
 Menos del 2 % de los disparos de cada estación cae donde se espera la P de un sismo de
 catálogo: casi todo es ruido, o sismos pequeños que el USGS y el EMSC no traen.
+
+## Intensidad observada en la red del SGC (`observada.py`)
+
+Mientras no haya acceso al SeedLink del SGC, su servicio FDSN (`sismo.sgc.gov.co:8080`) sí
+entrega la señal de parte de la red CM, pero en bloques de 5 minutos: sirve para medir
+**después** lo que de verdad tembló en cada estación y compararlo con lo que previó la alerta.
+
+Con `SISMOALERT_OBSERVADA=1` (o `OBSERVADA_SGC = True` en `config_local.py`), después de cada
+detección con ubicación (la de un catálogo si ya la confirmó, si no la del ubicador):
+
+1. espera a que el SGC pueda tener publicada la ventana del sismo (fin de la S y las ondas
+   superficiales más un bloque de 5 min);
+2. pide en una sola petición la señal de las estaciones CM de `red.json` a menos de
+   `OBSERVADA_MAX_KM` del epicentro;
+3. mide cada estación como `evaluacion/observado.py` (la función `medir_sitio` es la misma):
+   suma vectorial de las horizontales sin la respuesta del sensor, PGA, PGV y MMI de Worden
+   et al. (2012);
+4. guarda el resultado en `det["observada_sgc"]` y lo vuelve a publicar cada vez que el SGC
+   entrega más estaciones, hasta `OBSERVADA_PLAZO_S`.
+
+Una estación cuenta en los máximos solo si su PGV es al menos `OBSERVADA_SNR_MIN` veces la del
+ruido antes de la P. La página muestra la línea "Intensidad observada" en la detección y, al
+seleccionarla, las estaciones como cuadrados con el color de la MMI (escala de ShakeMap).
+
+Ejemplo: M4,6 del 1-dic-2026 a 112 km de profundidad, 130 km al suroeste de Medellín (USGS).
+De 82 estaciones CM a menos de 300 km, 25 tienen datos en el FDSN y 22 lo registran sobre el
+ruido; el máximo es MMI 2,7 en QUBC (50 km, PGA 6,0 cm/s²) y en HEL, MMI 1,0. La medida tarda
+unos 15 s.
+
+**Cobertura del FDSN** (8-dic-2026, ventana de 2 min): de las 182 estaciones CM de `red.json`
+solo **64 entregan datos**; las demás figuran con canales abiertos en el servicio de estaciones
+pero `dataselect` responde 204. En el Valle de Aburrá solo HEL tiene datos (MEDEC no). Es lo que
+habría que pedirle al SGC junto con el acceso al SeedLink.
