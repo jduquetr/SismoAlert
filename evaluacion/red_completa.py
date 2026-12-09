@@ -75,10 +75,10 @@ def _evento(x):
     return e
 
 
-def lote(cat_path, obs_cal_path, salida, semilla=1):
+def lote(cat_path, obs_cal_path, salida, semilla=1, n_muestra=None):
     cat = [_evento(x) for x in json.load(open(cat_path, encoding="utf-8"))]
     obs_cal = json.load(open(obs_cal_path, encoding="utf-8"))
-    hel = config.STATIONS[observado.MEDELLIN][3:5]
+    hel = observado.sitios()[observado.MEDELLIN][3:5]  # HEL, o el sitio principal (p. ej. BOG)
 
     def medida(e):
         o = obs_cal.get(catalogo.clave(e)) or {}
@@ -87,13 +87,15 @@ def lote(cat_path, obs_cal_path, salida, semilla=1):
         return o["mmi"]
 
     def prevista(e):
-        return intensidad.mmi_prevista(e["mag"], catalogo.rhyp(e, *hel))[0]
+        z = e.get("depth") or 10
+        return intensidad.mmi_sitio(observado.MEDELLIN, e["mag"], catalogo.rhyp(e, *hel), z)[0]
 
     medidos = [e for e in cat if medida(e) is not None]
     sentidos = [e for e in medidos if medida(e) >= MMI_SENTIDO]
     dudosos = [e for e in medidos if medida(e) < MMI_SENTIDO and prevista(e) >= MMI_DUDOSO]
     resto = [e for e in medidos if e not in sentidos and e not in dudosos]
-    muestra = random.Random(semilla).sample(resto, min(len(sentidos), len(resto)))
+    n = len(sentidos) if n_muestra is None else n_muestra
+    muestra = random.Random(semilla).sample(resto, min(n, len(resto)))
     sel = sorted(sentidos + dudosos + muestra, key=lambda e: e["time"])
     print(f"{len(cat)} sismos del catálogo, {len(medidos)} medidos en HEL: sentidos {len(sentidos)}, "
           f"no sentidos con MMI prevista ≥ {MMI_DUDOSO:g} {len(dudosos)}, muestra {len(muestra)}",
@@ -111,13 +113,14 @@ def main():
     ap.add_argument("--cat")
     ap.add_argument("--obs-cal")
     ap.add_argument("--salida")
+    ap.add_argument("--muestra", type=int, help="lote: sismos no sentidos al azar (por omisión, tantos como sentidos)")
     ap.add_argument("--solo-velocidad", action="store_true",
                     help="red: solo sismómetros; los acelerógrafos urbanos disparan mucho con ruido")
     args = ap.parse_args()
     if args.paso == "red":
         red_completa(args.salida or str(red.RAIZ / "red-completa.json"), args.solo_velocidad)
     else:
-        lote(args.cat, args.obs_cal, args.salida)
+        lote(args.cat, args.obs_cal, args.salida, n_muestra=args.muestra)
 
 
 if __name__ == "__main__":

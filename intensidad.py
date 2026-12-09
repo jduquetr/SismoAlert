@@ -121,14 +121,21 @@ def mmi_observada(pga, pgv=None):
     return mmi_de_movimiento(pga, "pga")
 
 
+_SITIOS = {}  # calibraciones de intensidad_sitios/ ya leídas (None: no hay)
+
+
 def mmi_sitio(sitio, mag, rhyp_km, prof_km, sigma_mag=0.0):
     """MMI prevista en una estación de la red: la de Medellín (HEL) con la corrección calibrada
-    (mmi_medellin, sin el término de sitio de la ciudad, que no aplica a HEL) y las demás con
+    (mmi_medellin, sin el término de sitio de la ciudad, que no aplica a HEL), las que tienen
+    calibración propia (intensidad_sitios/<estación>.json, p. ej. BOG) con ella y las demás con
     AWW12 sin corregir."""
     if sitio == config.LOCAL_STATION:
         mmi, sigma = mmi_medellin(mag, rhyp_km, prof_km, sigma_mag)
         return mmi - config.INTENSIDAD_SITIO_MEDELLIN, sigma
-    return mmi_prevista(mag, rhyp_km, sigma_mag)
+    cal = _SITIOS.get(sitio)
+    if cal is None and sitio not in _SITIOS:
+        cal = _SITIOS[sitio] = cargar_sitio(sitio)
+    return mmi_ciudad(cal, mag, rhyp_km, prof_km, sigma_mag)
 
 
 def cargar_sitio(codigo):

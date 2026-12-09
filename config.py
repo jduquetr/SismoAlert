@@ -93,7 +93,7 @@ UBICADOR_PISO_CALLADA_OTRA = 0.5
 # esas estaciones: con la red de hoy casi nunca; con la del SGC, el ruido que coincide en
 # estaciones a cientos de kilómetros armaba diez veces más detecciones sin sismo
 COHERENCIA_MAX_CALLADAS = 0.5
-COHERENCIA_MIN_ESPERADAS = 2.0
+COHERENCIA_MIN_ESPERADAS = float("inf") if os.environ.get("SISMOALERT_COHERENCIA") == "0" else 2.0
 # Término de amplitud (magnitud.py): magnitud de cada estación frente a la del sismo, con
 # σ = 0,7 como en el artículo. Apagado: en el registro de la VM bajó poco las falsas (348 a
 # 338) y empeoró la ubicación dentro de la red (mediana 149 a 203 km; ver JAPON.md)
