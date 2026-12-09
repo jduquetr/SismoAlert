@@ -152,6 +152,7 @@
     <span><i class="sw tri" style="background:#15803d"></i>Estación recibiendo datos</span>
     <span><i class="sw tri" style="background:#c62828"></i>Estación disparada</span>
     <span><i class="sw tri" style="background:#9ca3af"></i>Sin datos</span>
+    <span><i class="sw tri" style="background:#a0e6ff;border-color:#111;border-width:1px"></i>Intensidad observada en la red del SGC (color MMI; gris: no sobresale del ruido)</span>
     <span><i class="sw" style="background:#c62828"></i>Epicentro revisado por el SGC</span>
     <span><i class="sw" style="background:#fff;border-color:#d97706;border-style:dashed"></i>Epicentro preliminar u otra agencia</span>
     <span>Círculos: distancia a Medellín</span>
@@ -813,6 +814,7 @@ function mapQuakes(list) {
   list.forEach((d) => {
     const e = epicenter(d);
     const selected = d.id === selectedId;
+    if (selected) mapObservada(d);
     if (!e) {
       // Sin catálogo todavía: dibujar la zona estimada de la detección seleccionada
       const z = selected && sourceZone(d);
@@ -976,6 +978,44 @@ function ciudadesLine(d) {
     (resto.length ? `<br><span class="muted">Más probables:</span> ${resto.map(item).join(" · ")}` : "") + `</div>`;
 }
 
+// Intensidad observada en la red del SGC (det.observada_sgc, observada.py): llega minutos
+// después, cuando el SGC publica la señal; se compara con la prevista para Medellín
+function observadaLine(d) {
+  const o = d.observada_sgc;
+  if (!o) return "";
+  const m = o.maximo, v = o.valle_aburra, prev = d.medellin && d.medellin.mmi;
+  const sobre = `${o.sobre_ruido} de ${o.medidas} estaciones sobre el ruido`;
+  return `<div style="margin-top:8px"><b>Intensidad observada</b> <span class="muted">(red del SGC, ${sobre})</span>: ` +
+    (m ? `máx. MMI ${m.mmi.toFixed(1)} en ${esc(m.estacion)} <span class="muted">(${m.km} km, PGA ${m.pga_cms2.toPrecision(3)} cm/s²)</span>`
+       : "ninguna estación lo registra sobre el ruido") +
+    (v ? ` · Valle de Aburrá MMI ${v.mmi.toFixed(1)} <span class="muted">(${esc(v.estacion)}${prev != null ? `; prevista ${prev}` : ""})</span>` : "") +
+    `</div>`;
+}
+
+// Escala de colores de la MMI de ShakeMap (USGS)
+function mmiColor(mmi) {
+  const escala = [[9.5, "#c80000"], [8.5, "#ff0000"], [7.5, "#ff9100"], [6.5, "#ffc800"], [5.5, "#ffff00"],
+                  [4.5, "#7aff93"], [3.5, "#80ffff"], [2.5, "#a0e6ff"], [1.5, "#bfccff"]];
+  return (escala.find(([u]) => mmi >= u) || [0, "#ffffff"])[1];
+}
+
+// Estaciones del SGC con su intensidad observada, como cuadrados (los triángulos son las
+// estaciones en tiempo real); las que no sobresalen del ruido van en gris
+function mapObservada(d) {
+  const o = d.observada_sgc;
+  if (!o) return;
+  Object.entries(o.estaciones).forEach(([s, v]) => {
+    const color = v.sobre_ruido ? mmiColor(v.mmi) : "#d1d5db";
+    L.marker([v.lat, v.lon], {
+      zIndexOffset: v.sobre_ruido ? 500 : 0,
+      icon: L.divIcon({ className: "", iconSize: [12, 12], iconAnchor: [6, 6],
+        html: `<svg width="12" height="12"><rect x="1" y="1" width="10" height="10" fill="${color}" stroke="#111" stroke-width="1"/></svg>` }),
+    }).addTo(quakeLayer).bindTooltip(
+      `<b>CM.${esc(s)}</b> · ${v.km} km del epicentro<br>MMI ${v.mmi.toFixed(1)} · PGA ${v.pga_cms2.toPrecision(3)} cm/s² · PGV ${v.pgv_cms.toPrecision(3)} cm/s` +
+      `<br>${v.sobre_ruido ? `${v.snr}× el ruido` : "no sobresale del ruido"}${v.saturada ? " · <b>saturada</b>" : ""}`);
+  });
+}
+
 // Estado de la búsqueda en catálogos de una detección sin coincidencias. Las detecciones
 // guardadas antes de que existiera el campo "search" se dan por terminadas tras 35 min.
 function catalogStatus(d) {
@@ -1014,6 +1054,7 @@ function renderDets() {
       <div class="muted">Primer disparo: ${fmtTime(d.first_onset)} · Estaciones: ${esc(sts)}</div>
       ${lejanoLine(d)}
       ${ciudadesLine(d)}
+      ${observadaLine(d)}
       ${d.discarded ? `<div class="muted" style="margin-top:8px"><b>Descartada:</b> ${esc(d.discarded)}</div>` : ""}
       ${cat.length ? `<div class="table-wrap"><table><tr><th>Fuente</th><th>Mag.</th><th>Lugar</th><th>Distancia</th><th>Prioridad</th></tr>${rows}</table></div>`
                    : `<div class="muted" style="margin-top:8px">${catalogStatus(d)}</div>`}
