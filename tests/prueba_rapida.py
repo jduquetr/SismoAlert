@@ -135,6 +135,49 @@ mmi_n, sig_n = prevision._nube(_Nube, [5.0, 5.0], 0.0, 0.3)
 a0 = intensidad.mmi_medellin(5.0, (prevision._km_a_medellin(6.25, -75.0) ** 2 + 900) ** 0.5, 30, 0.3)
 check("la nube de epicentros agranda la sigma", sig_n > a0[1], f"{sig_n:.2f}")
 
+# Intensidad observada en la red del SGC (observada.py): de dónde sale el origen, qué estaciones
+# se piden y qué cuenta como registrado sobre el ruido
+import json as _json  # noqa: E402
+
+import observada  # noqa: E402
+
+det = {"ubicacion": {"lat": 5.4, "lon": -76.3, "depth": 100, "origin": "2026-12-01T15:27:15"},
+       "catalog": {"EMSC": {"id": "e", "time": T("2026-12-01T15:27:17"), "lat": 5.3, "lon": -76.2, "depth": 110}}}
+check("observada: el catálogo manda sobre el ubicador", observada.referencia(det)["fuente"] == "EMSC")
+det["catalog"]["USGS"] = {"id": "u", "time": T("2026-12-01T15:27:16"), "lat": 5.35, "lon": -76.31, "depth": 111}
+check("observada: USGS antes que EMSC", observada.referencia(det)["fuente"] == "USGS")
+check("observada: sin catálogo, el ubicador",
+      observada.referencia({"ubicacion": det["ubicacion"]})["fuente"] == "red")
+check("observada: sin ubicación no se mide", observada.referencia({"stations": {}}) is None)
+ref = observada.referencia(det)
+sitios = observada.estaciones(ref, max_km=200)
+kms = [v["km"] for v in sitios.values()]
+check("observada: solo CM del SGC, cerca y en orden", sitios and kms == sorted(kms) and max(kms) <= 200
+      and all(v["red"] == "CM" and "sgc" in v["fuentes"] for v in sitios.values()), f"{len(sitios)}")
+check("observada: la P llega más tarde a las lejanas",
+      sitios[min(sitios, key=lambda s: sitios[s]["km"])]["tp"] < sitios[max(sitios, key=lambda s: sitios[s]["km"])]["tp"])
+
+
+def _medida(mmi, pgv, ruido_pgv):
+    return {"mmi": mmi, "pga_cms2": pgv * 30, "pgv_cms": pgv, "ruido_mmi": 1.0,
+            "ruido_pga_cms2": ruido_pgv * 30, "ruido_pgv_cms": ruido_pgv, "saturada": False}
+
+
+sit = {"QUBC": dict(km=50, lat=5.7, lon=-76.6), "HEL": dict(km=128, lat=6.19, lon=-75.53),
+       "MED2": dict(km=130, lat=6.25, lon=-75.57), "LEJ": dict(km=290, lat=3.0, lon=-76.5)}
+med = {"QUBC": _medida(2.7, 0.18, 0.0003), "HEL": _medida(1.0, 0.0049, 0.00003),
+       "MED2": _medida(3.5, 0.02, 0.01), "LEJ": _medida(1.0, 0.001, 0.0)}
+r = observada.resumen(med, sit, ref, {"MEDEC"})
+check("observada: lo que no sobresale del ruido no cuenta", not r["estaciones"]["MED2"]["sobre_ruido"]
+      and r["sobre_ruido"] == 2 and r["maximo"]["estacion"] == "QUBC", f"{r['sobre_ruido']}")
+check("observada: sin ruido medido no se juzga", not r["estaciones"]["LEJ"]["sobre_ruido"])
+check("observada: Valle de Aburrá con las de cerca de Medellín",
+      r["valle_aburra"]["estacion"] == "HEL" and r["valle_aburra"]["estaciones"] == 1)
+check("observada: el resumen se puede enviar como JSON",
+      "Infinity" not in _json.dumps(r, default=server.to_json) and r["sin_datos"] == ["MEDEC"])
+check("observada: línea del registro", "Valle de Aburrá MMI 1.0 (HEL), prevista 3.2"
+      in observada.texto("DET", r, {"mmi": 3.2}))
+
 print()
 if failures:
     print(f"{len(failures)} prueba(s) fallaron: {', '.join(failures)}")

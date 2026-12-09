@@ -299,6 +299,21 @@ GDACS_NOTIFY_LEVELS = ("Orange", "Red")
 # False en config_local.py; el mapa la consulta entonces desde el navegador.
 USE_SGC = True
 
+# Intensidad observada en la red del SGC (observada.py): después de cada detección con
+# ubicación se pide al FDSN del SGC la señal de las estaciones CM cercanas y se mide el
+# movimiento del terreno (PGA, PGV y MMI) en cada una. El SGC publica en bloques de 5 min, así
+# que llega minutos después: es para comparar con la previsión, no para alertar. Necesita
+# acceso al SGC (no sirve en Azure: 403). Con SISMOALERT_OBSERVADA=1 se enciende sin tocar
+# config_local.py.
+OBSERVADA_SGC = os.environ.get("SISMOALERT_OBSERVADA") == "1"
+OBSERVADA_MAX_KM = 300          # estaciones a menos de esto del epicentro
+OBSERVADA_MAX_ESTACIONES = 100  # las más cercanas (unas 40 del inventario no tienen datos en el FDSN)
+OBSERVADA_VALLE_KM = 30         # a menos de esto de Medellín cuentan como Valle de Aburrá
+# Una estación cuenta en los máximos si su PGV es al menos esto por la del ruido antes de la P
+OBSERVADA_SNR_MIN = 5.0
+OBSERVADA_REINTENTO_S = 120     # cada cuánto se vuelve a pedir mientras falten estaciones
+OBSERVADA_PLAZO_S = 30 * 60     # desde la detección; después se deja de esperar al SGC
+
 # Feed de archive.sgc.gov.co: trae eventos preliminares, pero bloquea clientes
 # que no son navegador. Mantener apagado hasta tener autorización del SGC.
 USE_SGC_ARCHIVE_FEED = False
