@@ -29,6 +29,7 @@ import store
 import traveltime
 from detector import LEVEL_LABELS, Associator, StationTrigger, simultaneous_artifact
 from emsc import EmscStream
+from observada import Observada
 from seedlink import SeedLinkClient
 from vigilancia import Vigilancia
 
@@ -348,11 +349,18 @@ def search_catalogs(det):
     hub.upsert_detection(det, "update")
 
 
+# Intensidad observada en la red del SGC, minutos después (observada.py)
+observada = (Observada(publicar=lambda det: hub.upsert_detection(det, "update"), nota=hub.note)
+             if config.OBSERVADA_SGC else None)
+
+
 def on_detection(det):
     hub.note(f"DETECCIÓN {det['id']} [{det['level']}]: {det['message']}")
     decisiones.registrar(det, "nueva")
     hub.upsert_detection(det, "detection")
     threading.Thread(target=search_catalogs, args=(det,), daemon=True).start()
+    if observada:
+        observada.lanzar(det)
 
 
 def on_update(det):

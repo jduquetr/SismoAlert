@@ -13,11 +13,10 @@ import json
 import os
 import sys
 
-import numpy as np
 from obspy import UTCDateTime
 
 import config
-import intensidad
+from observada import NIVELES, medir_sitio
 
 from .catalogo import clave, tiempo_p
 from .fuentes import ClienteMixto
@@ -27,7 +26,6 @@ from .fuentes import ClienteMixto
 # BOG aunque no sea parte de la red que se repasa (sus datos se miden aparte, como observación)
 MEDELLIN = os.environ.get("SISMOALERT_SITIO_PRINCIPAL", config.LOCAL_STATION)
 NOMBRE = os.environ.get("SISMOALERT_SITIO_NOMBRE", "Medellín")
-NIVELES = [round(x, 1) for x in np.arange(1.5, 7.01, 0.5)]
 
 
 def sitios():
@@ -51,45 +49,7 @@ def fin_ventana(ev):
 
 
 def _medir_sitio(trs, inv, ev, lat, lon):
-    horiz = [tr for tr in trs if tr.stats.channel[-1] in "NE12"]
-    if len(horiz) < 2:
-        raise ValueError("faltan componentes horizontales")
-    horiz = horiz[:2]
-    saturada = any(np.abs(tr.data).max() > 0.9 * 2 ** 23 for tr in horiz)
-    ini = max(tr.stats.starttime for tr in horiz)
-    fin = min(tr.stats.endtime for tr in horiz)
-    curvas = {}
-    for salida in ("ACC", "VEL"):
-        comp = []
-        for tr in horiz:
-            tr = tr.copy()
-            tr.detrend("demean")
-            tr.taper(0.05)
-            tr.remove_response(inventory=inv, output=salida, pre_filt=(0.05, 0.1, 35, 45),
-                               water_level=60)
-            tr.trim(ini, fin)
-            comp.append(tr.data)
-        n = min(len(c) for c in comp)
-        # Suma vectorial de las dos horizontales, en cm/s² o cm/s
-        curvas[salida] = np.hypot(comp[0][:n], comp[1][:n]) * 100
-    n = min(len(c) for c in curvas.values())
-    t = (ini - ev["time"]) + np.arange(n) / horiz[0].stats.sampling_rate
-    tp = tiempo_p(ev, lat, lon)
-    llega = t >= tp - 5
-    antes = (t > t[0] + 10) & ~llega  # sin el borde del filtro
-    if not antes.any():
-        raise ValueError("no hay señal antes de la P")
-    ruido = float(intensidad.mmi_observada(curvas["ACC"][antes].max(), curvas["VEL"][antes].max()))
-    pga = np.maximum.accumulate(np.where(llega, curvas["ACC"][:n], 0))
-    pgv = np.maximum.accumulate(np.where(llega, curvas["VEL"][:n], 0))
-    mmi = intensidad.mmi_observada(pga, pgv)
-    cruces = {}
-    for u in NIVELES:
-        i = int(np.argmax(mmi >= u))
-        cruces[f"{u:.1f}"] = str(ev["time"] + float(t[i])) if mmi[i] >= u and ruido < u else None
-    return {"mmi": round(float(mmi[-1]), 2), "pga_cms2": round(float(pga[-1]), 4),
-            "pgv_cms": round(float(pgv[-1]), 5), "ruido_mmi": round(ruido, 2),
-            "saturada": bool(saturada), "cruces": cruces}
+    return medir_sitio(trs, inv, ev["time"], tiempo_p(ev, lat, lon))
 
 
 def observar(ev, client, inv):
