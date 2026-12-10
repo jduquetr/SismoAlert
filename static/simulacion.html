@@ -4,11 +4,28 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Simulación de alerta · red SGC</title>
-<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
-<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
-<script src="tiempos.js"></script>
-<script src="tiempos-andes.js"></script>
-<script src="modelo-datos.js"></script>
+<meta name="description" content="Simulación con sismos reales: ¿cuántos segundos de aviso tendrían Medellín y otras ciudades de Colombia si una alerta sísmica usara toda la red del SGC? No es una alerta oficial.">
+<link rel="canonical" href="https://simulacion.jduquetr.com/simulacion">
+<!-- Vista previa del enlace (WhatsApp, X, Telegram…) -->
+<meta property="og:type" content="website">
+<meta property="og:locale" content="es_CO">
+<meta property="og:site_name" content="SismoAlert · simulación">
+<meta property="og:title" content="¿Cuántos segundos de aviso antes de un sismo?">
+<meta property="og:description" content="Simulación con sismos reales y toda la red del SGC: cuánto aviso tendrían Medellín, Bogotá y otras 27 ciudades. No es una alerta oficial.">
+<meta property="og:url" content="https://simulacion.jduquetr.com/simulacion">
+<meta property="og:image" content="https://simulacion.jduquetr.com/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Mapa de Colombia con las ondas de un sismo, las estaciones del SGC y el aviso en las ciudades">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="¿Cuántos segundos de aviso antes de un sismo?">
+<meta name="twitter:description" content="Simulación con sismos reales y toda la red del SGC. No es una alerta oficial.">
+<meta name="twitter:image" content="https://simulacion.jduquetr.com/og.png">
+<meta name="theme-color" content="#f6f5f2">
+<!-- Leaflet 1.9.4 servido desde este dominio: copia del paquete de npm, verificada con su sha512.
+     Sin atributo integrity: la página también se abre como archivo local (file://) y ahí el navegador lo bloquearía. -->
+<link rel="stylesheet" href="vendor/leaflet/leaflet.css">
+<!-- Los scripts (Leaflet y los datos, ~260 KB) se cargan al final del body: la página se ve antes -->
 <style>
   /* Mismos colores y tipografía que la página de alertas (index.html) */
   :root {
@@ -91,7 +108,7 @@
   details.leer-mapa { margin-top: 8px; font-size: 14px; }
   details.leer-mapa summary { cursor: pointer; color: var(--muted); }
   details.leer-mapa p, details.leer-mapa ol { margin: 6px 0; }
-  i.calor { display: inline-block; width: 46px; height: 10px; border-radius: 2px; background: linear-gradient(90deg, #c62828, #eab308, #15803d); opacity: .7; }
+  i.calor { display: inline-block; width: 46px; height: 10px; border-radius: 2px; background: linear-gradient(90deg, #d73027, #fee090, #4575b4); opacity: .8; }
 
   #traza { width: 100%; height: 420px; display: block; background: var(--panel); border: 1px solid var(--line); border-radius: 10px; }
   .legend { display: flex; flex-wrap: wrap; gap: 6px 16px; font-size: 13px; color: var(--muted); margin-top: 8px; }
@@ -123,10 +140,52 @@
   tr.clic { cursor: pointer; }
   tr.clic:hover td { background: var(--bg); }
   .tag-cal { font-size: 10px; padding: 0 4px; border: 1px solid var(--line, #bbb); border-radius: 4px; color: inherit; opacity: .75; }
+
+  /* Aviso de que es una simulación */
+  .aviso-sim { display: flex; gap: 10px; align-items: flex-start; margin: 0 0 14px; padding: 10px 14px; border-radius: 10px;
+               background: #fef3c7; color: #713f12; border: 1px solid #f59e0b; font-size: 14px; }
+  .aviso-sim b { font-weight: 700; }
+  @media (prefers-color-scheme: dark) { .aviso-sim { background: #3a2a06; color: #fde68a; border-color: #b45309; } }
+  /* Resultado en una frase */
+  .resumen { margin-top: 14px; padding: 14px 16px; border-radius: 10px; background: var(--panel); border: 1px solid var(--line);
+             border-left: 6px solid var(--off); font-size: 17px; line-height: 1.4; }
+  .resumen.bien { border-left-color: var(--ok); } .resumen.mal { border-left-color: var(--alta); } .resumen.nada { border-left-color: var(--off); }
+  .resumen .big { font: 700 22px/1.2 system-ui, sans-serif; }
+  .resumen .muted { display: block; margin-top: 4px; }
+  .resumen-acciones { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+  .resumen-acciones button { font-size: 14px; padding: 6px 12px; }
+  /* Opciones avanzadas plegadas */
+  details.avanzadas { border-top: 1px solid var(--line); padding-top: 10px; }
+  details.avanzadas > summary { font-size: 14px; }
+  details.avanzadas[open] > summary { margin-bottom: 12px; }
+  details.avanzadas .row + .row { margin-top: 12px; }
+  details.bloque > summary { font-size: 14px; padding: 4px 0; }
+  /* Marcas que no dependen solo del color */
+  .sim-ok::before { content: "✓ "; } .sim-no::before { content: "✗ "; } .sim-falsa::before { content: "! "; }
+  .solo-movil { display: none; }
+  @media (max-width: 600px) {
+    .no-movil { display: none; } .solo-movil { display: inline; }
+    .aviso-sim { font-size: 13px; padding: 8px 12px; }
+    main { padding: 12px 10px 40px; }
+    h1 { font-size: 18px; }
+    .controls { padding: 12px; }
+    .row > label.k, .row > span.k { min-width: 0; width: 100%; }
+    #buscar, #buscar-sitio, #evento, #sitio { width: 100%; }
+    #resultados { left: 0; }
+    .resumen { font-size: 15px; } .resumen .big { font-size: 19px; }
+    .legend { font-size: 12px; }
+    .seg button { padding: 6px 9px; font-size: 13px; }
+  }
 </style>
 </head>
 <body>
 <main>
+  <div class="aviso-sim" role="note">
+    <span aria-hidden="true">⚠️</span>
+    <div><b>Esto es una simulación, no una alerta.</b> Repite sismos que ya pasaron para estimar cuánto aviso habría.
+      <span class="no-movil">No es un servicio del Servicio Geológico Colombiano (SGC) ni de ninguna entidad oficial, y no avisa de sismos que estén ocurriendo.</span>
+      <span class="solo-movil">No es del SGC ni de ninguna entidad oficial.</span></div>
+  </div>
   <header>
     <div>
       <h1>Simulación de la alerta con toda la red del SGC</h1>
@@ -134,6 +193,15 @@
     </div>
     <a href="/" class="muted" id="vivo" hidden>← Alertas en vivo</a>
   </header>
+
+  <div class="resumen nada" id="resumen" aria-live="polite">
+    <div class="big" id="resumen-t">Cargando la simulación…</div>
+    <span class="muted" id="resumen-d"></span>
+    <div class="resumen-acciones">
+      <button class="primary" id="resumen-play">▶ Ver cómo pasa</button>
+      <button id="copiar" title="Copia un enlace con este sismo, este sitio y estas opciones">🔗 Copiar enlace a este caso</button>
+    </div>
+  </div>
 
   <section class="controls" aria-label="Opciones de la simulación">
     <div class="row">
@@ -159,6 +227,17 @@
       <button id="marcar" title="Haz clic en el mapa para poner el sitio">📍 Marcar en el mapa</button>
       <div id="resultados" hidden></div>
     </div>
+    <div class="row player">
+      <button id="play" class="primary">▶ Simular</button>
+      <button id="reiniciar" title="Volver al origen">↺</button>
+      <div class="seg" id="vel" aria-label="Velocidad">
+        <button data-v="1">1×</button><button data-v="2">2×</button><button data-v="5">5×</button><button data-v="10">10×</button>
+      </div>
+      <input type="range" id="tiempo" min="0" max="100" step="0.1" value="0" aria-label="Tiempo desde el origen">
+      <span id="treloj">+0,0 s</span>
+    </div>
+    <details class="avanzadas" id="avanzadas">
+    <summary>Opciones avanzadas: red de estaciones, retraso de los datos y cómo se ubica el sismo · <span id="avanzadas-res"></span></summary>
     <div class="row">
       <span class="k">Red</span>
       <div class="seg" id="red">
@@ -180,20 +259,14 @@
       </div>
       <span class="muted" id="vista-nota"></span>
     </div>
-    <div class="row player">
-      <button id="play" class="primary">▶ Simular</button>
-      <button id="reiniciar" title="Volver al origen">↺</button>
-      <div class="seg" id="vel">
-        <button data-v="1">1×</button><button data-v="2">2×</button><button data-v="5">5×</button><button data-v="10">10×</button>
-      </div>
-      <input type="range" id="tiempo" min="0" max="100" step="0.1" value="0" aria-label="Tiempo desde el origen">
-      <span id="treloj">+0,0 s</span>
-    </div>
+    </details>
   </section>
 
   <div class="grid">
     <div>
       <div id="map"></div>
+      <details class="bloque" id="leyenda">
+        <summary>Leyenda del mapa</summary>
       <div class="legend">
         <span><svg width="14" height="14" viewBox="0 0 20 20"><polygon points="10,2 19,18 1,18" fill="#9ca3af" stroke="#fff" stroke-width="1.5"/></svg>Esperando la onda</span>
         <span><svg width="14" height="14" viewBox="0 0 20 20"><polygon points="10,2 19,18 1,18" fill="#eab308" stroke="#111" stroke-width="1.5"/></svg>La onda P llegó a la estación</span>
@@ -203,18 +276,20 @@
         <span><i class="ring" style="border-color:var(--p)"></i>Onda P</span>
         <span><i class="ring" style="border-color:var(--s)"></i>Onda S</span>
         <span><i class="ring" style="border-color:#15803d;background:#15803d55"></i>Ciudad alertada: cuenta de los segundos que faltan para la sacudida (onda S)</span>
-        <span><i class="ring" style="border-color:#15803d;background:#15803d"></i>La onda S llegó y la ciudad sacude; tuvo aviso</span>
-        <span><i class="ring" style="border-color:#c62828;background:#c6282855"></i>La onda S llegó y la ciudad sacude sin aviso (alerta tarde o sin alerta)</span>
-        <span><i class="ring" style="border-color:#d97706;background:#d9770655"></i>Alerta donde no se siente</span>
+        <span><i class="ring" style="border-color:#15803d;background:#15803d"></i><span class="sim-ok">La onda S llegó y la ciudad sacude; tuvo aviso (borde continuo)</span></span>
+        <span><i class="ring" style="border-color:#c62828;background:#c6282855;border-style:dotted"></i><span class="sim-no">La ciudad sacude sin aviso: alerta tarde o sin alerta (borde punteado)</span></span>
+        <span><i class="ring" style="border-color:#d97706;background:#d9770655;border-style:dotted"></i><span class="sim-falsa">Alerta donde no se siente</span></span>
         <span><i class="ring" style="border-color:#c62828;border-style:dashed"></i>Zona sin aviso con el epicentro y la magnitud del catálogo</span>
         <span><i class="ring" style="border-color:#7c3aed;border-width:2px"></i>Epicentro y magnitud según el sistema (pasada típica)</span>
-        <span><i class="calor"></i>Probabilidad de que la alerta llegue antes de la sacudida (onda S): rojo casi nunca (0 %), amarillo la mitad de las veces, verde casi siempre (100 %). Solo donde el sismo sacude (MMI ≥ 2); sin color: no se siente, no hace falta alerta</span>
+        <span><i class="calor"></i>Probabilidad de que la alerta llegue antes de la sacudida (onda S): rojo casi nunca (0 %), amarillo la mitad de las veces, azul casi siempre (100 %). Toca el mapa para ver el porcentaje. Solo donde el sismo sacude; sin color: no se siente, no hace falta alerta</span>
       </div>
+      </details>
       <details class="leer-mapa">
         <summary>¿Cómo leer los colores del mapa?</summary>
         <p>Cada punto coloreado es un lugar donde el sismo sí se va a sentir (intensidad MMI ≥ <span class="umbral-mmi"></span> con el epicentro y la magnitud del catálogo).
           El color dice en qué porcentaje de las repeticiones la alerta le llega <b>antes</b> de la sacudida fuerte (onda S):
-          <span class="neg">rojo</span>, casi nunca; <span style="color:#d97706">amarillo</span>, la mitad de las veces; <span class="pos">verde</span>, casi siempre.</p>
+          <span class="neg">rojo</span>, casi nunca; <span style="color:#b45309">amarillo</span>, la mitad de las veces; <span style="color:var(--baja)">azul</span>, casi siempre.
+          La escala va de rojo a azul (y no a verde) para que se distinga también con daltonismo; al tocar un punto del mapa aparece el porcentaje.</p>
         <p>Un lugar sale rojo por dos razones:</p>
         <ol>
           <li><b>Está muy cerca del epicentro</b>: la sacudida llega antes de que las estaciones alcancen a confirmar el sismo. Es la zona sin aviso de siempre
@@ -222,7 +297,7 @@
           <li><b>Solo con “Como las vería el sistema”</b>: en los primeros segundos el sistema ve el sismo más pequeño de lo que es (la magnitud se satura) o lo ubica
             en otro lugar, no prevé sacudida en ese sitio y no lo alerta a tiempo, aunque esté lejos.</li>
         </ol>
-        <p><b>Para comparar</b>: alterna entre “Del catálogo” y “Como las vería el sistema”. Si la mancha roja crece o aparecen zonas amarillas fuera del círculo punteado,
+        <p><b>Para comparar</b>: alterna entre “Del catálogo” y “Como las vería el sistema” (en las opciones avanzadas). Si la mancha roja crece o aparecen zonas amarillas fuera del círculo punteado,
           ese es el aviso que se pierde por los errores reales de ubicación y magnitud.</p>
       </details>
     </div>
@@ -250,13 +325,16 @@
   <h2>Aviso en las ciudades principales · toca una para simularla</h2>
   <div class="card table-wrap">
     <table id="ciudades"></table>
+    <details class="bloque" style="margin-top:6px"><summary>Cómo leer esta tabla</summary>
     <div class="muted" style="margin-top:6px">Con la red y el retraso elegidos. Cada ciudad tiene su propia hora de alerta: si hay una estación a menos de
       <span class="radio-local"></span> km, bastan 2 estaciones para confirmar. Aviso = llegada de la onda S − hora de la alerta; negativo: la alerta sale después.
       Intensidad: la media y, entre paréntesis, la banda donde cae en 8 de cada 10 casos. Las ciudades con una etiqueta (HEL, BOG…) tienen la ecuación
       calibrada con lo que midió esa estación del SGC en cientos de sismos; en las demás se usa la ecuación sin corregir, con su dispersión publicada.
       El rango sale de <span class="n-sorteos"></span> sorteos, o de las pasadas del sistema (ver “Cómo funciona”): en el 10 % de ellos el aviso fue menor que el primer número y en el 10 % mayor que el último;
       “sin alerta” cuenta como sin aviso. “Aviso a tiempo” solo cuenta en las ciudades que sacuden (MMI ≥ <span class="umbral-mmi"></span> con el catálogo); en las demás,
-      cuántas veces les llega una alerta falsa. El mapa y la animación muestran el escenario típico.</div>
+      cuántas veces les llega una alerta falsa. El mapa y la animación muestran el escenario típico.
+      ✓ aviso a tiempo · ✗ sin aviso · ! alerta donde no se siente.</div>
+    </details>
   </div>
 
   <h2>Señal en las estaciones más cercanas al sismo (sintética)</h2>
@@ -280,7 +358,7 @@
 
   <h2>Cómo funciona</h2>
   <div class="card">
-    <details open>
+    <details>
       <summary>Qué simula y con qué supuestos</summary>
       <ul>
         <li><b>El sismo es real</b>: epicentro, profundidad y magnitud del catálogo revisado del SGC. Los de Panamá que el SGC no publica
@@ -318,6 +396,9 @@
     </details>
   </div>
 </main>
+<script src="vendor/leaflet/leaflet.js"></script>
+<script src="tiempos-andes.js"></script>
+<script src="modelo-datos.js"></script>
 <script>
 const $ = (s) => document.querySelector(s);
 const M = MODELO, CAL = M.calibracion, SUP = M.supuestos;
@@ -345,8 +426,8 @@ const CIUDADES = [
 
 // ------------------------------------------------- tiempos de viaje (copiado de index.html)
 // Las ondas viajan con el modelo regional de los Andes de Colombia (el 1D del SGC,
-// tools/tabla_tiempos_andes.py). Si no carga, con IASP91, el de la alerta en vivo.
-const TT = typeof TIEMPOS_ANDES !== "undefined" ? TIEMPOS_ANDES : TIEMPOS;
+// tools/tabla_tiempos_andes.py); la alerta en vivo usa IASP91 (tiempos.js).
+const TT = TIEMPOS_ANDES;
 function tiempoTabla(fila, d, h) {
   const D = TT.distancias_km, Z = TT.profundidades_km;
   const z = Math.min(Math.max(h || 0, Z[0]), Z[Z.length - 1]);
@@ -610,7 +691,21 @@ const fmtRangoSi = (r) => r.sacude ? fmtRango(r) : `<span class="muted">—</spa
 const LS = "sismo-sim-opciones";
 let op = { red: "completa", ret: "directo", vista: "catalogo", vel: 5, magmin: 4, sitio: { nombre: "Medellín", lat: MEDELLIN[0], lon: MEDELLIN[1] } };
 try { Object.assign(op, JSON.parse(localStorage.getItem(LS)) || {}); } catch (e) { /* sin almacenamiento */ }
-const guardar = () => { try { localStorage.setItem(LS, JSON.stringify(op)); } catch (e) { /* sin almacenamiento */ } };
+// Enlace compartido: #sismo|lat,lon|nombre|red.retraso.vista (las partes finales son opcionales,
+// así siguen sirviendo los enlaces viejos #sismo y #sismo|lat,lon|nombre). Manda sobre lo guardado.
+const ENLACE = (() => {
+  const [id, pos, nom, opc] = location.hash.slice(1).split("|");
+  if (pos) {
+    const [la, lo] = pos.split(",").map(Number);
+    if (isFinite(la) && isFinite(lo)) op.sitio = { nombre: nom ? decodeURIComponent(nom) : "Sitio compartido", lat: la, lon: lo };
+  }
+  const [r, rt, v] = (opc || "").split(".");
+  if (["actual", "tel", "completa"].includes(r)) op.red = r;
+  if (["publico", "directo"].includes(rt)) op.ret = rt;
+  if (["catalogo", "sistema"].includes(v)) op.vista = v;
+  return { id };
+})();
+const guardar = () => { try { localStorage.setItem(LS, JSON.stringify(op)); } catch (e) { /* sin almacenamiento */ } actualizarHash(); };
 let ev = null, sim = null, ciudades = [], t = 0, fin = 60, jugando = false, ultimo = 0, alertado = false;
 
 const porId = Object.fromEntries(M.sismos.map((s) => [s.id, s]));
@@ -675,8 +770,11 @@ function dibujarCalor() {
   const red = M.estaciones.filter((e) => enRed(e, op.red));
   const cv = document.createElement("canvas"); cv.width = nJ; cv.height = nI;
   const cx = cv.getContext("2d"), img = cx.createImageData(nJ, nI);
-  const color = (p) => p < 0.5 ? [198 + (234 - 198) * 2 * p, 40 + (179 - 40) * 2 * p, 40 - 32 * 2 * p]
-                                : [234 - (234 - 21) * (2 * p - 1), 179 - (179 - 128) * (2 * p - 1), 8 + (61 - 8) * (2 * p - 1)];
+  // Rojo → amarillo → azul (RdYlBu): se distingue con daltonismo, a diferencia de rojo → verde
+  const A = [215, 48, 39], B = [254, 224, 144], C = [69, 117, 180];
+  const mezcla = (x, y, f) => x.map((v, k) => v + (y[k] - v) * f);
+  const color = (p) => p < 0.5 ? mezcla(A, B, 2 * p) : mezcla(B, C, 2 * p - 1);
+  const probs = new Float32Array(nI * nJ).fill(NaN);
   for (let i = 0; i < nI; i++) {
     const lat = lat1 - (i + 0.5) * paso;
     for (let j = 0; j < nJ; j++) {
@@ -694,19 +792,42 @@ function dibujarCalor() {
         n = mc.lista.length;
         if (al) al.forEach((a) => { if (a < tS) ok++; });
       }
-      const [R, G, B] = color(ok / n), k = 4 * (i * nJ + j);
-      img.data[k] = R; img.data[k + 1] = G; img.data[k + 2] = B; img.data[k + 3] = 255;
+      const [R, G, Bl] = color(ok / n), k = 4 * (i * nJ + j);
+      probs[i * nJ + j] = ok / n;
+      img.data[k] = R; img.data[k + 1] = G; img.data[k + 2] = Bl; img.data[k + 3] = 255;
     }
   }
   cx.putImageData(img, 0, 0);
-  const c = { url: cv.toDataURL(), limites: [[lat1 - nI * paso, lon0], [lat1, lon0 + nJ * paso]] };
+  const c = { url: cv.toDataURL(), limites: [[lat1 - nI * paso, lon0], [lat1, lon0 + nJ * paso]], probs, nI, nJ, lat1, lon0, paso };
   cacheCalor.set(clave, c);
   capaCalor = L.imageOverlay(c.url, c.limites, { opacity: 0.4, interactive: false }).addTo(map);
   capaCalor.bringToBack();
 }
+// Al tocar el mapa: el porcentaje del mapa de calor en ese punto (el color no basta para todos)
+function probEnPunto(ll) {
+  const c = sim && cacheCalor.get(`${sim.ev.id}|${op.red}|${op.ret}|${pasadasDe(sim.ev) ? "sistema" : "catalogo"}`);
+  if (!c) return;
+  const i = Math.floor((c.lat1 - ll.lat) / c.paso), j = Math.floor((ll.lng - c.lon0) / c.paso);
+  const p = i >= 0 && i < c.nI && j >= 0 && j < c.nJ ? c.probs[i * c.nJ + j] : NaN;
+  const txt = isNaN(p) ? "Aquí el sismo apenas se siente: no hace falta alerta."
+    : `Aquí la alerta llega antes de la sacudida en <b>${Math.round(p * 100)} %</b> de las repeticiones.`;
+  L.popup({ maxWidth: 240 }).setLatLng(ll).setContent(txt).openOn(map);
+}
 const marcasCiudad = [], pulsosCiudad = [];
 function initMap() {
   map = L.map("map", { zoomSnap: 0.5 }).setView([6.0, -75.0], 6);
+  // En pantallas táctiles el mapa no se arrastra con un dedo hasta tocarlo: así deslizar la página
+  // por encima del mapa no lo mueve sin querer (pellizcar para hacer zoom funciona siempre)
+  if (L.Browser.mobile) {
+    map.dragging.disable();
+    const Pista = L.Control.extend({ onAdd() {
+      const div = L.DomUtil.create("div", "map-clock map-pista");
+      div.innerHTML = `<div class="sub">Toca el mapa para moverlo</div>`;
+      return div;
+    } });
+    const pista = new Pista({ position: "bottomleft" }).addTo(map);
+    map.once("click", () => { map.dragging.enable(); pista.remove(); });
+  }
   const oscuro = matchMedia("(prefers-color-scheme: dark)").matches;
   // Fondo gris de Esri (claro u oscuro según el tema): no compite con las estaciones
   L.tileLayer(`https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_${oscuro ? "Dark" : "Light"}_Gray_Base/MapServer/tile/{z}/{y}/{x}`, {
@@ -732,7 +853,11 @@ function initMap() {
       .bindTooltip(e.c, { direction: "top", offset: [0, -6] });
   });
   map.on("click", (e) => {
-    if (!eligiendo) return;
+    if (!eligiendo) {
+      // un clic en una ciudad o estación también llega aquí: ahí no hace falta el porcentaje
+      if (!e.originalEvent?.target?.closest?.(".leaflet-interactive")) probEnPunto(e.latlng);
+      return;
+    }
     modoMarcar(false);
     const s = { nombre: `Punto ${num(e.latlng.lat, 3)}, ${num(e.latlng.lng, 3)}`, lat: e.latlng.lat, lon: e.latlng.lng };
     ponerSitio(s);
@@ -789,7 +914,8 @@ function dibujarSismo(encuadrar) {
   objS = L.circleMarker(p, { radius: 18, color: css("--s"), weight: 3, fill: false, interactive: false });
   if (encuadrar) {
     const dentro = sim.sts.filter((s) => s.dispara).slice(0, 6).map((s) => [s.lat, s.lon]);
-    map.fitBounds(L.latLngBounds([[e.lat, e.lon], p, ...dentro]).pad(0.25), { maxZoom: 8 });
+    // en pantalla angosta, más margen: el sitio y su etiqueta no quedan pegados al borde
+    map.fitBounds(L.latLngBounds([[e.lat, e.lon], p, ...dentro]).pad(innerWidth < 600 ? 0.4 : 0.25), { maxZoom: 8 });
   }
   M.estaciones.forEach((st) => {
     const s = sim.sts.find((x) => x.c === st.c);
@@ -854,14 +980,14 @@ function pintarCiudades() {
     if (llego && sacude) {
       const bien = conAlerta && aviso > 0;
       color = bien ? "#15803d" : "#c62828"; clase = bien ? "pos" : "neg";
-      etiqueta = `sacude · ${bien ? `tuvo ${Math.round(aviso)} s` : conAlerta ? "alerta tarde" : "sin alerta"}`;
+      etiqueta = `${bien ? "✓" : "✗"} sacude · ${bien ? `tuvo ${Math.round(aviso)} s` : conAlerta ? "alerta tarde" : "sin alerta"}`;
       txt = `${c.nombre}: la sacudida (onda S) llegó a los ${num(tS)} s, intensidad ${num(c.obj.mmi)}. ${bien ? `Tuvo ${num(aviso)} s de aviso.` : conAlerta ? `La alerta salió ${num(-aviso)} s después.` : "No recibió alerta."}`;
     } else if (llego) {
       txt = `${c.nombre}: la onda S llegó a los ${num(tS)} s, pero aquí no se siente (intensidad ${num(c.obj.mmi)})${conAlerta && t >= c.alerta ? "; recibió una alerta que no hacía falta" : ""}`;
-      if (conAlerta && t >= c.alerta) { color = "#d97706"; clase = "falsa"; etiqueta = "alerta sin sacudida"; }
+      if (conAlerta && t >= c.alerta) { color = "#d97706"; clase = "falsa"; etiqueta = "! alerta sin sacudida"; }
     } else if (conAlerta && t >= c.alerta) {
       color = sacude ? "#15803d" : "#d97706"; clase = sacude ? "pos" : "falsa";
-      etiqueta = sacude ? `S en ${Math.ceil(tS - t)} s` : "alerta sin sacudida";
+      etiqueta = sacude ? `S en ${Math.ceil(tS - t)} s` : "! alerta sin sacudida";
       txt = `${c.nombre}: alertada; la sacudida (onda S) llega en ${num(tS - t)} s${sacude ? ` con intensidad ${num(c.obj.mmi)}` : ", pero aquí no se sentirá"}`;
     }
     // pulso de llegada de la onda S (solo donde se siente)
@@ -873,7 +999,8 @@ function pintarCiudades() {
     const k = color + relleno + etiqueta;
     if (m._k === k) return;
     m._k = k;
-    m.setStyle({ color, fillColor: color, fillOpacity: relleno });
+    // borde punteado cuando sale mal (sin aviso o alerta de más): se ve sin distinguir colores
+    m.setStyle({ color, fillColor: color, fillOpacity: relleno, dashArray: clase === "neg" || clase === "falsa" ? "2 3" : null });
     m.unbindTooltip();
     if (etiqueta) m.bindTooltip(`<span class="aviso-label ${clase}">${etiqueta}</span>`, { permanent: true, direction: "right", offset: [5, 0], className: `aviso-label ${clase}` });
     else m.bindTooltip(txt, { direction: "top", offset: [0, -4] });
@@ -1119,7 +1246,7 @@ async function buscarSitio(q) {
 function actualizarHash() {
   if (!ev) return;
   const s = op.sitio;
-  const h = `${ev.id}|${s.lat.toFixed(4)},${s.lon.toFixed(4)}|${encodeURIComponent(s.nombre)}`;
+  const h = `${ev.id}|${s.lat.toFixed(4)},${s.lon.toFixed(4)}|${encodeURIComponent(s.nombre)}|${op.red}.${op.ret}.${op.vista}`;
   try { history.replaceState(null, "", "#" + h); } catch (err) { /* archivo local */ }
 }
 
@@ -1150,7 +1277,39 @@ function recalcular(desdeCero, soloSitio) {
   fin = Math.ceil(Math.max(sim.obj.tS + 10, isFinite(sim.alerta) ? sim.alerta + 10 : 0, Math.min(ultimaP, sim.obj.tS + 60)) / 5) * 5;
   $("#tiempo").max = fin;
   if (desdeCero) t = 0; else t = Math.min(t, fin);
-  dibujarSismo(desdeCero && !soloSitio); ficha(); comparar(); tablaCiudades(); prepararTrazas(); pintar();
+  dibujarSismo(desdeCero && !soloSitio); ficha(); comparar(); tablaCiudades(); prepararTrazas(); pintar(); resumen();
+}
+
+// El resultado en una frase, arriba de todo
+const NOM_RED = { actual: "la red actual de SismoAlert", tel: "las estaciones del SGC en tiempo real", completa: "toda la red del SGC" };
+const NOM_RET = { publico: "el retraso de datos de hoy", directo: "conexión directa a la red" };
+function resumen() {
+  const mc = sim.mc, e = sim.ev, nom = op.sitio.nombre, box = $("#resumen");
+  const sismo = `Sismo de M${num(e.m)} · ${e.lugar} · ${fmtFecha(e.t)}, a ${Math.round(sim.obj.d)} km de ${nom}.`;
+  const supuesto = `Con ${NOM_RED[op.red]}, ${NOM_RET[op.ret]}${op.vista === "sistema" ? " y la ubicación y magnitud como las vería el sistema" : ""}.`;
+  let cls, tit, det;
+  if (!mc.sacude) {
+    cls = "nada";
+    tit = `En ${nom} este sismo apenas se sentiría: no hace falta alerta`;
+    det = `Intensidad prevista ${num(sim.obj.mmi)} (MMI). ${mc.probAlerta > 0 ? `Saldría una alerta innecesaria en ${Math.round(mc.probAlerta * 100)} % de las repeticiones.` : "No se alertaría."}`;
+  } else if (isFinite(mc.s50) && mc.s50 > 0) {
+    cls = "bien";
+    tit = `${nom} tendría ${Math.round(mc.s50)} s de aviso antes de la sacudida`;
+    det = `En 8 de cada 10 repeticiones, ${isFinite(mc.s10) ? `entre ${sgn(mc.s10, 0)} y ${sgn(mc.s90, 0)} s` : `hasta ${sgn(mc.s90, 0)} s, y a veces sin alerta`}. La alerta llega a tiempo en ${Math.round(mc.probAviso * 100)} % de todas las repeticiones.`;
+  } else if (isFinite(mc.s50)) {
+    cls = "mal";
+    tit = `En ${nom} la alerta llegaría ${Math.round(-mc.s50)} s tarde: sin aviso`;
+    det = `La sacudida (onda S) llega antes que la alerta. Aviso a tiempo solo en ${Math.round(mc.probAviso * 100)} % de las repeticiones.`;
+  } else {
+    cls = "mal";
+    tit = `${nom} no recibiría alerta a tiempo`;
+    det = `En la mayoría de las repeticiones no sale alerta para ${nom}; aviso a tiempo en ${Math.round(mc.probAviso * 100)} %.`;
+  }
+  box.className = "resumen " + cls;
+  $("#resumen-t").textContent = (cls === "bien" ? "✓ " : cls === "mal" ? "✗ " : "") + tit;
+  $("#resumen-d").textContent = `${det} ${sismo} ${supuesto}`;
+  const red = $(`#red button[data-v="${op.red}"]`), ret = $(`#retraso button[data-v="${op.ret}"]`), vis = $(`#vista button[data-v="${op.vista}"]`);
+  $("#avanzadas-res").textContent = `ahora: ${red.textContent.trim()} · ${ret.textContent.trim()} · ${vis.textContent.trim()}`;
 }
 async function elegir(id) {
   if (!porId[id]) return;
@@ -1217,6 +1376,15 @@ document.addEventListener("click", (e) => { if (!e.target.closest(".sitio-row"))
 $("#marcar").onclick = () => modoMarcar(!eligiendo);
 document.addEventListener("keydown", (e) => { if (e.key === "Escape" && eligiendo) modoMarcar(false); });
 $("#play").onclick = () => (jugando ? pausar() : jugar());
+$("#resumen-play").onclick = () => { $("#map").scrollIntoView({ behavior: "smooth", block: "center" }); t = 0; jugar(); };
+$("#copiar").onclick = async () => {
+  const b = $("#copiar"), antes = "🔗 Copiar enlace a este caso";
+  actualizarHash();
+  try { await navigator.clipboard.writeText(location.href); b.textContent = "✓ Enlace copiado"; }
+  catch (e) { b.textContent = "Copia la dirección de la barra del navegador"; }
+  setTimeout(() => { b.textContent = antes; }, 2500);
+};
+if (innerWidth > 900) $("#leyenda").open = true;
 $("#reiniciar").onclick = () => { pausar(); t = 0; pintar(); pausar(); };
 $("#tiempo").oninput = () => { t = Number($("#tiempo").value); pintar(); if (!jugando) pausar(); };
 window.addEventListener("resize", () => sim && trazas());
@@ -1227,16 +1395,11 @@ if (location.protocol.startsWith("http")) {
   fetch("/state", { method: "HEAD" }).then((r) => { if (r.ok) $("#vivo").hidden = false; }).catch(() => {});
 }
 initMap();
-// Enlace compartido: #sismo|lat,lon|nombre (o solo #sismo, como antes)
-const [hId, hPos, hNom] = location.hash.slice(1).split("|");
-if (hPos) {
-  const [la, lo] = hPos.split(",").map(Number);
-  if (isFinite(la) && isFinite(lo)) op.sitio = { nombre: hNom ? decodeURIComponent(hNom) : "Sitio compartido", lat: la, lon: lo };
-}
 llenarCiudades(); dibujarSitio();
 document.querySelectorAll(".nom-sitio").forEach((el) => { el.textContent = op.sitio.nombre; });
 destacados();
-const inicial = porId[hId] || M.sismos.reduce((a, b) => (b.m > a.m ? b : a));
+// Sin enlace, arranca con el sismo más grande ya cargado y su resultado en una frase
+const inicial = porId[ENLACE.id] || M.sismos.reduce((a, b) => (b.m > a.m ? b : a));
 elegir(inicial.id);
 </script>
 </body>

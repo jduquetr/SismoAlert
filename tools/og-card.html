@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="es"><head><meta charset="utf-8">
+<style>
+  html, body { margin: 0; width: 1200px; height: 630px; overflow: hidden; }
+  body { background: #f6f5f2; color: #1d1d1b; font-family: "Segoe UI", system-ui, sans-serif; display: grid; grid-template-columns: 640px 560px; }
+  .txt { padding: 64px 0 0 64px; }
+  .tag { display: inline-block; font: 600 20px "Segoe UI", sans-serif; letter-spacing: .08em; text-transform: uppercase; color: #6b6a66; }
+  h1 { font-size: 60px; line-height: 1.05; margin: 20px 0 22px; font-weight: 800; }
+  h1 span { color: #c62828; }
+  p { font-size: 27px; line-height: 1.35; margin: 0; color: #3f3f3b; }
+  .pie { position: absolute; left: 64px; bottom: 44px; font-size: 22px; color: #6b6a66; }
+  .pie b { color: #1d1d1b; }
+  .sim { position: absolute; left: 64px; bottom: 92px; font: 700 20px "Segoe UI", sans-serif; color: #713f12; background: #fef3c7;
+         border: 2px solid #f59e0b; border-radius: 10px; padding: 8px 14px; }
+  svg { display: block; }
+</style></head>
+<body>
+  <div class="txt">
+    <div class="tag">Simulación con sismos reales</div>
+    <h1>¿Cuántos segundos de <span>aviso</span> antes de un sismo?</h1>
+    <p>Lo que tendrían Medellín, Bogotá y otras 27 ciudades si la alerta usara toda la red de estaciones del SGC.</p>
+  </div>
+  <div class="sim">⚠ Simulación · no es una alerta oficial</div>
+  <div class="pie"><b>simulacion.jduquetr.com</b></div>
+  <svg width="560" height="630" viewBox="0 0 560 630">
+    <rect width="560" height="630" fill="#e9e7e1"/>
+    <!-- Epicentro y frentes de onda -->
+    <g transform="translate(190 300)">
+      <circle r="300" fill="none" stroke="#2563eb" stroke-width="3" opacity=".35"/>
+      <circle r="215" fill="none" stroke="#2563eb" stroke-width="4" opacity=".7"/>
+      <circle r="125" fill="none" stroke="#dc2626" stroke-width="5"/>
+      <circle r="14" fill="#c62828" stroke="#fff" stroke-width="4"/>
+    </g>
+    <!-- Estaciones -->
+    <g stroke="#111" stroke-width="2">
+      <polygon points="250,190 262,212 238,212" fill="#e11d48"/>
+      <polygon points="120,230 132,252 108,252" fill="#e11d48"/>
+      <polygon points="300,350 312,372 288,372" fill="#e11d48"/>
+      <polygon points="170,420 182,442 158,442" fill="#eab308"/>
+      <polygon points="360,250 372,272 348,272" fill="#eab308"/>
+      <polygon points="80,380 92,402 68,402" fill="#eab308"/>
+    </g>
+    <g fill="#9ca3af" stroke="#fff" stroke-width="2">
+      <polygon points="470,170 482,192 458,192"/><polygon points="500,430 512,452 488,452"/>
+      <polygon points="430,560 442,582 418,582"/><polygon points="90,560 102,582 78,582"/>
+    </g>
+    <!-- Ciudad alertada con cuenta regresiva -->
+    <circle cx="455" cy="330" r="13" fill="#15803d" stroke="#15803d" stroke-width="3" fill-opacity=".35"/>
+    <rect x="300" y="276" width="236" height="40" rx="8" fill="#fff" stroke="#15803d" stroke-width="2"/>
+    <text x="418" y="304" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="22" font-weight="700" fill="#15803d">✓ sacudida en 28 s</text>
+  </svg>
+</body></html>
