@@ -79,6 +79,18 @@ Para Medellín, con 16,5 s en todas las estaciones, reproduce la tabla de límit
 - La losa y Murindó necesitan el flujo del SGC con poco retraso o un sensor en el sitio.
 - Romeral cercano y el valle no se pueden avisar con ninguna red.
 
+## Repaso con señal real: Mw7,4 del 10-ago-2026 (campus EAFIT)
+
+Se pasó la señal archivada por `evaluacion.repaso`, **sin latencia**: es el mejor caso. La S llegó a Medellín hacia las 12:35:17.
+
+| Hora (UTC) | Qué decidió el sistema |
+|---|---|
+| 12:34:56 | Con lo que medía HEL (plum-HEL), «preparar» el registro. |
+| 12:34:58 | Con el Pd de HEL (MMI prevista 4,1), «preparar» todas las acciones de umbral MMI 4, unos 19 s antes de la S. Todavía no había margen calculado: la ubicación tenía 700 km de incertidumbre. |
+| 12:35:20 | Con dos estaciones fuertes, «actuar»: ya **después** de la S. La puerta de la ruta de magnitud no se abrió hasta las 12:36:20, con 96 km de incertidumbre. |
+
+Con los 16,5 s de retraso de hoy, la preparación habría llegado unos 2 s antes de la S. Esto es lo que dice el dictamen: para la losa intermedia, el valor está en la ruta de lo medido cerca del sitio y en un flujo con menos retraso, no en la magnitud.
+
 ## Lo que falta
 
 Por orden del dictamen del consejo (10-dic-2026):

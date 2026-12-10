@@ -327,6 +327,8 @@ USUARIOS_SOMBRA = os.environ.get("SISMOALERT_USUARIOS", "1") == "1"
 USUARIOS_PERFILES = os.environ.get("SISMOALERT_PERFILES",
                                    os.path.join(os.path.dirname(os.path.abspath(__file__)), "perfiles", "ejemplo.json"))
 USUARIOS_PROB_GUARDAR = 0.05
+# Sin ubicación acotada no se calcula el margen de las acciones (usuarios._llegada_s)
+USUARIOS_INC_MARGEN_KM = 500
 # Puerta para ACTUAR por la ruta de magnitud (las 3 falsas en vivo salieron con 1-3 estaciones y
 # 300-560 km de incertidumbre): estaciones fuertes distintas de la local, incertidumbre máxima
 # de la ubicación y distancia mínima al borde de la malla (un sismo de fuera queda en el borde)

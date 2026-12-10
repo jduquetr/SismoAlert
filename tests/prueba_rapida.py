@@ -252,6 +252,10 @@ check("usuarios: el margen descuenta lo que tarda la acción",
       u2["centro-datos"]["margen_util_s"] == round(u2["centro-datos"]["margen_s"] - 5, 1))
 tarde = usuarios.evaluar({}, _Loc, mag, _Loc.origin + 60, bien, perfiles=[eafit])["eafit"]["acciones"]
 check("usuarios: después de la S la acción queda marcada como tardía", tarde["megafonia"]["tarde"])
+sin_acotar = usuarios.evaluar({}, _Loc, mag, ahora, dict(bien, ubicacion={"incertidumbre_km": 716}),
+                              perfiles=[eafit])["eafit"]["acciones"]["registro"]
+check("usuarios: sin ubicación acotada no hay margen (no un margen falso)",
+      sin_acotar["margen_s"] is None and not sin_acotar["tarde"], str(sin_acotar))
 chico = usuarios.evaluar({}, _Loc, {"valor": 3.0, "incertidumbre": 0.2}, ahora, bien, perfiles=[eafit])
 check("usuarios: un sismo pequeño lejano no guarda nada", chico == {}, str(chico))
 plum = usuarios.evaluar({"HEL": {"onset": ahora, "amps": {"mmi": 4.6}}}, None, None, ahora,

@@ -184,10 +184,16 @@ def _puede_actuar(ruta, gate):
 
 
 # ---------------------------------------------------------------------------- decisión
-def _llegada_s(perfil, loc):
+def _llegada_s(perfil, loc, det):
+    """(hora de llegada de la S al sitio, distancia), o (None, distancia) si la ubicación no está
+    acotada: con más de USUARIOS_INC_MARGEN_KM la llegada no significa nada (en el repaso del
+    Mw7,4 del 10-ago, con 716 km de incertidumbre daba +80 s de margen; el real era de ~+20 s)."""
     if loc is None:
         return None, None
     d = float(_distance_km(loc.lat, loc.lon, perfil["sitio"]["lat"], perfil["sitio"]["lon"]))
+    inc = (det.get("ubicacion") or {}).get("incertidumbre_km")
+    if inc is None or inc > config.USUARIOS_INC_MARGEN_KM:
+        return None, d
     return loc.origin + traveltime.s_time(d, loc.depth), d
 
 
@@ -235,7 +241,7 @@ def evaluar(picks, loc, mag, now, det, previo=None, perfiles=None):
     for perf in perfiles:
         cands = candidatos(perf, picks, loc, mag)
         antes = previo.get(perf["id"]) or {}
-        llegada, dist = _llegada_s(perf, loc)
+        llegada, dist = _llegada_s(perf, loc, det)
         acciones = {a["id"]: _accion(a, cands, gate, llegada, now, (antes.get("acciones") or {}).get(a["id"]))
                     for a in perf["acciones"]}
         if not antes and max((x["prob"] for x in acciones.values()), default=0) < config.USUARIOS_PROB_GUARDAR:
