@@ -1,0 +1,55 @@
+{
+ "descripcion": "Usuarios virtuales para la decisión en sombra (usuarios.py, USUARIOS.md). Ninguno es un acuerdo con una entidad: son tipos de usuario con acciones tomadas del catálogo del consejo (umbral, tiempo que necesita la acción y costo relativo de una falsa) para medir qué habría decidido el sistema. Los perfiles reales van fuera del repositorio (SISMOALERT_PERFILES).",
+ "version": 1,
+ "perfiles": [
+  {
+   "id": "eafit",
+   "nombre": "Campus EAFIT (usuario cero)",
+   "sector": "universidad",
+   "virtual": true,
+   "sitio": {"lat": 6.2003, "lon": -75.5784, "calibracion": "HEL", "termino_sitio": 0.0},
+   "acciones": [
+    {"id": "registro", "nombre": "Arrancar el registro de alta tasa y preparar la inspección", "medida": "mmi", "umbral": 2.0, "t_accion_s": 1, "nivel": "preparar", "modo": "automático", "c_l": 0.05},
+    {"id": "laboratorios-preaviso", "nombre": "Preaviso a laboratorios", "medida": "mmi", "umbral": 3.0, "t_accion_s": 1, "nivel": "preparar", "modo": "automático", "c_l": 0.1},
+    {"id": "laboratorios", "nombre": "Laboratorios en modo seguro: pausar robots y retraer actuadores", "medida": "mmi", "umbral": 4.0, "t_accion_s": 2, "nivel": "actuar", "modo": "automático", "c_l": 0.1},
+    {"id": "centro-datos", "nombre": "Centro de datos: punto de control y vaciado de escrituras (no apagar)", "medida": "mmi", "umbral": 4.0, "t_accion_s": 5, "nivel": "actuar", "modo": "automático", "c_l": 0.15},
+    {"id": "megafonia", "nombre": "Megafonía: agacharse, cubrirse y sujetarse", "medida": "mmi", "umbral": 4.0, "t_accion_s": 4, "nivel": "actuar", "modo": "automático con persona", "c_l": 0.3},
+    {"id": "ascensores", "nombre": "Ascensores al piso más cercano (la red solo adelanta al sensor del ascensor)", "medida": "pga", "umbral": 25, "t_accion_s": 8, "nivel": "doble_llave", "modo": "automático", "c_l": 0.2}
+   ]
+  },
+  {
+   "id": "hospital",
+   "nombre": "Hospital de alta complejidad (virtual)",
+   "sector": "salud",
+   "virtual": true,
+   "sitio": {"lat": 6.2632, "lon": -75.5660, "calibracion": "HEL", "termino_sitio": 0.0},
+   "acciones": [
+    {"id": "comite", "nombre": "Preaviso al comité de emergencias", "medida": "mmi", "umbral": 3.0, "t_accion_s": 1, "nivel": "preparar", "modo": "automático", "c_l": 0.1},
+    {"id": "radioterapia", "nombre": "Cerrar las puertas blindadas de radioterapia", "medida": "mmi", "umbral": 4.0, "t_accion_s": 5, "nivel": "actuar", "modo": "automático", "c_l": 0.1},
+    {"id": "quirofanos", "nombre": "Quirófanos y UCI: pausar procedimientos y alejar instrumental", "medida": "mmi", "umbral": 4.5, "t_accion_s": 8, "nivel": "actuar", "modo": "humano", "c_l": 0.2}
+   ]
+  },
+  {
+   "id": "transporte",
+   "nombre": "Centro de control de transporte masivo (virtual)",
+   "sector": "transporte",
+   "virtual": true,
+   "sitio": {"lat": 6.2900, "lon": -75.5650, "calibracion": "HEL", "termino_sitio": 0.0},
+   "acciones": [
+    {"id": "no-despachar", "nombre": "No despachar trenes ni cabinas; no entrar a viaductos", "medida": "mmi", "umbral": 4.0, "t_accion_s": 3, "nivel": "preparar", "modo": "centro de control", "c_l": 0.1},
+    {"id": "reducir-velocidad", "nombre": "Reducir la velocidad (por la protección automática del operador, después de la sombra)", "medida": "pga", "umbral": 40, "t_accion_s": 15, "nivel": "actuar", "modo": "automático", "c_l": 0.3}
+   ]
+  },
+  {
+   "id": "hidroelectrica",
+   "nombre": "Central hidroeléctrica del oriente antioqueño (virtual)",
+   "sector": "energía",
+   "virtual": true,
+   "sitio": {"lat": 6.2200, "lon": -75.1800, "calibracion": null, "termino_sitio": 0.0},
+   "acciones": [
+    {"id": "registro", "nombre": "Arrancar el registro e inspección posterior", "medida": "mmi", "umbral": 2.0, "t_accion_s": 1, "nivel": "preparar", "modo": "automático", "c_l": 0.05},
+    {"id": "personal", "nombre": "Personal fuera de casas de máquinas y cavernas; detener izajes", "medida": "mmi", "umbral": 4.0, "t_accion_s": 15, "nivel": "preparar", "modo": "humano", "c_l": 0.1}
+   ]
+  }
+ ]
+}

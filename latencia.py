@@ -31,6 +31,18 @@ class Latencia:
         self.lock = threading.Lock()
         self.hora = None  # inicio del periodo en curso (s desde 1970)
         self.datos = {}   # estación -> [(duración, viaje)]
+        self.ultimo = {}  # estación -> retraso_s del periodo anterior
+
+    def actuales(self, minimo=20):
+        """{estación: retraso mediano (s)}: el del periodo en curso si ya tiene `minimo`
+        paquetes y, si no, el del periodo anterior."""
+        with self.lock:
+            out = dict(self.ultimo)
+            for sta, v in self.datos.items():
+                if len(v) >= minimo:
+                    dur, viaje = np.array(v).T
+                    out[sta] = round(float(np.median(dur + viaje)), 2)
+        return out
 
     def paquete(self, estacion, inicio, fin, llegada):
         """Anota un paquete: horas (s desde 1970) de su primera y última muestra y de llegada."""
@@ -52,6 +64,7 @@ class Latencia:
                            "viaje_p90_s": round(float(np.percentile(viaje, 90)), 2),
                            "viaje_max_s": round(float(viaje.max()), 2),
                            "retraso_s": round(float(np.median(dur + viaje)), 2)})
+        self.ultimo = {x["estacion"]: x["retraso_s"] for x in lineas}
         self.datos = {}
         try:
             self.archivo.parent.mkdir(parents=True, exist_ok=True)

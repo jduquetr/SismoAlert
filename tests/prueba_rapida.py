@@ -210,6 +210,84 @@ with tempfile.TemporaryDirectory() as tmp:
     check("pruebas: la detección simulada queda marcada", [x["prueba"] for x in lineas] == [True, False])
     check("pruebas: la evaluación no la lee", [d["id"] for d in leer_decisiones([reg])] == ["DET20261201152740"])
 
+# Usuarios: perfiles, puerta y decisión en sombra por acción (usuarios.py)
+import usuarios  # noqa: E402
+check("usuarios: los perfiles de ejemplo son válidos y virtuales",
+      len(usuarios.PERFILES) >= 4 and all(p.get("virtual") for p in usuarios.PERFILES))
+check("usuarios: un perfil inválido se detecta",
+      usuarios.validar({"id": "x", "nombre": "x", "sitio": {"lat": 6, "lon": -75},
+                        "acciones": [{"id": "a", "medida": "pgd", "umbral": 0, "t_accion_s": 1,
+                                      "nivel": "ya", "c_l": 2}]}) != [])
+check("usuarios: 40 cm/s² equivalen a MMI 4,3 (Worden 2012)",
+      any(abs(a["umbral_mmi"] - 4.33) < 0.05 for p in usuarios.PERFILES for a in p["acciones"]
+          if a["medida"] == "pga" and a["umbral"] == 40))
+
+eafit = next(p for p in usuarios.PERFILES if p["id"] == "eafit")
+
+
+class _Loc:  # ubicación del ubicador: Bagadó, M4,6 del 1-dic
+    lat, lon, depth, origin, malla = 5.35, -76.31, 112, T("2026-12-01T15:27:16"), None
+
+
+sola_hel = {"stations": {"HEL": {"onset": "x", "ratio": 20.0}},
+            "ubicacion": {"incertidumbre_km": 450}}
+bien = {"stations": {"HEL": {"onset": "x", "ratio": 20.0}, "RUS": {"onset": "x", "ratio": 12.0},
+                     "OCA": {"onset": "x", "ratio": 9.0}}, "ubicacion": {"incertidumbre_km": 40}}
+g1, g2 = usuarios.puerta(sola_hel, _Loc), usuarios.puerta(bien, _Loc)
+check("usuarios: con HEL sola y 450 km de incertidumbre no hay puerta", not g1["ok"] and len(g1["motivos"]) == 2)
+check("usuarios: dos estaciones independientes y 40 km abren la puerta", g2["ok"], g2["motivos"])
+check("usuarios: un sismo ubicado lejos cierra la puerta",
+      not usuarios.puerta(dict(bien, ubicacion_lejana={"lat": -10}), _Loc)["ok"])
+
+mag = {"valor": 7.0, "incertidumbre": 0.2}
+ahora = _Loc.origin + 20
+u1 = usuarios.evaluar({}, _Loc, mag, ahora, sola_hel, perfiles=[eafit])["eafit"]["acciones"]
+u2 = usuarios.evaluar({}, _Loc, mag, ahora, bien, perfiles=[eafit])["eafit"]["acciones"]
+check("usuarios: sin puerta, una acción de nivel actuar baja a preparar con motivo",
+      u1["laboratorios"]["estado"] == "preparar" and "puerta" in (u1["laboratorios"]["motivo"] or ""),
+      str(u1["laboratorios"]))
+check("usuarios: con puerta, actúa", u2["laboratorios"]["estado"] == "actuar", str(u2["laboratorios"]))
+check("usuarios: la doble llave solo arma", u2["ascensores"]["estado"] == "armada", str(u2["ascensores"]))
+check("usuarios: el margen descuenta lo que tarda la acción",
+      u2["centro-datos"]["margen_util_s"] == round(u2["centro-datos"]["margen_s"] - 5, 1))
+tarde = usuarios.evaluar({}, _Loc, mag, _Loc.origin + 60, bien, perfiles=[eafit])["eafit"]["acciones"]
+check("usuarios: después de la S la acción queda marcada como tardía", tarde["megafonia"]["tarde"])
+chico = usuarios.evaluar({}, _Loc, {"valor": 3.0, "incertidumbre": 0.2}, ahora, bien, perfiles=[eafit])
+check("usuarios: un sismo pequeño lejano no guarda nada", chico == {}, str(chico))
+plum = usuarios.evaluar({"HEL": {"onset": ahora, "amps": {"mmi": 4.6}}}, None, None, ahora,
+                        sola_hel, perfiles=[eafit])["eafit"]["acciones"]
+check("usuarios: lo que mide HEL basta para preparar, no para actuar con una sola estación",
+      plum["laboratorios-preaviso"]["estado"] == "preparar" and plum["laboratorios"]["estado"] == "preparar")
+d = {"usuarios": usuarios.evaluar({}, _Loc, mag, ahora, bien, perfiles=[eafit])}
+usuarios.cancelar(d)
+check("usuarios: una detección descartada cancela las acciones",
+      d["usuarios"]["eafit"]["acciones"]["laboratorios"]["estado"] == "cancelada"
+      and "actuar" in d["usuarios"]["eafit"]["acciones"]["laboratorios"]["desde"])
+
+# Márgenes: los de la tabla de límites físicos del dictamen del consejo (9 y 10-dic) para
+# Medellín con L=16,5 s en todas: Bagadó −3, con el SGC +16, en sitio +14-15; el Nido es la
+# única fuente que la red actual puede avisar con dos estaciones
+m = {x["id"]: x for x in usuarios.margenes({"lat": 6.2476, "lon": -75.5658})}
+check("márgenes: losa tipo Bagadó hoy ≈ −3 s", -5 <= m["losa-bagado"]["red_actual"]["preparar"] <= -1,
+      m["losa-bagado"]["red_actual"])
+check("márgenes: losa tipo Bagadó con el SGC a 5 s ≈ +16 s", 14 <= m["losa-bagado"]["sgc_5s"] <= 18)
+check("márgenes: losa tipo Bagadó en sitio ≈ +14 s", 12 <= m["losa-bagado"]["en_sitio"] <= 17)
+check("márgenes: el Nido se puede avisar hoy con dos estaciones",
+      m["nido"]["red_actual"]["actuar"] > 15 and m["nido"]["red_actual"]["segunda_independiente"] in ("RUS", "OCA"))
+check("márgenes: la losa no, con dos estaciones", m["losa-bagado"]["red_actual"]["actuar"] < 0)
+check("márgenes: Romeral cercano no tiene aviso con ninguna red", m["romeral-cercano"]["sgc_5s"] < 0)
+check("márgenes: con menos retraso medido, más margen",
+      usuarios.margenes({"lat": 6.2476, "lon": -75.5658}, {"HEL": 6.0})[2]["red_actual"]["preparar"]
+      > m["losa-bagado"]["red_actual"]["preparar"] + 9)
+
+check("salud: sin estaciones el servicio está ciego", usuarios.salud([], {}, 11)["estado"] == "ciego")
+check("salud: sin HEL está degradado",
+      usuarios.salud(["RUS", "OCA", "ARGC", "SMAR"], {}, 11)["estado"] == "degradado")
+check("salud: con todo, operativo",
+      usuarios.salud(["HEL", "RUS", "OCA", "ARGC"], {"HEL": 16.0}, 11)["estado"] == "operativo")
+check("decisiones: el registro lleva la decisión por usuario",
+      "usuarios" in decisiones.linea(d | {"id": "X"}, "nueva", T()))
+
 print()
 if failures:
     print(f"{len(failures)} prueba(s) fallaron: {', '.join(failures)}")

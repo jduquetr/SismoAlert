@@ -320,6 +320,31 @@ OBSERVADA_PLAZO_S = 30 * 60     # desde la detección; después se deja de esper
 # que no son navegador. Mantener apagado hasta tener autorización del SGC.
 USE_SGC_ARCHIVE_FEED = False
 
+# Aviso dirigido a usuarios con protocolo (usuarios.py, USUARIOS.md), en sombra: se calcula y se
+# registra qué habría decidido el sistema para cada acción de cada perfil, sin enviar nada.
+# Los perfiles de ejemplo son virtuales; los reales van fuera del repositorio
+USUARIOS_SOMBRA = os.environ.get("SISMOALERT_USUARIOS", "1") == "1"
+USUARIOS_PERFILES = os.environ.get("SISMOALERT_PERFILES",
+                                   os.path.join(os.path.dirname(os.path.abspath(__file__)), "perfiles", "ejemplo.json"))
+USUARIOS_PROB_GUARDAR = 0.05
+# Puerta para ACTUAR por la ruta de magnitud (las 3 falsas en vivo salieron con 1-3 estaciones y
+# 300-560 km de incertidumbre): estaciones fuertes distintas de la local, incertidumbre máxima
+# de la ubicación y distancia mínima al borde de la malla (un sismo de fuera queda en el borde)
+PUERTA_MIN_ESTACIONES = 2
+PUERTA_INC_MAX_KM = 100
+PUERTA_BORDE_GRADOS = 0.5
+# Márgenes por sitio y fuente (usuarios.margenes): proceso y difusión como en el dictamen del
+# consejo; retraso de una estación sin medida (HEL medía 16,5 s en nov-2026); alerta en sitio
+LATENCIA_DEFECTO_S = 16.5
+MARGEN_PROCESO_S = 4.0
+MARGEN_DIFUSION_S = 1.0
+EN_SITIO_P_S = 2.5
+EN_SITIO_ACTUAR_S = 0.75
+# Estado del servicio en el visor: degradado sin la estación local, con menos estaciones o con
+# más retraso mediano que esto
+SALUD_MIN_ESTACIONES = 4
+SALUD_LATENCIA_MAX_S = 20.0
+
 # Servidor web local
 HTTP_HOST = "127.0.0.1"
 HTTP_PORT = 8765

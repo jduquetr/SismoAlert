@@ -28,6 +28,7 @@ from obspy import UTCDateTime
 import clasificador
 import config
 import prevision
+import usuarios
 from detector import Associator, n_groups
 from magnitud import Magnitud
 from ubicador import Malla, ubicar
@@ -283,6 +284,8 @@ class BayesAssociator:
                                              self._magnitude_nodos(ev))
         antes_c = det.get("ciudades")
         det["ciudades"] = prevision.ciudades(ev.picks, ev.loc, mag, self.clock(), antes_c)
+        # Decisión en sombra por usuario y acción (usuarios.py): se registra, no se envía
+        det["usuarios"] = usuarios.evaluar(ev.picks, ev.loc, mag, self.clock(), det, det.get("usuarios"))
         quiet = (quiet and not prevision.cambio(antes, det["medellin"])
                  and not prevision.alertas_nuevas(antes_c, det["ciudades"]))
         texto = prevision.texto(det["medellin"])

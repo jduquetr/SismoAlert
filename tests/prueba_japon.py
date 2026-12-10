@@ -246,7 +246,8 @@ with tempfile.TemporaryDirectory() as d:
 check("el asociador por omisión es el bayesiano", config.ASOCIADOR == "bayesiano"
       or Path(__file__).resolve().parent.parent.joinpath("config_local.py").exists(), config.ASOCIADOR)
 dets = replay([(t, s, 20.0) for s, t in picks.items()])
-check("cada detección trae la previsión para Medellín", dets and all("medellin" in d for d in dets),
+check("cada detección trae la previsión para Medellín y la decisión por usuario",
+      dets and all("medellin" in d and "usuarios" in d for d in dets),
       f"{[sorted(d) for d in dets]}")
 
 print()
