@@ -285,6 +285,14 @@ check("salud: sin HEL está degradado",
       usuarios.salud(["RUS", "OCA", "ARGC", "SMAR"], {}, 11)["estado"] == "degradado")
 check("salud: con todo, operativo",
       usuarios.salud(["HEL", "RUS", "OCA", "ARGC"], {"HEL": 16.0}, 11)["estado"] == "operativo")
+server.hub.detections["DETX"] = {"id": "DETX", "first_onset": T("2026-12-01T15:27:20"), "stations": {"HEL": {}},
+                                  "usuarios": d["usuarios"], "catalog": {"USGS": {"mag": 4.6, "place": "Bagadó"}}}
+ev = _json.loads(_json.dumps(server.estado_usuarios(), default=server.to_json))
+server.hub.detections.pop("DETX")
+check("visor: el estado se envía como JSON, con márgenes por perfil y la decisión de cada detección",
+      set(ev["margenes"]) == {p["id"] for p in usuarios.PERFILES} and ev["sombra"]
+      and ev["detecciones"][0]["usuarios"]["eafit"] and "cal" not in ev["perfiles"][0])
+check("visor: la página existe", (Path(server.STATIC) / "usuarios.html").exists())
 check("decisiones: el registro lleva la decisión por usuario",
       "usuarios" in decisiones.linea(d | {"id": "X"}, "nueva", T()))
 

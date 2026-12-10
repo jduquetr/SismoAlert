@@ -117,6 +117,8 @@ def build(state, sgc=None, gdacs=None):
     start = html.index('$("#test-panama").onclick = () => fetch("/test')
     end = html.index("});", start) + 3
     html = html[:start] + TEST_HANDLER_PANAMA + html[end:]
+    # El visor de usuarios necesita el servidor: en la copia el enlace no llevaría a ningún lado
+    html = replace(html, '\n    <a href="/usuarios">Decisiones en sombra por usuario →</a>', "")
     html = replace(html, "<main>", '<main>\n  <div class="copy-banner"><b>Copia para compartir.</b> '
                    "Así se veía la página de alertas en el equipo local; los datos no se actualizan. "
                    "Toca una detección para ver en el mapa las estaciones que la registraron y la llegada "

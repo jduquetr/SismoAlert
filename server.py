@@ -27,6 +27,7 @@ import magnitud
 import sources
 import store
 import traveltime
+import usuarios
 from detector import LEVEL_LABELS, Associator, StationTrigger, simultaneous_artifact
 from emsc import EmscStream
 from observada import Observada
@@ -384,6 +385,7 @@ def on_update(det):
     reason = simultaneous_artifact(det)
     if reason and not det.get("discarded"):
         det["discarded"] = reason
+        usuarios.cancelar(det)
         hub.note(f"{det['id']} descartada: {reason}")
     decisiones.registrar(det, "actualizacion")
     hub.upsert_detection(det, "update")
@@ -815,6 +817,30 @@ def gdacs_loop():
         time.sleep(config.GDACS_REFRESH_S)
 
 
+def estado_usuarios():
+    """Lo que muestra el visor de usuarios (/usuarios): perfiles, estado del servicio, márgenes
+    por sitio y fuente con el retraso medido ahora, y la decisión en sombra de cada detección."""
+    vivas = alive_stations()
+    lats = lat.actuales()
+    with hub.lock:
+        dets = list(hub.detections.values())[::-1]
+    campos = ("id", "first_onset", "detected_at", "level", "message", "ubicacion", "magnitud",
+              "discarded", "test", "usuarios", "medellin")
+    return {"sombra": True, "pruebas": config.PERMITIR_PRUEBAS,
+            "aviso": ("Prototipo de investigación para pruebas con usuarios institucionales. "
+                      "No es una alerta pública ni oficial; la información oficial es la del SGC "
+                      "y, en Medellín, la del DAGRD."),
+            "salud": usuarios.salud(vivas, lats, len(config.STATIONS)),
+            "latencias": {s: lats.get(s) for s in config.STATIONS},
+            "vivas": vivas, "latencia_defecto_s": config.LATENCIA_DEFECTO_S,
+            "perfiles": [usuarios.publico(p) for p in usuarios.PERFILES],
+            "margenes": {p["id"]: usuarios.margenes(p["sitio"], lats, vivas) for p in usuarios.PERFILES},
+            "detecciones": [{k: d.get(k) for k in campos}
+                            | {"catalogo": {n: {"mag": e.get("mag"), "place": e.get("place")}
+                                            for n, e in (d.get("catalog") or {}).items()}}
+                            for d in dets if d.get("stations")]}
+
+
 def station_info():
     """Estado de cada estación junto con su red y ubicación (para la lista y el mapa)."""
     out = []
@@ -885,6 +911,10 @@ class Handler(BaseHTTPRequestHandler):
                 data = {"generated": _gdacs["generated"], "days": config.GDACS_DAYS,
                         "notify_levels": config.GDACS_NOTIFY_LEVELS, "events": _gdacs["events"]}
             self._send(200, json.dumps(data, default=to_json, ensure_ascii=False))
+        elif path == "/usuarios":
+            self._send(200, (STATIC / "usuarios.html").read_bytes(), "text/html; charset=utf-8")
+        elif path == "/usuarios/estado":
+            self._send(200, json.dumps(estado_usuarios(), default=to_json, ensure_ascii=False))
         elif path == "/fallas-gem.json":
             self._send(200, (STATIC / "fallas-gem.json").read_bytes(), "application/json; charset=utf-8")
         elif path == "/tiempos.js":

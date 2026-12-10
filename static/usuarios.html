@@ -1,0 +1,244 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SismoAlert · usuarios</title>
+<style>
+  :root {
+    --bg: #f6f5f2; --panel: #ffffff; --text: #1d1d1b; --muted: #6b6a66; --line: #e3e1dc;
+    --alta: #c62828; --media: #d97706; --baja: #2563eb; --ok: #15803d; --off: #9ca3af;
+    --rojo-suave: #fbe9e7; --ambar-suave: #fef3c7; --verde-suave: #dcfce7; --azul-suave: #dbeafe;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #151514; --panel: #1f1f1d; --text: #ecebe8; --muted: #a09e99; --line: #34332f;
+      --alta: #ef5350; --media: #f59e0b; --baja: #60a5fa; --ok: #4ade80; --off: #6b7280;
+      --rojo-suave: #3b1f1d; --ambar-suave: #3a2f14; --verde-suave: #16301f; --azul-suave: #172538;
+    }
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--text);
+         font: 15px/1.45 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+  main { max-width: 1080px; margin: 0 auto; padding: 20px 16px 48px; }
+  header { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; justify-content: space-between; }
+  h1 { font-size: 20px; margin: 0; }
+  h2 { font-size: 14px; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); margin: 28px 0 10px; }
+  a { color: var(--baja); }
+  .proto { background: var(--ambar-suave); border: 1px solid var(--media); border-radius: 10px;
+           padding: 10px 14px; margin-bottom: 16px; font-size: 14px; }
+  .panel { background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 14px 16px; }
+  .muted { color: var(--muted); }
+  small { font-size: 12.5px; }
+  .chip { display: inline-block; padding: 1px 9px; border-radius: 999px; font-size: 12.5px; font-weight: 600;
+          border: 1px solid var(--line); white-space: nowrap; }
+  .e-operativo { background: var(--verde-suave); color: var(--ok); border-color: var(--ok); }
+  .e-degradado { background: var(--ambar-suave); color: var(--media); border-color: var(--media); }
+  .e-ciego { background: var(--rojo-suave); color: var(--alta); border-color: var(--alta); }
+  .s-sin_accion { color: var(--muted); }
+  .s-preparar { background: var(--azul-suave); color: var(--baja); border-color: var(--baja); }
+  .s-armada { background: var(--ambar-suave); color: var(--media); border-color: var(--media); }
+  .s-actuar { background: var(--rojo-suave); color: var(--alta); border-color: var(--alta); }
+  .s-cancelada { text-decoration: line-through; color: var(--muted); }
+  .salud { display: flex; flex-wrap: wrap; gap: 10px 18px; align-items: center; }
+  .lat { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
+  .lat span { font-size: 12.5px; padding: 2px 8px; border-radius: 6px; border: 1px solid var(--line);
+              font-variant-numeric: tabular-nums; }
+  .lat .off { color: var(--muted); text-decoration: line-through; }
+  .tabs { display: flex; flex-wrap: wrap; gap: 8px; }
+  .tabs button { font: inherit; padding: 7px 13px; border-radius: 8px; border: 1px solid var(--line);
+                 background: var(--panel); color: var(--text); cursor: pointer; }
+  .tabs button[aria-selected="true"] { background: var(--text); color: var(--bg); border-color: var(--text); }
+  .scroll { overflow-x: auto; }
+  table { border-collapse: collapse; width: 100%; font-size: 13.5px; }
+  th, td { text-align: left; padding: 7px 8px; border-bottom: 1px solid var(--line); vertical-align: top; }
+  th { font-size: 12px; color: var(--muted); font-weight: 600; }
+  td.n { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .m-neg { background: var(--rojo-suave); }
+  .m-corto { background: var(--ambar-suave); }
+  .m-ok { background: var(--verde-suave); }
+  .det { background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 12px 14px; margin-bottom: 10px; }
+  .det h3 { font-size: 15px; margin: 0 0 4px; }
+  .grid2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 12px; }
+  .leyenda { display: flex; flex-wrap: wrap; gap: 8px 14px; font-size: 12.5px; margin-top: 8px; }
+  .leyenda i { display: inline-block; width: 12px; height: 12px; border-radius: 3px; vertical-align: -1px; margin-right: 4px; border: 1px solid var(--line); }
+  footer { margin-top: 32px; font-size: 12.5px; color: var(--muted); }
+  footer li { margin-bottom: 4px; }
+</style>
+</head>
+<body>
+<main>
+  <div class="proto" id="aviso"><b>Prototipo de investigación para pruebas con usuarios institucionales.</b>
+    No es una alerta pública ni oficial. Todas las decisiones de esta página son en sombra: se calculan y se registran, no se envían.</div>
+  <header>
+    <div>
+      <h1>SismoAlert · aviso a usuarios con protocolo</h1>
+      <div class="muted"><small id="conn">Conectando…</small></div>
+    </div>
+    <a href="/">Detecciones y mapa →</a>
+  </header>
+
+  <h2>Estado del servicio</h2>
+  <div class="panel">
+    <div class="salud" id="salud"></div>
+    <div class="lat" id="lat"></div>
+  </div>
+
+  <h2>Usuario</h2>
+  <div class="tabs" id="tabs" role="tablist"></div>
+
+  <div id="perfil"></div>
+
+  <footer>
+    <ul>
+      <li><b>Niveles.</b> <i>Preparar</i>: acciones baratas y reversibles; basta una estación. <i>Actuar</i>: exige la puerta
+        (dos estaciones fuertes distintas de HEL, ubicación con incertidumbre de a lo sumo 100 km, lejos del borde de la malla
+        y sin indicio de sismo lejano); sin ella baja a preparar. <i>Doble llave</i>: la red solo arma; ejecutaría un sensor en el sitio.</li>
+      <li><b>Probabilidad.</b> Se actúa cuando la probabilidad de superar el umbral llega al cociente costo/pérdida de la acción.
+        Todavía no está calibrada: sirve para comparar, no como frecuencia.</li>
+      <li><b>Margen.</b> Llegada de la S al sitio menos la hora de la decisión, menos lo que tarda la acción. En los sismos
+        intermedios grandes la P ya se siente y los umbrales bajos se cruzan antes de la S.</li>
+      <li><b>Márgenes por fuente.</b> IASP91, 4 s de proceso y 1 s de difusión. Red actual: estaciones con datos y su retraso
+        medido ahora. SGC: una estación sobre el epicentro con 5 s de retraso (cota optimista; hoy no hay ese flujo).
+        En sitio: 2,5 s de onda P y 0,75 s para actuar, si el sensor alcanza a ver la P.</li>
+      <li>Los perfiles son virtuales: tipos de usuario, no acuerdos con ninguna entidad.</li>
+    </ul>
+  </footer>
+</main>
+<script>
+const $ = (s) => document.querySelector(s);
+const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const num = (x, d = 1) => (x === null || x === undefined ? "—" : Number(x).toLocaleString("es-CO", { minimumFractionDigits: d, maximumFractionDigits: d }));
+const ESTADOS = { sin_accion: "sin acción", preparar: "preparar", armada: "armada", actuar: "actuar", cancelada: "cancelada" };
+const NIVELES = { preparar: "preparar", actuar: "actuar", doble_llave: "doble llave" };
+const UNIDAD = { mmi: "MMI", pga: "cm/s²", pgv: "cm/s" };
+let estado = null;
+let elegido = null;
+try { elegido = localStorage.getItem("sismoalert-usuario"); } catch (e) { /* sin almacenamiento */ }
+
+function hora(iso) {
+  if (!iso) return "—";
+  const d = new Date(String(iso).replace(/Z?$/, "Z"));
+  return isNaN(d) ? esc(iso) : d.toLocaleString("es-CO", { timeZone: "America/Bogota", hour12: false });
+}
+
+function renderSalud(s) {
+  const sal = s.salud;
+  $("#salud").innerHTML = `<span class="chip e-${esc(sal.estado)}">${esc(sal.estado)}</span>
+    <span>${sal.vivas} de ${sal.total} estaciones con datos</span>
+    <span class="muted">retraso mediano ${sal.latencia_mediana_s == null ? "sin medir" : num(sal.latencia_mediana_s) + " s"}</span>
+    ${sal.motivos.length ? `<span class="muted">· ${sal.motivos.map(esc).join(" · ")}</span>` : ""}`;
+  $("#lat").innerHTML = Object.entries(s.latencias).map(([sta, l]) => {
+    const viva = s.vivas.includes(sta);
+    return `<span class="${viva ? "" : "off"}" title="${viva ? "con datos" : "sin datos"}">${esc(sta)} ${l == null ? `(${num(s.latencia_defecto_s)} s supuesto)` : num(l) + " s"}</span>`;
+  }).join("");
+}
+
+function renderTabs(s) {
+  if (!s.perfiles.some((p) => p.id === elegido)) elegido = s.perfiles[0]?.id;
+  $("#tabs").innerHTML = s.perfiles.map((p) =>
+    `<button role="tab" aria-selected="${p.id === elegido}" data-id="${esc(p.id)}">${esc(p.nombre)}</button>`).join("");
+  $("#tabs").querySelectorAll("button").forEach((b) => b.onclick = () => {
+    elegido = b.dataset.id;
+    try { localStorage.setItem("sismoalert-usuario", elegido); } catch (e) { /* sin almacenamiento */ }
+    render();
+  });
+}
+
+function claseMargen(m, t) {
+  if (m == null) return "";
+  if (m <= 0) return "m-neg";
+  return m < t ? "m-corto" : "m-ok";
+}
+
+function caben(p, m) {
+  if (m == null || m <= 0) return 0;
+  return p.acciones.filter((a) => a.t_accion_s <= m).length;
+}
+
+function celdaMargen(p, m, extra = "") {
+  const tmin = Math.min(...p.acciones.map((a) => a.t_accion_s));
+  return `<td class="n ${claseMargen(m, Math.max(tmin, 1))}" title="caben ${caben(p, m)} de ${p.acciones.length} acciones">${m == null ? "—" : (m > 0 ? "+" : "") + num(m)} s${extra}</td>`;
+}
+
+function renderPerfil(s) {
+  const p = s.perfiles.find((x) => x.id === elegido);
+  if (!p) { $("#perfil").innerHTML = `<p class="muted">No hay perfiles cargados.</p>`; return; }
+  const acc = p.acciones.map((a) => `<tr>
+      <td>${esc(a.nombre)}</td>
+      <td class="n">${a.medida === "mmi" ? "MMI " + num(a.umbral) : `${num(a.umbral, 0)} ${UNIDAD[a.medida]} (≈ MMI ${num(a.umbral_mmi)})`}</td>
+      <td class="n">${num(a.t_accion_s, 0)} s</td>
+      <td>${NIVELES[a.nivel] || esc(a.nivel)}</td>
+      <td>${esc(a.modo || "")}</td>
+      <td class="n">${num(a.c_l, 2)}</td></tr>`).join("");
+  const marg = (s.margenes[p.id] || []).map((m) => `<tr>
+      <td>${esc(m.nombre)}<br><small class="muted">${m.distancia_km} km · ${m.depth} km de profundidad · S a los ${num(m.s_sitio_s)} s</small></td>
+      ${celdaMargen(p, m.red_actual.preparar, m.red_actual.primera ? `<br><small class="muted">${esc(m.red_actual.primera)}</small>` : "")}
+      ${celdaMargen(p, m.red_actual.actuar, m.red_actual.segunda_independiente ? `<br><small class="muted">2.ª: ${esc(m.red_actual.segunda_independiente)}</small>` : "")}
+      ${celdaMargen(p, m.sgc_5s)}
+      ${celdaMargen(p, m.en_sitio)}</tr>`).join("");
+  const dets = s.detecciones.filter((d) => d.usuarios && d.usuarios[p.id]);
+  const nombres = Object.fromEntries(p.acciones.map((a) => [a.id, a]));
+  const tarjetas = dets.map((d) => {
+    const u = d.usuarios[p.id];
+    const mag = d.magnitud ? `M≈${num(d.magnitud.valor)}` : "sin magnitud";
+    const cat = Object.entries(d.catalogo || {}).map(([n, e]) => `${n}: M${e.mag} ${e.place}`)[0];
+    const filas = Object.entries(u.acciones).map(([aid, a]) => `<tr>
+        <td>${esc(nombres[aid]?.nombre || aid)}</td>
+        <td><span class="chip s-${esc(a.estado)}">${ESTADOS[a.estado] || esc(a.estado)}</span>${a.tarde ? ` <span class="chip e-ciego">tarde</span>` : ""}</td>
+        <td class="n">${num(a.prob, 2)}</td>
+        <td>${esc(a.ruta || "—")}</td>
+        <td class="n">${a.margen_util_s == null ? "—" : (a.margen_util_s > 0 ? "+" : "") + num(a.margen_util_s) + " s"}</td>
+        <td><small class="muted">${esc(a.motivo || "")}</small></td></tr>`).join("");
+    return `<div class="det">
+      <h3>${esc(d.id)} ${d.test ? `<span class="chip">prueba</span>` : ""} ${d.discarded ? `<span class="chip s-cancelada">descartada</span>` : ""}</h3>
+      <small class="muted">primer disparo ${hora(d.first_onset)} · ${mag} · ${u.distancia_km ?? "—"} km del sitio ·
+        MMI prevista ${num(u.mmi)} (${esc(u.ruta || "—")}) · puerta ${u.puerta.ok ? "abierta" : "cerrada"}${cat ? " · " + esc(cat) : ""}</small>
+      <div class="scroll"><table>
+        <thead><tr><th>Acción</th><th>Estado</th><th>Prob.</th><th>Ruta</th><th>Margen útil</th><th>Motivo</th></tr></thead>
+        <tbody>${filas}</tbody></table></div></div>`;
+  }).join("");
+  $("#perfil").innerHTML = `
+    <h2>Acciones de ${esc(p.nombre)}</h2>
+    <div class="panel scroll"><small class="muted">Sitio ${num(p.sitio.lat, 4)}, ${num(p.sitio.lon, 4)} · calibración
+      ${esc(p.sitio.calibracion || "ninguna (AWW12)")} · término de sitio ${num(p.sitio.termino_sitio)} (declarado, sin medir)</small>
+      <table><thead><tr><th>Acción</th><th>Umbral</th><th>Necesita</th><th>Nivel</th><th>Modo</th><th>Costo/pérdida</th></tr></thead>
+      <tbody>${acc}</tbody></table></div>
+    <h2>Segundos antes de la S, por fuente</h2>
+    <div class="panel scroll"><table>
+      <thead><tr><th>Escenario de fuente</th><th>Red actual: preparar</th><th>Red actual: actuar</th><th>SGC, 5 s, sobre la fuente</th><th>Sensor en el sitio</th></tr></thead>
+      <tbody>${marg}</tbody></table>
+      <div class="leyenda"><span><i class="m-neg"></i>sin aviso</span><span><i class="m-corto"></i>menos que la acción más rápida</span>
+        <span><i class="m-ok"></i>cabe al menos una acción (pase el cursor para ver cuántas)</span></div></div>
+    <h2>Decisiones en sombra</h2>
+    ${tarjetas || `<p class="muted">Ninguna detección reciente le habría dado algo a este usuario. Se guardan las que tienen al menos un 5 % de probabilidad en alguna acción.</p>`}`;
+}
+
+function render() {
+  if (!estado) return;
+  $("#aviso").innerHTML = `<b>${esc(estado.aviso.split(". ")[0])}.</b> ${esc(estado.aviso.split(". ").slice(1).join(". "))} Todas las decisiones de esta página son en sombra: se calculan y se registran, no se envían.`;
+  renderSalud(estado);
+  renderTabs(estado);
+  renderPerfil(estado);
+}
+
+async function cargar() {
+  try {
+    estado = await (await fetch("/usuarios/estado")).json();
+    $("#conn").textContent = `Actualizado ${new Date().toLocaleTimeString("es-CO", { hour12: false })}`;
+    render();
+  } catch (e) {
+    $("#conn").textContent = "Sin conexión con el servidor; reintentando…";
+  }
+}
+
+cargar();
+setInterval(cargar, 5000);
+// Una detección nueva o actualizada se ve enseguida, sin esperar el siguiente ciclo
+try {
+  const es = new EventSource("/events");
+  ["detection", "update", "catalog"].forEach((k) => es.addEventListener(k, cargar));
+} catch (e) { /* el ciclo de 5 s basta */ }
+</script>
+</body>
+</html>
