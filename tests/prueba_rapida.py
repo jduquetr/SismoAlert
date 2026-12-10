@@ -178,6 +178,25 @@ check("observada: el resumen se puede enviar como JSON",
 check("observada: línea del registro", "Valle de Aburrá MMI 1.0 (HEL), prevista 3.2"
       in observada.texto("DET", r, {"mmi": 3.2}))
 
+# Contención: un navegador que no lee a tiempo se desconecta (antes seguía recibiendo pings sin
+# enterarse de que ya no le llegaban las detecciones) y la página no espera al disco
+hub = server.Hub()
+lento, normal = hub.subscribe(), hub.subscribe()
+for i in range(101):
+    hub.publish("log", {"i": i})
+    normal.get_nowait()
+check("contención: el cliente lento sale de la lista", lento not in hub.clients and normal in hub.clients)
+check("contención: el cliente lento recibe la marca de cierre", lento.get_nowait() is None)
+orden = []
+cliente = hub.subscribe()
+_save = store.save
+store.save = lambda det: orden.append("disco" if cliente.qsize() else "disco antes de publicar")
+try:
+    hub.upsert_detection({"id": "PRUEBA-ORDEN"}, "detection")
+finally:
+    store.save = _save
+check("contención: se publica antes de escribir en disco", orden == ["disco"], str(orden))
+
 print()
 if failures:
     print(f"{len(failures)} prueba(s) fallaron: {', '.join(failures)}")
