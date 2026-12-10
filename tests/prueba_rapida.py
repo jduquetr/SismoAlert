@@ -250,8 +250,12 @@ check("usuarios: con puerta, actúa", u2["laboratorios"]["estado"] == "actuar", 
 check("usuarios: la doble llave solo arma", u2["ascensores"]["estado"] == "armada", str(u2["ascensores"]))
 check("usuarios: el margen descuenta lo que tarda la acción",
       u2["centro-datos"]["margen_util_s"] == round(u2["centro-datos"]["margen_s"] - 5, 1))
-tarde = usuarios.evaluar({}, _Loc, mag, _Loc.origin + 60, bien, perfiles=[eafit])["eafit"]["acciones"]
+antes_u = usuarios.evaluar({}, _Loc, mag, ahora, bien, perfiles=[eafit])
+tarde = usuarios.evaluar({}, _Loc, mag, _Loc.origin + 60, bien, previo=antes_u, perfiles=[eafit])["eafit"]["acciones"]
 check("usuarios: después de la S la acción queda marcada como tardía", tarde["megafonia"]["tarde"])
+check("usuarios: se conserva el margen del momento en que se decidió",
+      tarde["megafonia"]["margen_desde"]["actuar"] == u2["megafonia"]["margen_util_s"] > 0
+      and tarde["megafonia"]["margen_util_s"] < 0, str(tarde["megafonia"]))
 sin_acotar = usuarios.evaluar({}, _Loc, mag, ahora, dict(bien, ubicacion={"incertidumbre_km": 716}),
                               perfiles=[eafit])["eafit"]["acciones"]["registro"]
 check("usuarios: sin ubicación acotada no hay margen (no un margen falso)",
@@ -296,7 +300,8 @@ server.hub.detections.pop("DETX")
 check("visor: el estado se envía como JSON, con márgenes por perfil y la decisión de cada detección",
       set(ev["margenes"]) == {p["id"] for p in usuarios.PERFILES} and ev["sombra"]
       and ev["detecciones"][0]["usuarios"]["eafit"] and "cal" not in ev["perfiles"][0])
-check("visor: la página existe", (Path(server.STATIC) / "usuarios.html").exists())
+check("visor: la sección de usuarios está en la página principal",
+      'id="usuarios"' in (Path(server.STATIC) / "index.html").read_text(encoding="utf-8"))
 check("decisiones: el registro lleva la decisión por usuario",
       "usuarios" in decisiones.linea(d | {"id": "X"}, "nueva", T()))
 

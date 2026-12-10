@@ -128,13 +128,22 @@
   .proto { background: var(--panel); border: 1px solid var(--media); border-left: 5px solid var(--media);
            border-radius: 10px; padding: 9px 14px; margin-bottom: 14px; font-size: 13.5px; }
   .proto a { color: var(--baja); white-space: nowrap; }
+  /* Usuarios con protocolo (usuarios.py): mismas etiquetas y tablas que las detecciones */
+  .tag.preparar { background: var(--baja); } .tag.armada { background: var(--media); }
+  .tag.actuar { background: var(--alta); } .tag.sin_accion, .tag.cancelada { background: var(--off); }
+  .tag.operativo { background: var(--ok); } .tag.degradado { background: var(--media); } .tag.ciego { background: var(--alta); }
+  .usr-sel { display: flex; flex-wrap: wrap; gap: 8px; margin: 10px 0 2px; }
+  .usr-sel button { padding: 5px 12px; font-size: 13px; }
+  .usr-h { font-weight: 600; margin-top: 14px; }
+  .mg { font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .mg.neg { color: var(--alta); } .mg.corto { color: var(--media); } .mg.ok { color: var(--ok); font-weight: 600; }
 </style>
 </head>
 <body>
 <main>
   <div class="proto"><b>Prototipo de investigación para pruebas con usuarios institucionales.</b>
     No es una alerta pública ni oficial; la información oficial es la del SGC y, en Medellín, la del DAGRD.
-    <a href="/usuarios">Decisiones en sombra por usuario →</a></div>
+    <a href="#usuarios">Decisiones en sombra por usuario →</a></div>
   <header>
     <div>
       <h1>Alertas de sismos · Medellín</h1>
@@ -161,6 +170,7 @@
     <span><i class="sw tri" style="background:#a0e6ff;border-color:#111;border-width:1px"></i>Intensidad observada en la red del SGC (color MMI; gris: no sobresale del ruido)</span>
     <span><i class="sw" style="background:#c62828"></i>Epicentro revisado por el SGC</span>
     <span><i class="sw" style="background:#fff;border-color:#d97706;border-style:dashed"></i>Epicentro preliminar u otra agencia</span>
+    <span id="usr-leyenda" hidden><i class="sw" style="background:#7c3aed;border-radius:2px;transform:rotate(45deg)"></i>Sitio de un usuario con protocolo</span>
     <span>Círculos: distancia a Medellín</span>
     <span><i class="sw" style="background:transparent;border-color:#2563eb"></i>Onda P</span>
     <span><i class="sw" style="background:transparent;border-color:#dc2626"></i>Onda S</span>
@@ -181,6 +191,11 @@
 
   <h2>Estaciones (SeedLink IRIS: red CM del SGC, IU y EC de Ecuador)</h2>
   <div id="stations" class="stations"></div>
+
+  <section id="usuarios" hidden>
+    <h2>Usuarios con protocolo · decisiones en sombra</h2>
+    <div id="usuarios-panel" class="qinfo"></div>
+  </section>
 
   <h2>Detecciones · toca una para verla en el mapa</h2>
   <details class="levels-guide">
@@ -807,6 +822,7 @@ function renderInfo(d, z) {
     <div class="table-wrap"><table>
       <tr><th>#</th><th>Estación</th><th>Disparo (desde el origen)</th><th>P esperada</th><th>Diferencia</th><th>Después de la 1.ª</th><th>Dist. al epicentro</th><th>STA/LTA</th></tr>${rows}
     </table></div>
+    ${usuariosTabla(d)}
     <div class="muted" style="margin-top:6px">Tiempos de la primera P y S con el modelo IASP91 (la profundidad cuenta).
       Diferencia = disparo observado − P esperada (el detector suele marcar 0,5–3 s tarde).
       La animación va ${ANIM_SPEED} veces más rápido que la realidad.
@@ -1022,6 +1038,138 @@ function mapObservada(d) {
   });
 }
 
+// Usuarios con protocolo (det.usuarios, usuarios.py; ver USUARIOS.md): qué habría decidido el
+// sistema con cada acción de cada usuario. Está en sombra: se calcula y se registra, no se envía.
+// La sección y los sitios del mapa salen de /usuarios/estado; sin servidor (copia estática) no
+// aparecen
+const ESTADO_ACCION = { sin_accion: "sin acción", preparar: "preparar", armada: "armada", actuar: "actuar", cancelada: "cancelada" };
+const NIVEL_ACCION = { preparar: "preparar", actuar: "actuar", doble_llave: "doble llave" };
+const UNIDAD_ACCION = { pga: "cm/s²", pgv: "cm/s" };
+const USUARIO_KEY = "sismos-usuario";
+let usr = null, usrElegido = null, usrLayer = null;
+try { usrElegido = localStorage.getItem(USUARIO_KEY); } catch (e) { /* sin almacenamiento */ }
+const fmtN = (x, dec = 1) => (x == null ? "—" : Number(x).toLocaleString("es-CO", { minimumFractionDigits: dec, maximumFractionDigits: dec }));
+const fmtMargen = (m) => (m == null ? "—" : `${m > 0 ? "+" : ""}${fmtN(m)} s`);
+const perfilDe = (pid) => (usr ? usr.perfiles.find((p) => p.id === pid) : null);
+const nombreUsuario = (pid) => (perfilDe(pid) || {}).nombre || pid;
+const nombreAccion = (pid, aid) => ((perfilDe(pid) || { acciones: [] }).acciones.find((a) => a.id === aid) || {}).nombre || aid;
+
+// Línea de la tarjeta de la detección: cuántas acciones de cada usuario pasaron de "sin acción"
+function usuariosLine(d) {
+  const items = Object.entries(d.usuarios || {}).map(([pid, v]) => {
+    const n = {};
+    Object.values(v.acciones).forEach((a) => { if (a.estado !== "sin_accion") n[a.estado] = (n[a.estado] || 0) + 1; });
+    const tags = ["actuar", "armada", "preparar", "cancelada"].filter((k) => n[k])
+      .map((k) => `<span class="tag ${k}">${n[k]} ${ESTADO_ACCION[k]}</span>`);
+    return tags.length ? `${esc(nombreUsuario(pid))} ${tags.join(" ")}` : null;
+  }).filter(Boolean);
+  if (!items.length) return "";
+  return `<div style="margin-top:8px"><b>Usuarios con protocolo</b> <span class="muted">(en sombra, no se envía)</span>: ${items.join(" · ")}</div>`;
+}
+
+// Cada estado al que llegó la acción, con su hora y el margen útil de ese momento (vacío si la
+// ubicación aún no estaba acotada)
+const horaBogota = (iso) => new Date(String(iso).replace(/Z?$/, "Z"))
+  .toLocaleTimeString("es-CO", { timeZone: "America/Bogota", hour12: false });
+function pasosAccion(a) {
+  const pasos = Object.entries(a.desde || {}).sort((x, y) => x[1].localeCompare(y[1]));
+  if (!pasos.length) return "—";
+  return pasos.map(([e, t]) => {
+    const m = (a.margen_desde || {})[e];
+    return `${esc(ESTADO_ACCION[e] || e)} ${horaBogota(t)} · <span class="mg${m == null ? "" : m < 0 ? " neg" : " ok"}">${m == null ? "sin margen" : fmtMargen(m) + (m < 0 ? " (tarde)" : "")}</span>`;
+  }).join("<br>");
+}
+
+// Tabla del panel de la detección elegida: cada acción con su estado, ruta, margen y motivo
+function usuariosTabla(d) {
+  const filas = Object.entries(d.usuarios || {}).flatMap(([pid, v]) => Object.entries(v.acciones)
+    .filter(([, a]) => a.estado !== "sin_accion")
+    .map(([aid, a]) => `<tr><td>${esc(nombreUsuario(pid))}</td><td>${esc(nombreAccion(pid, aid))}</td>
+      <td><span class="tag ${esc(a.estado)}">${esc(ESTADO_ACCION[a.estado] || a.estado)}</span></td>
+      <td>${Math.round(a.prob * 100)} %</td><td>${esc(a.ruta || "—")}</td>
+      <td>${pasosAccion(a)}</td>
+      <td class="muted">${esc(a.motivo || (a.margen_s == null ? "sin ubicación acotada: margen sin calcular" : ""))}</td></tr>`));
+  if (!filas.length) return "";
+  return `<div class="usr-h">Usuarios con protocolo <span class="muted">(en sombra, no se envía)</span></div>
+    <div class="table-wrap"><table><tr><th>Usuario</th><th>Acción</th><th>Estado</th><th>Prob.</th><th>Ruta</th><th>Cuándo · margen útil en ese momento</th><th>Motivo</th></tr>${filas.join("")}</table></div>`;
+}
+
+function renderUsuarios() {
+  const p = perfilDe(usrElegido) || usr.perfiles[0];
+  const box = $("#usuarios-panel");
+  if (!p) { box.innerHTML = '<div class="empty">No hay perfiles de usuario cargados.</div>'; return; }
+  usrElegido = p.id;
+  const sal = usr.salud;
+  const tmin = Math.max(1, Math.min(...p.acciones.map((a) => a.t_accion_s)));
+  const caben = (m) => (m == null || m <= 0 ? 0 : p.acciones.filter((a) => a.t_accion_s <= m).length);
+  const clase = (m) => (m == null ? "" : m <= 0 ? " neg" : m < tmin ? " corto" : " ok");
+  const celda = (m, sub) => `<td class="mg${clase(m)}" title="caben ${caben(m)} de ${p.acciones.length} acciones">${fmtMargen(m)}${sub ? `<br><span class="muted">${esc(sub)}</span>` : ""}</td>`;
+  const acciones = p.acciones.map((a) => `<tr><td>${esc(a.nombre)}</td>
+      <td>${a.medida === "mmi" ? `MMI ${fmtN(a.umbral)}` : `${fmtN(a.umbral, 0)} ${UNIDAD_ACCION[a.medida]} <span class="muted">(≈ MMI ${fmtN(a.umbral_mmi)})</span>`}</td>
+      <td>${fmtN(a.t_accion_s, 0)} s</td><td>${esc(NIVEL_ACCION[a.nivel] || a.nivel)}</td><td>${esc(a.modo || "")}</td>
+      <td>${fmtN(a.c_l, 2)}</td></tr>`).join("");
+  const margenes = (usr.margenes[p.id] || []).map((m) => `<tr>
+      <td>${esc(m.nombre)}<br><span class="muted">${m.distancia_km} km · prof. ${m.depth} km · S a los ${fmtN(m.s_sitio_s)} s</span></td>
+      ${celda(m.red_actual.preparar, m.red_actual.primera)}
+      ${celda(m.red_actual.actuar, m.red_actual.segunda_independiente && `2.ª: ${m.red_actual.segunda_independiente}`)}
+      ${celda(m.sgc_5s)}${celda(m.en_sitio)}</tr>`).join("");
+  const n = [...dets.values()].filter((d) => d.usuarios && d.usuarios[p.id]).length;
+  $("#usuarios-panel").innerHTML = `
+    <div class="qgrid">
+      <div><span class="k">Servicio</span><span class="v"><span class="tag ${esc(sal.estado)}">${esc(sal.estado)}</span>
+        ${sal.vivas} de ${sal.total} estaciones con datos</span></div>
+      <div><span class="k">Retraso mediano</span><span class="v">${sal.latencia_mediana_s == null
+        ? `aún sin medir; se supone ${fmtN(usr.latencia_defecto_s)} s` : `${fmtN(sal.latencia_mediana_s)} s`}</span></div>
+      <div><span class="k">Detecciones con decisión para este usuario</span><span class="v">${n} · se ven en cada detección</span></div>
+      ${sal.motivos.length ? `<div><span class="k">Por qué</span><span class="v">${sal.motivos.map(esc).join(" · ")}</span></div>` : ""}
+    </div>
+    <div class="usr-sel">${usr.perfiles.map((x) => `<button data-id="${esc(x.id)}"${x.id === p.id ? ' class="primary"' : ""}>${esc(x.nombre)}</button>`).join("")}</div>
+    <div class="muted">Sitio ${fmtN(p.sitio.lat, 4)}, ${fmtN(p.sitio.lon, 4)} · calibración ${esc(p.sitio.calibracion || "ninguna (AWW12)")}
+      · término de sitio ${fmtN(p.sitio.termino_sitio)} (declarado, sin medir)${p.virtual ? " · usuario virtual: un tipo de usuario, no un acuerdo" : ""}</div>
+    <div class="usr-h">Acciones</div>
+    <div class="table-wrap"><table><tr><th>Acción</th><th>Umbral</th><th>Necesita</th><th>Nivel</th><th>Modo</th><th>Costo/pérdida</th></tr>${acciones}</table></div>
+    <div class="usr-h">Segundos antes de la onda S en el sitio, por fuente</div>
+    <div class="table-wrap"><table><tr><th>Fuente</th><th>Red actual: preparar</th><th>Red actual: actuar</th><th>SGC a 5 s, sobre la fuente</th><th>Sensor en el sitio</th></tr>${margenes}</table></div>
+    <div class="muted" style="margin-top:6px">IASP91, 4 s de proceso y 1 s de difusión. Red actual: las estaciones con datos y su retraso
+      medido ahora; «actuar» espera a la segunda estación distinta de HEL (la puerta). SGC: una estación sobre el epicentro con 5 s
+      de retraso (hoy no hay ese flujo). En el sitio: 2,5 s de onda P y 0,75 s para actuar. En verde caben acciones del usuario
+      (pase el cursor para ver cuántas); en ámbar, menos que la más rápida; en rojo, sin aviso. «Preparar» basta con una estación;
+      «actuar» exige la puerta; la doble llave solo arma. La probabilidad aún no está calibrada.</div>`;
+  box.querySelectorAll(".usr-sel button").forEach((b) => b.onclick = () => {
+    usrElegido = b.dataset.id;
+    try { localStorage.setItem(USUARIO_KEY, usrElegido); } catch (e) { /* sin almacenamiento */ }
+    renderUsuarios();
+  });
+}
+
+// Sitios de los usuarios en el mapa, como rombos (capa que se puede apagar)
+function mapUsuarios() {
+  if (!map || !layersControl || usrLayer) return;
+  usrLayer = L.layerGroup();
+  usr.perfiles.forEach((p) => L.marker([p.sitio.lat, p.sitio.lon], {
+    icon: L.divIcon({ className: "", iconSize: [14, 14], iconAnchor: [7, 7],
+      html: '<svg width="14" height="14"><rect x="3" y="3" width="8" height="8" transform="rotate(45 7 7)" fill="#7c3aed" stroke="#fff" stroke-width="1.5"/></svg>' }),
+  }).addTo(usrLayer).bindTooltip(`<b>${esc(p.nombre)}</b><br>${p.acciones.length} acciones · decisiones en sombra`));
+  const name = "Usuarios con protocolo";
+  layersControl.addOverlay(usrLayer, name);
+  if (overlayOn(name, true)) usrLayer.addTo(map);
+  $("#usr-leyenda").hidden = false;
+}
+
+async function loadUsuarios() {
+  try {
+    const r = await fetch("/usuarios/estado");
+    if (!r.ok) return;
+    usr = await r.json();
+  } catch (e) { return; }  // copia estática o servidor sin la sección
+  const primera = $("#usuarios").hidden;
+  $("#usuarios").hidden = false;
+  renderUsuarios();
+  mapUsuarios();
+  if (primera && dets.size) renderDets();  // con los nombres de los usuarios y sus acciones
+  if (location.hash === "#usuarios" && !loadUsuarios.visto) { loadUsuarios.visto = true; $("#usuarios").scrollIntoView(); }
+}
+
 // Estado de la búsqueda en catálogos de una detección sin coincidencias. Las detecciones
 // guardadas antes de que existiera el campo "search" se dan por terminadas tras 35 min.
 function catalogStatus(d) {
@@ -1061,6 +1209,7 @@ function renderDets() {
       ${lejanoLine(d)}
       ${ciudadesLine(d)}
       ${observadaLine(d)}
+      ${usuariosLine(d)}
       ${d.discarded ? `<div class="muted" style="margin-top:8px"><b>Descartada:</b> ${esc(d.discarded)}</div>` : ""}
       ${cat.length ? `<div class="table-wrap"><table><tr><th>Fuente</th><th>Mag.</th><th>Lugar</th><th>Distancia</th><th>Prioridad</th></tr>${rows}</table></div>`
                    : `<div class="muted" style="margin-top:8px">${catalogStatus(d)}</div>`}
@@ -1207,6 +1356,8 @@ $("#test-panama").onclick = () => fetch("/test?t=2026-10-09T17:56:55.778Z", {
 document.addEventListener("visibilitychange", () => { if (!document.hidden) document.title = "Alertas de sismos"; });
 initMap();
 connect();
+loadUsuarios();
+setInterval(loadUsuarios, 10000);
 </script>
 </body>
 </html>

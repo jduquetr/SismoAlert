@@ -912,7 +912,11 @@ class Handler(BaseHTTPRequestHandler):
                         "notify_levels": config.GDACS_NOTIFY_LEVELS, "events": _gdacs["events"]}
             self._send(200, json.dumps(data, default=to_json, ensure_ascii=False))
         elif path == "/usuarios":
-            self._send(200, (STATIC / "usuarios.html").read_bytes(), "text/html; charset=utf-8")
+            # La sección de usuarios vive en la página principal
+            self.send_response(302)
+            self.send_header("Location", "/#usuarios")
+            self.send_header("Content-Length", "0")
+            self.end_headers()
         elif path == "/usuarios/estado":
             self._send(200, json.dumps(estado_usuarios(), default=to_json, ensure_ascii=False))
         elif path == "/fallas-gem.json":

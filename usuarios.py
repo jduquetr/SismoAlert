@@ -219,16 +219,21 @@ def _accion(a, cands, gate, llegada, now, antes):
     out = {"estado": estado, "prob": round(float(p), 2), "ruta": ruta, "motivo": motivo,
            "margen_s": margen,
            "margen_util_s": round(margen - a["t_accion_s"], 1) if margen is not None else None,
-           "desde": dict((antes or {}).get("desde") or {})}
+           "desde": dict((antes or {}).get("desde") or {}),
+           "margen_desde": dict((antes or {}).get("margen_desde") or {})}
     out["tarde"] = estado != "sin_accion" and out["margen_util_s"] is not None and out["margen_util_s"] < 0
     if estado != "sin_accion" and estado not in out["desde"]:
+        # Cuándo se llegó a cada estado y con qué margen útil: lo que cuenta para el usuario
+        # (el margen de las actualizaciones posteriores solo baja con el reloj)
         out["desde"][estado] = str(now)
+        out["margen_desde"][estado] = out["margen_util_s"]
     return out
 
 
 def evaluar(picks, loc, mag, now, det, previo=None, perfiles=None):
     """det["usuarios"]: {perfil: {sitio, mmi, sigma, ruta, llegada_s, distancia_km, puerta,
-    acciones: {acción: {estado, prob, ruta, motivo, margen_s, margen_util_s, tarde, desde}}}}.
+    acciones: {acción: {estado, prob, ruta, motivo, margen_s, margen_util_s, tarde, desde,
+    margen_desde}}}}. desde y margen_desde: cuándo se llegó a cada estado y con qué margen útil.
 
     Se guardan los perfiles con alguna acción con probabilidad de al menos
     USUARIOS_PROB_GUARDAR y los que ya estaban (para ver cómo cambió la decisión)."""

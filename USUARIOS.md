@@ -12,7 +12,7 @@ Por ahora todo es **en sombra**. El sistema calcula y registra qué habría deci
 | `perfiles/ejemplo.json` | Cuatro usuarios **virtuales**: campus EAFIT (usuario cero), hospital de alta complejidad, centro de control de transporte masivo y central hidroeléctrica del oriente. Son tipos de usuario, no acuerdos con ninguna entidad. |
 | `escenarios_fuente.json` | Siete sismos representativos: Romeral cercano y a 60 km, losa intermedia Chocó-Caldas (Bagadó, San José del Palmar), Murindó-Atrato, interfase del Chocó y Nido de Bucaramanga. |
 | `det["usuarios"]` y `decisiones.jsonl` | La decisión de cada acción en cada actualización del asociador bayesiano, también en el repaso con señal archivada. |
-| `/usuarios` | El visor. `/usuarios/estado` entrega lo mismo en JSON. |
+| Página principal | Sección «Usuarios con protocolo» con el estado del servicio, las acciones de cada usuario y los márgenes por fuente; los sitios en el mapa (rombos morados, capa que se puede apagar); en cada detección, una línea con el estado de las acciones de cada usuario; y, al tocarla, la tabla de cada acción con la hora y el margen útil de cada paso. `/usuarios` lleva a la sección y `/usuarios/estado` entrega su contenido en JSON. |
 
 Los perfiles reales van **fuera del repositorio**: `SISMOALERT_PERFILES=/ruta/perfiles.json`. Con `SISMOALERT_USUARIOS=0` se apaga todo.
 
@@ -50,7 +50,7 @@ Los perfiles reales van **fuera del repositorio**: `SISMOALERT_PERFILES=/ruta/pe
 
 El PLUM extendido no se usa en los sitios: lleva hasta el sitio una estación lejana suponiendo el sismo somero. Con estaciones sobre la losa intermedia subestimaría la intensidad.
 
-**Estados:** `sin_accion`, `preparar`, `armada`, `actuar`, `cancelada` (la detección se descartó). `desde` guarda cuándo se llegó a cada uno.
+**Estados:** `sin_accion`, `preparar`, `armada`, `actuar`, `cancelada` (la detección se descartó). `desde` y `margen_desde` guardan cuándo se llegó a cada uno y con qué margen útil; el margen de las actualizaciones posteriores solo baja con el reloj.
 
 **Margen útil:** llegada de la S al sitio menos la hora de la decisión, menos `t_accion_s`. Si es negativo, la acción queda marcada como tardía. La S es una aproximación del cruce del umbral: en los sismos intermedios grandes la P ya se siente y los umbrales bajos se cruzan antes.
 
