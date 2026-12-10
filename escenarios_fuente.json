@@ -1,0 +1,12 @@
+{
+ "descripcion": "Sismos representativos de las fuentes que dominan la amenaza en Antioquia, para calcular cuántos segundos de aviso caben en cada sitio de usuario (usuarios.margenes). Bagadó y San José del Palmar son sismos reales (USGS); los demás son puntos aproximados de cada fuente: sirven para el orden de magnitud del aviso, no como epicentros.",
+ "escenarios": [
+  {"id": "romeral-cercano", "nombre": "Romeral cercano (aprox., 30 km al SW de Medellín)", "lat": 6.00, "lon": -75.72, "depth": 10, "tipo": "cortical"},
+  {"id": "romeral", "nombre": "Romeral (aprox., 60 km al SW de Medellín)", "lat": 5.78, "lon": -75.88, "depth": 10, "tipo": "cortical"},
+  {"id": "losa-bagado", "nombre": "Losa intermedia Chocó-Caldas, tipo Bagadó (M4,6, 1-dic-2026)", "lat": 5.3481, "lon": -76.3128, "depth": 112, "tipo": "intermedio"},
+  {"id": "losa-palmar", "nombre": "Losa intermedia Chocó-Caldas, tipo San José del Palmar (Mw7,4, 10-ago-2026)", "lat": 4.8601, "lon": -76.2558, "depth": 116, "tipo": "intermedio"},
+  {"id": "murindo", "nombre": "Murindó-Atrato (aprox., sismo de 1992)", "lat": 7.05, "lon": -76.78, "depth": 15, "tipo": "cortical"},
+  {"id": "interfase", "nombre": "Interfase de la costa del Chocó (aprox.)", "lat": 5.50, "lon": -77.55, "depth": 25, "tipo": "interfase"},
+  {"id": "nido", "nombre": "Nido de Bucaramanga", "lat": 6.82, "lon": -73.17, "depth": 145, "tipo": "intermedio"}
+ ]
+}

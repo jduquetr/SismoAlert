@@ -59,6 +59,8 @@ def leer_decisiones(paths):
         for line in open(p, encoding="utf-8"):
             if line.strip():
                 d = json.loads(line)
+                if d.get("prueba") or str(d.get("id", "")).startswith("PRUEBA"):
+                    continue  # detección simulada con POST /test
                 d["emitida"] = UTCDateTime(d["emitida"])
                 lineas.append(d)
     return lineas

@@ -20,6 +20,10 @@ Formato (versión 1), una línea JSON por decisión:
   alerta (bool), alerta_desde (ISO o null)} y, cuando la haya, observada ({mmi, cruces:
   {umbral: hora ISO}}, lo que ya midió HEL en tiempo real) y umbral (MMI de la alerta).
   Campo agregado el 23-oct-2026; las líneas anteriores no lo traen.
+- usuarios: la decisión en sombra de cada acción de cada perfil (usuarios.evaluar), o null.
+  Campo agregado el 10-dic-2026.
+- prueba: true si la detección salió de POST /test (simulada); la evaluación la ignora. Campo
+  agregado el 10-dic-2026; las líneas anteriores no lo traen (eran todas id PRUEBA...).
 """
 import json
 import logging
@@ -47,7 +51,8 @@ def linea(det, evento, hora, origen="vivo", asociador=None):
             "estaciones": det.get("stations", {}), "ubicacion": det.get("ubicacion"),
             "magnitud": det.get("magnitud"), "descartada": det.get("discarded"),
             "asociador": asociador or config.ASOCIADOR, "medellin": det.get("medellin"),
-            "ciudades": det.get("ciudades")}
+            "ciudades": det.get("ciudades"), "usuarios": det.get("usuarios"),
+            "prueba": bool(det.get("test"))}
 
 
 def registrar(det, evento, hora=None, archivo=ARCHIVO):

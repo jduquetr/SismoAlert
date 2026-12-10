@@ -27,6 +27,7 @@ import magnitud
 import sources
 import store
 import traveltime
+import usuarios
 from detector import LEVEL_LABELS, Associator, StationTrigger, simultaneous_artifact
 from emsc import EmscStream
 from observada import Observada
@@ -72,6 +73,20 @@ class Hub:
                     q.put_nowait(msg)
                 except queue.Full:
                     self.clients.remove(q)
+                    self._cerrar(q)
+
+    @staticmethod
+    def _cerrar(q):
+        """Un cliente que no lee a tiempo sale de la lista, pero su conexión seguía abierta y
+        recibiendo pings: creía estar al día sin recibir nada más. Se vacía su cola y se le deja
+        la marca de cierre (None) para que el manejador corte la conexión; el navegador se
+        reconecta solo y vuelve a pedir /state."""
+        try:
+            while True:
+                q.get_nowait()
+        except queue.Empty:
+            pass
+        q.put_nowait(None)
 
     def note(self, text):
         log.info(text)
@@ -85,11 +100,13 @@ class Hub:
             self.detections[det["id"]] = det
             if len(self.detections) > 30:
                 self.detections.pop(next(iter(self.detections)))
+        # Primero se publica y después se guarda: store.save reescribe todo el GeoJSON y crece
+        # con los meses de operación; la página no debe esperar al disco
+        self.publish(kind, det)
         try:
             store.save(det)
         except Exception:
             log.exception("No se pudo guardar %s", det["id"])
-        self.publish(kind, det)
 
     def snapshot(self):
         with self.lock:
@@ -368,6 +385,7 @@ def on_update(det):
     reason = simultaneous_artifact(det)
     if reason and not det.get("discarded"):
         det["discarded"] = reason
+        usuarios.cancelar(det)
         hub.note(f"{det['id']} descartada: {reason}")
     decisiones.registrar(det, "actualizacion")
     hub.upsert_detection(det, "update")
@@ -654,11 +672,17 @@ def _on_trace(trace):
         log_pick(sta, was, trig.peak_ratio if trig.onset == was else was_peak)
     if onset and not trig.triggered:
         log_pick(sta, onset, trig.peak_ratio)  # empezó y terminó en el mismo paquete
-    if onset:
-        log.info("Disparo %s %s (STA/LTA %.1f)", sta, onset, trig.peak_ratio)
-        assoc.trigger(sta, onset, trig.peak_ratio)
-    elif trig.triggered:
-        assoc.peak(sta, trig.peak_ratio)
+    # Un error del asociador no debe subir al hilo del SeedLink: la reconexión vaciaría el
+    # STA/LTA de todas las estaciones de esa fuente y el sistema quedaría ciego decenas de
+    # segundos, justo durante un sismo
+    try:
+        if onset:
+            log.info("Disparo %s %s (STA/LTA %.1f)", sta, onset, trig.peak_ratio)
+            assoc.trigger(sta, onset, trig.peak_ratio)
+        elif trig.triggered:
+            assoc.peak(sta, trig.peak_ratio)
+    except Exception:
+        log.exception("Error del asociador con el disparo de %s", sta)
 
 
 def streams_por_fuente():
@@ -793,6 +817,30 @@ def gdacs_loop():
         time.sleep(config.GDACS_REFRESH_S)
 
 
+def estado_usuarios():
+    """Lo que muestra el visor de usuarios (/usuarios): perfiles, estado del servicio, márgenes
+    por sitio y fuente con el retraso medido ahora, y la decisión en sombra de cada detección."""
+    vivas = alive_stations()
+    lats = lat.actuales()
+    with hub.lock:
+        dets = list(hub.detections.values())[::-1]
+    campos = ("id", "first_onset", "detected_at", "level", "message", "ubicacion", "magnitud",
+              "discarded", "test", "usuarios", "medellin")
+    return {"sombra": True, "pruebas": config.PERMITIR_PRUEBAS,
+            "aviso": ("Prototipo de investigación para pruebas con usuarios institucionales. "
+                      "No es una alerta pública ni oficial; la información oficial es la del SGC "
+                      "y, en Medellín, la del DAGRD."),
+            "salud": usuarios.salud(vivas, lats, len(config.STATIONS)),
+            "latencias": {s: lats.get(s) for s in config.STATIONS},
+            "vivas": vivas, "latencia_defecto_s": config.LATENCIA_DEFECTO_S,
+            "perfiles": [usuarios.publico(p) for p in usuarios.PERFILES],
+            "margenes": {p["id"]: usuarios.margenes(p["sitio"], lats, vivas) for p in usuarios.PERFILES},
+            "detecciones": [{k: d.get(k) for k in campos}
+                            | {"catalogo": {n: {"mag": e.get("mag"), "place": e.get("place")}
+                                            for n, e in (d.get("catalog") or {}).items()}}
+                            for d in dets if d.get("stations")]}
+
+
 def station_info():
     """Estado de cada estación junto con su red y ubicación (para la lista y el mapa)."""
     out = []
@@ -863,6 +911,14 @@ class Handler(BaseHTTPRequestHandler):
                 data = {"generated": _gdacs["generated"], "days": config.GDACS_DAYS,
                         "notify_levels": config.GDACS_NOTIFY_LEVELS, "events": _gdacs["events"]}
             self._send(200, json.dumps(data, default=to_json, ensure_ascii=False))
+        elif path == "/usuarios":
+            # La sección de usuarios vive en la página principal
+            self.send_response(302)
+            self.send_header("Location", "/#usuarios")
+            self.send_header("Content-Length", "0")
+            self.end_headers()
+        elif path == "/usuarios/estado":
+            self._send(200, json.dumps(estado_usuarios(), default=to_json, ensure_ascii=False))
         elif path == "/fallas-gem.json":
             self._send(200, (STATIC / "fallas-gem.json").read_bytes(), "application/json; charset=utf-8")
         elif path == "/tiempos.js":
@@ -884,6 +940,7 @@ class Handler(BaseHTTPRequestHandler):
             snap = hub.snapshot()
             snap["stations"] = station_info()
             snap["medellin"] = config.MEDELLIN
+            snap["pruebas"] = config.PERMITIR_PRUEBAS
             self._send(200, json.dumps(snap, default=to_json, ensure_ascii=False))
         elif path == "/events":
             self.send_response(200)
@@ -899,6 +956,8 @@ class Handler(BaseHTTPRequestHandler):
                         msg = q.get(timeout=15)
                     except queue.Empty:
                         msg = ": ping\n\n"
+                    if msg is None:
+                        break  # expulsado por no leer a tiempo (Hub._cerrar)
                     self.wfile.write(msg.encode("utf-8"))
                     self.wfile.flush()
             except (BrokenPipeError, ConnectionResetError, ConnectionAbortedError):
@@ -913,6 +972,9 @@ class Handler(BaseHTTPRequestHandler):
         if url.path == "/test":
             # Simula una detección. Con ?t=<hora UTC> busca un sismo pasado en los catálogos.
             # El cuerpo puede traer las estaciones: {"HEL": {"onset": ..., "ratio": ...}, ...}
+            if not config.PERMITIR_PRUEBAS:
+                self._send(403, '{"error": "pruebas apagadas en este servidor (SISMOALERT_PRUEBAS=1)"}')
+                return
             qs = parse_qs(url.query)
             t = UTCDateTime(qs["t"][0]) if "t" in qs else UTCDateTime()
             length = int(self.headers.get("Content-Length") or 0)

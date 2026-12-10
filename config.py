@@ -49,10 +49,12 @@ ALERT_LOCAL_ONLY = True
 # Relación STA/LTA mínima en HEL para alertar sin confirmación de otras estaciones
 LOCAL_ONLY_MIN_RATIO = 8.0
 
-# Qué asociador junta los disparos en detecciones: "ventana" (detector.Associator, todo lo
-# que cae en ASSOC_WINDOW_S) o "bayesiano" (asociador.py, ver JAPON.md). Se elige por máquina
-# en config_local.py.
-ASOCIADOR = "ventana"
+# Qué asociador junta los disparos en detecciones: "bayesiano" (asociador.py, ver JAPON.md) o
+# "ventana" (detector.Associator, todo lo que cae en ASSOC_WINDOW_S). Solo el bayesiano ubica,
+# calcula la magnitud y prevé la intensidad: con "ventana" no hay previsión ni alerta por
+# intensidad. Producción usa el bayesiano desde el 22-oct-2026; por defecto también, para que
+# una máquina sin config_local.py no quede sin previsión (tests/prueba_japon.py lo vigila).
+ASOCIADOR = "bayesiano"
 
 # Ubicador y asociador bayesianos (ubicador.py, asociador.py), adaptados del método IPF de
 # Japón (Tamaribuchi et al., 2014). Valores del artículo entre paréntesis.
@@ -318,9 +320,40 @@ OBSERVADA_PLAZO_S = 30 * 60     # desde la detección; después se deja de esper
 # que no son navegador. Mantener apagado hasta tener autorización del SGC.
 USE_SGC_ARCHIVE_FEED = False
 
+# Aviso dirigido a usuarios con protocolo (usuarios.py, USUARIOS.md), en sombra: se calcula y se
+# registra qué habría decidido el sistema para cada acción de cada perfil, sin enviar nada.
+# Los perfiles de ejemplo son virtuales; los reales van fuera del repositorio
+USUARIOS_SOMBRA = os.environ.get("SISMOALERT_USUARIOS", "1") == "1"
+USUARIOS_PERFILES = os.environ.get("SISMOALERT_PERFILES",
+                                   os.path.join(os.path.dirname(os.path.abspath(__file__)), "perfiles", "ejemplo.json"))
+USUARIOS_PROB_GUARDAR = 0.05
+# Sin ubicación acotada no se calcula el margen de las acciones (usuarios._llegada_s)
+USUARIOS_INC_MARGEN_KM = 500
+# Puerta para ACTUAR por la ruta de magnitud (las 3 falsas en vivo salieron con 1-3 estaciones y
+# 300-560 km de incertidumbre): estaciones fuertes distintas de la local, incertidumbre máxima
+# de la ubicación y distancia mínima al borde de la malla (un sismo de fuera queda en el borde)
+PUERTA_MIN_ESTACIONES = 2
+PUERTA_INC_MAX_KM = 100
+PUERTA_BORDE_GRADOS = 0.5
+# Márgenes por sitio y fuente (usuarios.margenes): proceso y difusión como en el dictamen del
+# consejo; retraso de una estación sin medida (HEL medía 16,5 s en nov-2026); alerta en sitio
+LATENCIA_DEFECTO_S = 16.5
+MARGEN_PROCESO_S = 4.0
+MARGEN_DIFUSION_S = 1.0
+EN_SITIO_P_S = 2.5
+EN_SITIO_ACTUAR_S = 0.75
+# Estado del servicio en el visor: degradado sin la estación local, con menos estaciones o con
+# más retraso mediano que esto
+SALUD_MIN_ESTACIONES = 4
+SALUD_LATENCIA_MAX_S = 20.0
+
 # Servidor web local
 HTTP_HOST = "127.0.0.1"
 HTTP_PORT = 8765
+# POST /test (detección simulada): apagado por defecto, para que en producción nadie pueda
+# fabricar una detección. Para probar en un equipo propio: SISMOALERT_PRUEBAS=1. Las
+# detecciones de prueba quedan marcadas ("prueba": true) en datos/decisiones.jsonl
+PERMITIR_PRUEBAS = os.environ.get("SISMOALERT_PRUEBAS", "0") == "1"
 # Páginas que pueden leer /sismos-detectados.geojson desde el navegador (CORS): el visor
 # sismos-3d-colombia en Vercel (producción y vistas previas), GitHub Pages y pruebas locales.
 VISOR_ORIGINS = (r"^https://sismos-3d-colombia(-[a-z0-9-]+)?\.vercel\.app$"
