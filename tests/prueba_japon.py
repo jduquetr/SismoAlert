@@ -241,6 +241,14 @@ with tempfile.TemporaryDirectory() as d:
     check("latencia por hora: viaje 12 s, paquete 4 s, retraso 16 s",
           x["paquetes"] == 10 and x["viaje_s"] == 12 and x["duracion_s"] == 4 and x["retraso_s"] == 16, x)
 
+# El asociador por omisión es el que prevé la intensidad: con el de la ventana, una máquina sin
+# config_local.py se quedaba sin previsión ni alerta por intensidad sin que nada avisara
+check("el asociador por omisión es el bayesiano", config.ASOCIADOR == "bayesiano"
+      or Path(__file__).resolve().parent.parent.joinpath("config_local.py").exists(), config.ASOCIADOR)
+dets = replay([(t, s, 20.0) for s, t in picks.items()])
+check("cada detección trae la previsión para Medellín", dets and all("medellin" in d for d in dets),
+      f"{[sorted(d) for d in dets]}")
+
 print()
 if failures:
     print(f"{len(failures)} prueba(s) fallaron: {', '.join(failures)}")

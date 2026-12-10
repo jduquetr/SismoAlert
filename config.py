@@ -49,10 +49,12 @@ ALERT_LOCAL_ONLY = True
 # Relación STA/LTA mínima en HEL para alertar sin confirmación de otras estaciones
 LOCAL_ONLY_MIN_RATIO = 8.0
 
-# Qué asociador junta los disparos en detecciones: "ventana" (detector.Associator, todo lo
-# que cae en ASSOC_WINDOW_S) o "bayesiano" (asociador.py, ver JAPON.md). Se elige por máquina
-# en config_local.py.
-ASOCIADOR = "ventana"
+# Qué asociador junta los disparos en detecciones: "bayesiano" (asociador.py, ver JAPON.md) o
+# "ventana" (detector.Associator, todo lo que cae en ASSOC_WINDOW_S). Solo el bayesiano ubica,
+# calcula la magnitud y prevé la intensidad: con "ventana" no hay previsión ni alerta por
+# intensidad. Producción usa el bayesiano desde el 22-oct-2026; por defecto también, para que
+# una máquina sin config_local.py no quede sin previsión (tests/prueba_japon.py lo vigila).
+ASOCIADOR = "bayesiano"
 
 # Ubicador y asociador bayesianos (ubicador.py, asociador.py), adaptados del método IPF de
 # Japón (Tamaribuchi et al., 2014). Valores del artículo entre paréntesis.

@@ -28,8 +28,9 @@ Fuentes:
 | `magnitud.json` | Coeficientes calibrados y sensibilidad de cada sensor. Lo genera `tools/calibrar_magnitud.py`. |
 | `tests/prueba_japon.py` | Pruebas sintéticas (en el CI): ubicación, disparo de ruido, dos sismos simultáneos, magnitud. |
 
-**Cómo activarlo**: en `config_local.py` de la máquina, `ASOCIADOR = "bayesiano"` (por
-omisión es `"ventana"`, el de siempre) y reiniciar el servicio. Cada detección guarda entonces
+**Cómo activarlo**: es el asociador por omisión desde el 10-dic-2026 (`ASOCIADOR =
+"bayesiano"`); para volver al de la ventana, `ASOCIADOR = "ventana"` en `config_local.py` de la
+máquina y reiniciar el servicio. Con la ventana no hay previsión de intensidad. Cada detección guarda entonces
 su ubicación en `ubicacion`. Con cualquiera de los dos, el servidor anota todos los disparos
 en `datos/disparos.jsonl`, también los que no llegan a detección, para poder volver a pasar un
 periodo por ambos asociadores. Los parámetros nuevos están en `config.py` (`UBICADOR_*`,
