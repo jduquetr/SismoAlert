@@ -321,6 +321,10 @@ USE_SGC_ARCHIVE_FEED = False
 # Servidor web local
 HTTP_HOST = "127.0.0.1"
 HTTP_PORT = 8765
+# POST /test (detección simulada): apagado por defecto, para que en producción nadie pueda
+# fabricar una detección. Para probar en un equipo propio: SISMOALERT_PRUEBAS=1. Las
+# detecciones de prueba quedan marcadas ("prueba": true) en datos/decisiones.jsonl
+PERMITIR_PRUEBAS = os.environ.get("SISMOALERT_PRUEBAS", "0") == "1"
 # Páginas que pueden leer /sismos-detectados.geojson desde el navegador (CORS): el visor
 # sismos-3d-colombia en Vercel (producción y vistas previas), GitHub Pages y pruebas locales.
 VISOR_ORIGINS = (r"^https://sismos-3d-colombia(-[a-z0-9-]+)?\.vercel\.app$"

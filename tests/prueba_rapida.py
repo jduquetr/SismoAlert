@@ -197,6 +197,19 @@ finally:
     store.save = _save
 check("contención: se publica antes de escribir en disco", orden == ["disco"], str(orden))
 
+# Pruebas simuladas: apagadas por defecto, marcadas en el registro y fuera de la evaluación
+import decisiones  # noqa: E402
+from evaluacion.evaluar import leer_decisiones  # noqa: E402
+check("pruebas: POST /test apagado por defecto", config.PERMITIR_PRUEBAS is False
+      or __import__("os").environ.get("SISMOALERT_PRUEBAS") == "1")
+with tempfile.TemporaryDirectory() as tmp:
+    reg = Path(tmp) / "decisiones.jsonl"
+    decisiones.registrar({"id": "X1", "test": True}, "nueva", archivo=reg)
+    decisiones.registrar({"id": "DET20261201152740"}, "nueva", archivo=reg)
+    lineas = [json.loads(x) for x in reg.read_text(encoding="utf-8").splitlines()]
+    check("pruebas: la detección simulada queda marcada", [x["prueba"] for x in lineas] == [True, False])
+    check("pruebas: la evaluación no la lee", [d["id"] for d in leer_decisiones([reg])] == ["DET20261201152740"])
+
 print()
 if failures:
     print(f"{len(failures)} prueba(s) fallaron: {', '.join(failures)}")

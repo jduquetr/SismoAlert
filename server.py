@@ -906,6 +906,7 @@ class Handler(BaseHTTPRequestHandler):
             snap = hub.snapshot()
             snap["stations"] = station_info()
             snap["medellin"] = config.MEDELLIN
+            snap["pruebas"] = config.PERMITIR_PRUEBAS
             self._send(200, json.dumps(snap, default=to_json, ensure_ascii=False))
         elif path == "/events":
             self.send_response(200)
@@ -937,6 +938,9 @@ class Handler(BaseHTTPRequestHandler):
         if url.path == "/test":
             # Simula una detección. Con ?t=<hora UTC> busca un sismo pasado en los catálogos.
             # El cuerpo puede traer las estaciones: {"HEL": {"onset": ..., "ratio": ...}, ...}
+            if not config.PERMITIR_PRUEBAS:
+                self._send(403, '{"error": "pruebas apagadas en este servidor (SISMOALERT_PRUEBAS=1)"}')
+                return
             qs = parse_qs(url.query)
             t = UTCDateTime(qs["t"][0]) if "t" in qs else UTCDateTime()
             length = int(self.headers.get("Content-Length") or 0)

@@ -1119,6 +1119,8 @@ function addLog(e) {
 
 async function load() {
   const s = await (await fetch("/state")).json();
+  // POST /test viene apagado en producción (config.PERMITIR_PRUEBAS): sin él, los botones sobran
+  if (s.pruebas === false) ["#test", "#test-panama"].forEach((id) => { $(id).hidden = true; });
   renderStations(s.stations);
   s.detections.forEach((d) => { dets.set(d.id, d); notified.add(`${d.id}:${shownLevel(d)}`); });
   renderDets();
