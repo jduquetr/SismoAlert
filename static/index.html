@@ -28,6 +28,8 @@
   main { max-width: 960px; margin: 0 auto; padding: 20px 16px 48px; }
   header { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; justify-content: space-between; }
   h1 { font-size: 20px; margin: 0; }
+  .version { text-align: right; font-size: 12px; color: var(--muted); min-height: 16px; margin: -8px 0 6px; }
+  .version b { font: 600 12px ui-monospace, Consolas, monospace; color: var(--text); }
   h2 { font-size: 14px; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); margin: 28px 0 10px; }
   .conn { font-size: 13px; color: var(--muted); display: flex; align-items: center; gap: 6px; }
   .dot { width: 9px; height: 9px; border-radius: 50%; background: var(--off); display: inline-block; }
@@ -129,6 +131,7 @@
 </head>
 <body>
 <main>
+  <div class="version" id="version" title=""></div>
   <header>
     <div>
       <h1>Alertas de sismos · Medellín</h1>
@@ -1076,9 +1079,18 @@ function addLog(e) {
   el.scrollTop = el.scrollHeight;
 }
 
+// Versión que corre el servidor (rama del repositorio), arriba a la derecha
+function renderVersion(v) {
+  const el = $("#version");
+  if (!v || !v.rama) { el.textContent = ""; return; }
+  el.innerHTML = `Versión: <b>${esc(v.rama)}</b>`;
+  el.title = v.commit ? `Rama ${v.rama}, commit ${v.commit}` : `Rama ${v.rama}`;
+}
+
 async function load() {
   const s = await (await fetch("/state")).json();
   renderStations(s.stations);
+  renderVersion(s.version);
   s.detections.forEach((d) => { dets.set(d.id, d); notified.add(`${d.id}:${shownLevel(d)}`); });
   renderDets();
   $("#log").textContent = "";

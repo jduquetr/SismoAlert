@@ -27,6 +27,7 @@ import magnitud
 import sources
 import store
 import traveltime
+import version
 from detector import LEVEL_LABELS, Associator, StationTrigger, simultaneous_artifact
 from emsc import EmscStream
 from seedlink import SeedLinkClient
@@ -876,6 +877,7 @@ class Handler(BaseHTTPRequestHandler):
             snap = hub.snapshot()
             snap["stations"] = station_info()
             snap["medellin"] = config.MEDELLIN
+            snap["version"] = version.ACTUAL
             self._send(200, json.dumps(snap, default=to_json, ensure_ascii=False))
         elif path == "/events":
             self.send_response(200)
