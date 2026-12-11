@@ -28,6 +28,8 @@
   main { max-width: 960px; margin: 0 auto; padding: 20px 16px 48px; }
   header { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; justify-content: space-between; }
   h1 { font-size: 20px; margin: 0; }
+  .version { text-align: right; font-size: 12px; color: var(--muted); min-height: 16px; margin: -8px 0 6px; }
+  .version b { font: 600 12px ui-monospace, Consolas, monospace; color: var(--text); }
   h2 { font-size: 14px; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); margin: 28px 0 10px; }
   .conn { font-size: 13px; color: var(--muted); display: flex; align-items: center; gap: 6px; }
   .dot { width: 9px; height: 9px; border-radius: 50%; background: var(--off); display: inline-block; }
@@ -129,6 +131,7 @@
 </head>
 <body>
 <main>
+  <div class="version" id="version" title=""></div>
   <header>
     <div>
       <h1>Alertas de sismos · Medellín</h1>
@@ -958,6 +961,24 @@ function lejanoLine(d) {
     ` preliminar, no es del catálogo)</span></div>`;
 }
 
+// Otras ciudades (det.ciudades, prevision.ciudades; en prueba: no avisan): las que superan el
+// umbral de alerta y las de mayor probabilidad, con cuándo les llega la sacudida fuerte (S)
+function ciudadesLine(d) {
+  const c = Object.entries(d.ciudades || {});
+  if (!c.length) return "";
+  c.sort((a, b) => (b[1].alerta - a[1].alerta) || (b[1].prob - a[1].prob));
+  const item = ([n, v]) => {
+    const s = (new Date(v.llegada_s) - new Date(v.alerta_desde || d.detected_at)) / 1000;
+    const aviso = v.alerta && isFinite(s) ? (s > 0 ? `, ${Math.round(s)} s antes de la S` : ", la S ya había llegado") : "";
+    return `${v.alerta ? "<b>" : ""}${esc(n)}${v.alerta ? "</b>" : ""} MMI ${v.mmi}` +
+      ` <span class="muted">(${Math.round(v.prob * 100)} %${v.calibrada ? ", calibrada con " + esc(v.calibrada) : ""}${aviso})</span>`;
+  };
+  const alerta = c.filter(([, v]) => v.alerta), resto = c.filter(([, v]) => !v.alerta).slice(0, 5);
+  return `<div style="margin-top:8px"><b>Otras ciudades</b> <span class="muted">(en prueba, no avisan)</span>: ` +
+    (alerta.length ? `alerta en ${alerta.map(item).join(" · ")}` : "ninguna supera el umbral") +
+    (resto.length ? `<br><span class="muted">Más probables:</span> ${resto.map(item).join(" · ")}` : "") + `</div>`;
+}
+
 // Estado de la búsqueda en catálogos de una detección sin coincidencias. Las detecciones
 // guardadas antes de que existiera el campo "search" se dan por terminadas tras 35 min.
 function catalogStatus(d) {
@@ -995,6 +1016,7 @@ function renderDets() {
       <div class="top"><b>${esc(shownMessage(d))}</b><span class="tag ${lv}" title="${esc(LEVEL_HELP[lv] || "")}">${d.test ? "prueba · " : ""}${esc(levelLabel(lv))}</span></div>
       <div class="muted">Primer disparo: ${fmtTime(d.first_onset)} · Estaciones: ${esc(sts)}</div>
       ${lejanoLine(d)}
+      ${ciudadesLine(d)}
       ${d.discarded ? `<div class="muted" style="margin-top:8px"><b>Descartada:</b> ${esc(d.discarded)}</div>` : ""}
       ${cat.length ? `<div class="table-wrap"><table><tr><th>Fuente</th><th>Mag.</th><th>Lugar</th><th>Distancia</th><th>Prioridad</th></tr>${rows}</table></div>`
                    : `<div class="muted" style="margin-top:8px">${catalogStatus(d)}</div>`}
@@ -1057,9 +1079,19 @@ function addLog(e) {
   el.scrollTop = el.scrollHeight;
 }
 
+// Versión que corre el servidor (rama del repositorio), arriba a la derecha
+function renderVersion(v) {
+  const el = $("#version");
+  if (!v || !v.rama) { el.textContent = ""; return; }
+  el.innerHTML = `Versión: <b>${esc(v.rama)}</b>`;
+  el.title = (v.commit ? `Rama ${v.rama}, commit ${v.commit}` : `Rama ${v.rama}`)
+    + (v.clasificador ? ` · clasificador ${v.clasificador}` : " · clasificador apagado");
+}
+
 async function load() {
   const s = await (await fetch("/state")).json();
   renderStations(s.stations);
+  renderVersion(s.version);
   s.detections.forEach((d) => { dets.set(d.id, d); notified.add(`${d.id}:${shownLevel(d)}`); });
   renderDets();
   $("#log").textContent = "";

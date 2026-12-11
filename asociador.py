@@ -25,6 +25,7 @@ from itertools import count
 
 from obspy import UTCDateTime
 
+import clasificador
 import config
 import prevision
 from detector import Associator, n_groups
@@ -48,14 +49,26 @@ class _Sismo:
         return {s: p["onset"] for s, p in self.picks.items()}
 
 
+def coherente(loc):
+    """False si en el epicentro estimado se quedaron calladas demasiadas de las estaciones que
+    debieron registrar el sismo (ubicador._coherencia). Solo juzga cuando hay al menos
+    COHERENCIA_MIN_ESPERADAS estaciones que preguntar, es decir, con una red densa."""
+    c = getattr(loc, "coherencia", None)
+    if not c or c["esperadas"] < config.COHERENCIA_MIN_ESPERADAS:
+        return True
+    return c["calladas"] <= config.COHERENCIA_MAX_CALLADAS * c["esperadas"]
+
+
 class BayesAssociator:
     def __init__(self, on_detection, on_update, malla=None, alive=None, clock=None,
-                 amps=None, magnitud=None):
+                 amps=None, magnitud=None, hasta=None):
         self.on_detection = on_detection
         self.on_update = on_update
         self.malla = malla or Malla()
         self.alive = alive or (lambda: list(self.malla.stations))  # estaciones con datos
         self.clock = clock or UTCDateTime  # en pruebas: la hora simulada
+        # hasta(estación) -> hora de su última muestra recibida (coherencia del ubicador)
+        self.hasta = hasta
         # amps(estación) -> (hora del disparo, magnitud.medir(...)) del último disparo
         self.amps = amps
         self.magnitud = magnitud or Magnitud()
@@ -139,6 +152,11 @@ class BayesAssociator:
         (con un solo disparo cualquier cosa encaja). Cuando al menos 3 disparos fuertes
         encajan, los que no son de otra cosa: se quitan y se vuelve a ubicar.
         """
+        # Los disparos que el clasificador ya marcó como ruido se sacan (modo "filtro")
+        ruido = [s for s, p in ev.picks.items() if clasificador.es_ruido(p)]
+        if ruido and len(ruido) < len(ev.picks):
+            ev.picks = {s: p for s, p in ev.picks.items() if s not in ruido}
+            ev.first = min(p["onset"] for p in ev.picks.values())
         ev.loc = self._ubicar(ev.picks, now)
         strong = {s for s, p in ev.picks.items() if p["ratio"] >= config.MIN_RATIO}
         fit = set(ev.loc.fits())
@@ -151,7 +169,7 @@ class BayesAssociator:
         weak = {s for s, p in picks.items() if p["ratio"] < config.MIN_RATIO}
         amps = {s: (p["amps"], now - p["onset"] >= 5) for s, p in picks.items() if p.get("amps")}
         return ubicar(self.malla, {s: p["onset"] for s, p in picks.items()}, now, self.alive(),
-                      weak, amps, self.magnitud)
+                      weak, amps, self.magnitud, self.hasta)
 
     def _same_quake(self, a, b, now):
         """¿Son a y b el mismo sismo? Devuelve la ubicación conjunta si lo son.
@@ -231,13 +249,16 @@ class BayesAssociator:
 
     def _decide(self, ev, quiet=False):
         """Declara la detección cuando sus disparos propios cumplen las reglas de siempre."""
-        strong = [s for s, p in ev.picks.items() if p["ratio"] >= config.MIN_RATIO]
+        strong = [s for s, p in ev.picks.items()
+                  if p["ratio"] >= config.MIN_RATIO and not clasificador.es_ruido(p)]
         local = ev.picks.get(config.LOCAL_STATION)
         local_strong = (config.ALERT_LOCAL_ONLY and local is not None
                         and local["ratio"] >= config.LOCAL_ONLY_MIN_RATIO)
         needed = (config.MIN_STATIONS if config.LOCAL_STATION in strong
                   else config.MIN_STATIONS_REMOTE)
         if ev.det is None and not (n_groups(strong) >= needed or local_strong):
+            return
+        if ev.det is None and not coherente(ev.loc):
             return
         anchors = strong or [config.LOCAL_STATION]
         first = min(ev.picks[s]["onset"] for s in anchors if s in ev.picks)
@@ -247,7 +268,9 @@ class BayesAssociator:
                       "detected_at": self.clock()}
         det = ev.det
         old_level = det.get("level")
-        det["stations"] = {s: {"onset": str(p["onset"]), "ratio": round(p["ratio"], 1)}
+        det["stations"] = {s: {"onset": str(p["onset"]), "ratio": round(p["ratio"], 1),
+                               **({"p_sismo": p["amps"]["p_sismo"]}
+                                  if (p.get("amps") or {}).get("p_sismo") is not None else {})}
                            for s, p in sorted(ev.picks.items(), key=lambda x: x[1]["onset"])}
         det["ubicacion"] = ev.loc.to_dict()
         Associator._set_level(det)
@@ -258,7 +281,10 @@ class BayesAssociator:
         antes = det.get("medellin")
         det["medellin"] = prevision.medellin(ev.picks, ev.loc, mag, self.clock(), antes,
                                              self._magnitude_nodos(ev))
-        quiet = quiet and not prevision.cambio(antes, det["medellin"])
+        antes_c = det.get("ciudades")
+        det["ciudades"] = prevision.ciudades(ev.picks, ev.loc, mag, self.clock(), antes_c)
+        quiet = (quiet and not prevision.cambio(antes, det["medellin"])
+                 and not prevision.alertas_nuevas(antes_c, det["ciudades"]))
         texto = prevision.texto(det["medellin"])
         if det["medellin"].get("alerta"):
             det["message"] = f"{texto}. {det['message']}"

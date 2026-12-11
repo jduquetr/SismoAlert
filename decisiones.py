@@ -46,7 +46,8 @@ def linea(det, evento, hora, origen="vivo", asociador=None):
             "primer_disparo": str(det.get("first_onset")),
             "estaciones": det.get("stations", {}), "ubicacion": det.get("ubicacion"),
             "magnitud": det.get("magnitud"), "descartada": det.get("discarded"),
-            "asociador": asociador or config.ASOCIADOR, "medellin": det.get("medellin")}
+            "asociador": asociador or config.ASOCIADOR, "medellin": det.get("medellin"),
+            "ciudades": det.get("ciudades")}
 
 
 def registrar(det, evento, hora=None, archivo=ARCHIVO):
