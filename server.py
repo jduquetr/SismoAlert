@@ -19,6 +19,7 @@ from urllib.parse import parse_qs, urlparse
 
 from obspy import UTCDateTime
 
+import clasificador
 import config
 import decisiones
 import latencia
@@ -475,6 +476,7 @@ assoc = make_associator()
 # pasar un periodo por cualquiera de los dos asociadores (tools/evaluar_asociador.py)
 PICKS_LOG = store.DATA / "disparos.jsonl"
 PICKS_PRUEBA_LOG = store.DATA / "disparos-prueba.jsonl"
+MEDIDAS_LOG = store.DATA / "medidas-disparos.jsonl"  # medidas de cada disparo (clasificador.py)
 
 
 def log_pick(sta, onset, ratio, archivo=None):
@@ -877,7 +879,7 @@ class Handler(BaseHTTPRequestHandler):
             snap = hub.snapshot()
             snap["stations"] = station_info()
             snap["medellin"] = config.MEDELLIN
-            snap["version"] = version.ACTUAL
+            snap["version"] = dict(version.ACTUAL, clasificador=clasificador.version_modelo())
             self._send(200, json.dumps(snap, default=to_json, ensure_ascii=False))
         elif path == "/events":
             self.send_response(200)
@@ -928,6 +930,8 @@ class Handler(BaseHTTPRequestHandler):
 
 
 def main():
+    store.DATA.mkdir(parents=True, exist_ok=True)
+    clasificador.REGISTRO = MEDIDAS_LOG  # guardar las medidas de cada disparo para aprender
     # Recuperar las detecciones guardadas para que la lista no se pierda al reiniciar
     saved = store.load_recent()
     with hub.lock:

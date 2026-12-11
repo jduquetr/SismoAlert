@@ -8,8 +8,14 @@ son ruido (p_sismo < CLASIFICADOR_UMBRAL). Con "sombra" solo se registra.
 
 Si falta el modelo (config.CLASIFICADOR_MODELO) o scikit-learn, queda apagado: probabilidad()
 devuelve None y todo sigue como antes.
+
+Registro para aprender (tools/aprendizaje.py): si REGISTRO apunta a un archivo (el servidor lo
+pone en datos/medidas-disparos.jsonl al arrancar), cada disparo deja ahí su vector de medidas,
+aunque no haya modelo ni scikit-learn. Los repasos y las pruebas no lo activan.
 """
+import json
 import logging
+import threading
 
 import numpy as np
 
@@ -81,6 +87,9 @@ def medidas(z, horizontales, onset, sens, acc, ratio):
 
 
 _modelo = {}
+REGISTRO = None  # Path del registro de medidas (lo activa server.main)
+_lock_registro = threading.Lock()
+VERSION_INICIAL = "clf-20261207"  # el primer modelo no trae su ficha
 
 
 def _cargar():
@@ -98,10 +107,33 @@ def _cargar():
     return _modelo["m"]
 
 
-def probabilidad(z, horizontales, onset, sens, acc, ratio):
-    """Probabilidad de que el disparo sea de un sismo, o None (apagado o sin señal suficiente)."""
+def version_modelo():
+    """Versión del modelo cargado (de su ficha), o None si el clasificador está apagado."""
     m = _cargar()
     if m is None:
+        return None
+    return (m.get("ficha") or {}).get("version", VERSION_INICIAL)
+
+
+def _registrar(station, onset, ratio, acc, v, p):
+    if REGISTRO is None or station is None:
+        return
+    linea = {"station": station, "onset": str(onset), "ratio": round(float(ratio), 2),
+             "acelerografo": bool(acc),
+             "medidas": [None if x != x else round(float(x), 4) for x in v],
+             "p_sismo": p, "modelo": version_modelo() if p is not None else None}
+    try:
+        with _lock_registro, open(REGISTRO, "a", encoding="utf-8") as f:
+            f.write(json.dumps(linea) + "\n")
+    except OSError as err:
+        log.warning("No se pudo guardar las medidas de %s: %s", station, err)
+
+
+def evaluar(z, horizontales, onset, sens, acc, ratio, station=None):
+    """Probabilidad de que el disparo sea de un sismo (None si está apagado o no hay señal
+    suficiente). Con REGISTRO, además guarda las medidas del disparo."""
+    m = _cargar()
+    if m is None and REGISTRO is None:
         return None
     try:
         v = medidas(z, horizontales, onset, sens, acc, ratio)
@@ -110,7 +142,16 @@ def probabilidad(z, horizontales, onset, sens, acc, ratio):
         return None
     if v is None:
         return None
-    return round(float(m["modelo"].predict_proba(np.array([v]))[0, 1]), 3)
+    p = None
+    if m is not None:
+        p = round(float(m["modelo"].predict_proba(np.array([v]))[0, 1]), 3)
+    _registrar(station, onset, ratio, acc, v, p)
+    return p
+
+
+def probabilidad(z, horizontales, onset, sens, acc, ratio):
+    """Probabilidad de que el disparo sea de un sismo, o None (apagado o sin señal suficiente)."""
+    return evaluar(z, horizontales, onset, sens, acc, ratio)
 
 
 def es_ruido(pick):

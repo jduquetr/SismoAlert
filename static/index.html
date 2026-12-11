@@ -1084,7 +1084,8 @@ function renderVersion(v) {
   const el = $("#version");
   if (!v || !v.rama) { el.textContent = ""; return; }
   el.innerHTML = `Versión: <b>${esc(v.rama)}</b>`;
-  el.title = v.commit ? `Rama ${v.rama}, commit ${v.commit}` : `Rama ${v.rama}`;
+  el.title = (v.commit ? `Rama ${v.rama}, commit ${v.commit}` : `Rama ${v.rama}`)
+    + (v.clasificador ? ` · clasificador ${v.clasificador}` : " · clasificador apagado");
 }
 
 async function load() {

@@ -122,12 +122,14 @@ class StationTrigger:
                 s["pgv_comp"] = comp
         if "pd" not in s and z.stats.endtime >= self.onset + 3:
             s["pd"] = sacudida.pd_tauc(z, self.onset, sens, acc=acc) or {}
-        if ("p_sismo" not in s and config.CLASIFICADOR_MODO != "apagado"
+        if ("p_sismo" not in s
+                and (config.CLASIFICADOR_MODO != "apagado" or clasificador.REGISTRO is not None)
                 and z.stats.endtime >= self.onset + clasificador.VENTANA_S):
-            # ¿sismo o ruido? (clasificador.py); se calcula una vez por disparo
-            s["p_sismo"] = clasificador.probabilidad(
+            # ¿sismo o ruido? (clasificador.py); se calcula una vez por disparo y, si el servidor
+            # lo pidió, sus medidas quedan en el registro para aprender (tools/aprendizaje.py)
+            s["p_sismo"] = clasificador.evaluar(
                 z, [st[0] for st in self.horiz.values() if len(st)], self.onset, sens, acc,
-                self.peak_ratio)
+                self.peak_ratio, station=self.station)
         self.amps.update(s)
 
     def _evaluate(self):
