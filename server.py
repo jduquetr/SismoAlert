@@ -25,6 +25,7 @@ import decisiones
 import latencia
 import lejanos
 import magnitud
+import ruido
 import sources
 import store
 import traveltime
@@ -99,6 +100,8 @@ class Hub:
 
 hub = Hub()
 triggers = {s: StationTrigger(s) for s in config.STATIONS}
+cuarentena = ruido.Cuarentena(note=lambda m: hub.note(m))  # estaciones ruidosas (ruido.py)
+cuarentena.escucha(config.STATIONS)
 # Estaciones en prueba (red.json): se escuchan y se guardan sus disparos y su retraso, pero
 # no entran al asociador
 triggers_prueba = {s: StationTrigger(s) for s in config.STATIONS_PRUEBA if s not in config.STATIONS}
@@ -451,9 +454,11 @@ emsc_stream = EmscStream(on_emsc_event, note=hub.note)
 
 
 def alive_stations():
-    """Estaciones que enviaron datos en los últimos 2 minutos."""
+    """Estaciones que enviaron datos en los últimos 2 minutos y no están en cuarentena por ruido
+    (una estación en cuarentena no cuenta como callada cuando no hay sismo que la explique)."""
     now = time.time()
-    return [s for s, t in triggers.items() if t.last_packet and now - t.last_packet < 120]
+    return [s for s, t in triggers.items()
+            if t.last_packet and now - t.last_packet < 120 and not cuarentena.bloqueada(s)]
 
 
 def amplitudes(sta):
@@ -650,6 +655,13 @@ def _on_trace(trace):
     if onset and not trig.triggered:
         log_pick(sta, onset, trig.peak_ratio)  # empezó y terminó en el mismo paquete
     if onset:
+        cuarentena.disparo(sta)
+    if cuarentena.bloqueada(sta):
+        # Estación ruidosa (ruido.py): su disparo se registra, como el de una en prueba, pero no
+        # entra al asociador
+        if onset:
+            log_pick(sta, onset, trig.peak_ratio, PICKS_PRUEBA_LOG)
+    elif onset:
         log.info("Disparo %s %s (STA/LTA %.1f)", sta, onset, trig.peak_ratio)
         assoc.trigger(sta, onset, trig.peak_ratio)
     elif trig.triggered:
@@ -678,11 +690,14 @@ def streams_por_fuente():
 
 def seedlink_loop(fuente, servidor, streams):
     delay = 5
+    # Un solo cliente entre reconexiones: guarda el número de secuencia de cada estación para
+    # reanudar sin hueco (seedlink.py)
+    cliente = SeedLinkClient(servidor, streams, on_trace, on_estado=hub.note)
     while True:
         hub.note(f"Conectando a {servidor} ({fuente}, {len(streams)} canales)")
         connected_at = time.time()
         try:
-            SeedLinkClient(servidor, streams, on_trace).run()
+            cliente.run()
         except Exception as e:
             hub.note(f"SeedLink {fuente} desconectado: {e}. Reintento en {delay} s")
         # Si la conexión duró, volver a empezar con espera corta
