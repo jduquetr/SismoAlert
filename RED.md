@@ -26,11 +26,54 @@ Servicio Geológico Colombiano sea un cambio de configuración y no de código.
 de preferencia. Cada estación se pide a un solo servidor: el primero de esa lista que la
 transmite. Cada servidor tiene su propio hilo; las trazas se procesan de a una.
 
-Cuando haya acceso al SeedLink del SGC:
+## El día que llegue el acceso al SeedLink del SGC
 
-1. poner su dirección en `red.json` → `"servidores": {"sgc": "host:puerto"}`;
-2. arrancar con `SISMOALERT_FUENTES=sgc,earthscope` (el SGC primero si su retraso es menor);
-3. las ~170 estaciones CM en prueba empiezan a escucharse solas.
+```
+python tools/probar_sgc.py servidor:puerto             # qué transmite, si coincide con red.json, retraso y ancho de banda
+python tools/probar_sgc.py servidor:puerto --aplicar   # escribe el servidor, la fuente y los canales corregidos
+python tools/inventario_red.py --nuevas                # estaciones que el SGC transmite y red.json no tiene
+SISMOALERT_FUENTES=sgc,earthscope  (en el arranque)    # el SGC primero; EarthScope solo para las que el SGC no da
+```
+
+`probar_sgc.py` responde en una corrida (informe en `datos/prueba_sgc.json`) si la conexión
+funciona, qué estaciones CM transmite, cuáles llegan con otro canal o ubicación que el de
+`red.json` (sin corregirlo no se escucharían nunca), cuáles no transmite, el retraso por estación
+y el ancho de banda total, para compararlos con lo prometido en la solicitud (retraso de 5 s o
+menos, menos de 1 Mbit/s). No cambia el estado de ninguna estación: todas siguen en **prueba**.
+
+Lo que ya queda resuelto en el código para que no sea un problema ese día:
+
+- **El servidor no tiene alguna estación o canal:** `seedlink.py` la anota como rechazada y sigue
+  con las demás (antes, una sola rechazada tumbaba la conexión y el hilo reintentaba para siempre).
+- **Cortes de red:** al reconectar se pide cada estación desde el número de secuencia siguiente
+  al último que llegó, así no queda hueco y el detector no pierde ~35 s en estabilizarse. Si el
+  corte pasó de 2 minutos, se pide en vivo.
+- **Una sola conexión por servidor**, como se ofreció en la solicitud.
+- **Carga:** 180 estaciones de tres componentes a 100 muestras por segundo usan cerca de una
+  cuarta parte de un núcleo.
+
+## El ruido con la red completa
+
+Con 180 estaciones, 71 de ellas acelerógrafos urbanos, siempre habrá estaciones ruidosas, y los
+acelerógrafos vecinos disparan a la vez con el tráfico o las obras. Hay cuatro defensas, de la
+más fina a la más gruesa; la prueba `tests/prueba_ruido.py` las pone a trabajar con horas de
+ruido simulado sobre la red completa:
+
+1. **Estado "prueba":** toda estación nueva se escucha y se mide, pero no cuenta. Pasa a "activa"
+   solo cuando `tools/parametros_estaciones.py` la marca LISTA. Primero los sismómetros; los
+   acelerógrafos, uno por uno y mirando su ruido.
+2. **Clasificador sismo/ruido por disparo** (`clasificador.py`, Meier et al. 2019): con
+   `SISMOALERT_CLASIFICADOR=filtro` el asociador descarta los disparos que ya se sabe que son
+   ruido. Necesita el modelo entrenado con los repasos (`datos/clasificador.joblib`, que genera
+   `tools/clasificador_disparos.py`); sin él queda apagado y solo se registra. Hoy el repositorio
+   no trae el modelo: hay que entrenarlo en la máquina que tiene el registro.
+3. **Prueba de coherencia** (`asociador.coherente`): no se declara una detección si en su
+   epicentro se quedaron calladas más de la mitad de las estaciones que debieron registrarla.
+   Con la red de hoy casi nunca juzga; con la completa es la que más ruido corta.
+4. **Cuarentena** (`ruido.py`): una estación que dispara al menos 24 veces por hora y 6 veces más
+   que la mediana de la red deja de contar hasta que se calme; sus disparos se siguen guardando
+   en `disparos-prueba.jsonl` y no cuenta como callada. Es la defensa contra una falla (un
+   sensor, una obra) que dure horas. Se anuncia en el registro del servidor.
 
 ## Rutina
 

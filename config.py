@@ -199,6 +199,15 @@ CLASIFICADOR_MODO = os.environ.get("SISMOALERT_CLASIFICADOR", "sombra")
 CLASIFICADOR_UMBRAL = 0.5
 CLASIFICADOR_MODELO = os.environ.get("SISMOALERT_CLASIFICADOR_MODELO",
                                      os.path.join(os.path.dirname(__file__), "datos", "clasificador.joblib"))
+# Cuarentena de estaciones ruidosas (ruido.py): una estación que en la última hora dispara al
+# menos RUIDO_MIN_POR_HORA veces y RUIDO_FACTOR veces más que la mediana de la red deja de contar
+# para la detección hasta que baja de RUIDO_SALIDA veces ese umbral. Medido en octubre y
+# noviembre, las estaciones normales disparan 1 a 15 veces por hora (HEL 4,4; URI, la más
+# ruidosa de las de hoy, 14)
+RUIDO_VENTANA_S = 3600
+RUIDO_MIN_POR_HORA = 24
+RUIDO_FACTOR = 6.0
+RUIDO_SALIDA = 0.5
 # Cada cuánto se recalculan magnitud e intensidad prevista de los sismos en curso (s)
 REFRESCO_S = 1
 
