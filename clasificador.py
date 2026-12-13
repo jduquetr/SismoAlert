@@ -15,6 +15,8 @@ aunque no haya modelo ni scikit-learn. Los repasos y las pruebas no lo activan.
 """
 import json
 import logging
+import os
+import time
 import threading
 
 import numpy as np
@@ -93,7 +95,23 @@ VERSION_INICIAL = "clf-20261207"  # el primer modelo no trae su ficha
 
 
 def _cargar():
+    # Si el archivo del modelo cambió (tools/aprendizaje.py ciclo lo reemplaza), se vuelve a leer
+    # (se mira como mucho una vez por minuto)
+    ahora = time.time()
+    if "m" in _modelo and ahora - _modelo.get("visto", 0) > 60:
+        _modelo["visto"] = ahora
+        try:
+            mt = os.path.getmtime(config.CLASIFICADOR_MODELO)
+        except OSError:
+            mt = None
+        if mt is not None and mt != _modelo.get("mtime"):
+            _modelo.pop("m", None)
     if "m" not in _modelo:
+        _modelo["visto"] = ahora
+        try:
+            _modelo["mtime"] = os.path.getmtime(config.CLASIFICADOR_MODELO)
+        except OSError:
+            _modelo["mtime"] = None
         _modelo["m"] = None
         if config.CLASIFICADOR_MODO in ("sombra", "filtro"):
             try:
