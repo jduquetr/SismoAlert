@@ -1,31 +1,25 @@
 """Configuración del sistema de alertas de sismos para Medellín."""
+import os
 
 MEDELLIN = (6.2476, -75.5658)  # lat, lon
 
-# SeedLink público de EarthScope (rtserve.iris.washington.edu dejó de existir en oct-2026)
-SEEDLINK_SERVER = "rtserve.earthscope.org:18000"
+import red as _red
+
+# Las estaciones salen de red.json (ver red.py): grupo, estado (activa, prueba, excluida) y
+# servidores que las transmiten. SISMOALERT_FUENTES elige los servidores (por defecto
+# "earthscope"); para agregar estaciones se corre tools/inventario_red.py, no se edita esto.
+SERVIDORES = _red.servidores()
+SEEDLINK_SERVER = SERVIDORES.get("earthscope", "rtserve.earthscope.org:18000")
 # Estación -> (red, ubicación, canal vertical, lat, lon)
-STATIONS = {
-    # Red CM del SGC
-    "HEL": ("CM", "00", "HHZ", 6.1909, -75.529),     # Santa Elena, Medellín (8 km)
-    "RUS": ("CM", "00", "HHZ", 5.8927, -73.0828),    # La Rusia, Boyacá
-    "OCA": ("CM", "00", "HHZ", 8.2386, -73.3194),    # Ocaña
-    "ARGC": ("CM", "00", "HHZ", 9.8577, -74.2458),   # Ariguaní
-    "SMAR": ("CM", "00", "HHZ", 11.1638, -74.2245),  # Santa Marta
-    "TUM": ("CM", "00", "HHZ", 1.8231, -78.7282),    # Tumaco
-    "CRJC": ("CM", "00", "HHZ", 11.0200, -72.8816),  # Cerrejón
-    "URI": ("CM", "00", "HHZ", 11.7022, -71.9941),   # Uribia
-    "PRV": ("CM", "00", "HHZ", 13.3756, -81.3627),   # Providencia
-    # Sur: red global IU y red EC del Instituto Geofísico de Ecuador. PULU y ANTS
-    # también están en rtserve, pero están en volcanes y en la prueba del 27-sep
-    # dieron 20-29 disparos de ruido en 15 minutos; por eso no se usan.
-    "OTAV": ("IU", "00", "BHZ", 0.2376, -78.4508),   # Otavalo, Ecuador
-    "PUYO": ("EC", "", "HHZ", -1.4930, -78.0249),    # Puyo, Ecuador
-}
+STATIONS = _red.estaciones("local")
+# Se escuchan y se registran (disparos-prueba.jsonl) pero no cuentan para la alerta
+STATIONS_PRUEBA = _red.estaciones("local", ("prueba",))
+# De qué servidor se toma cada estación (la primera fuente de SISMOALERT_FUENTES que la tiene)
+FUENTE_DE = _red.fuente_por_estacion()
 LOCAL_STATION = "HEL"  # estación de Medellín
 # Estaciones muy cercanas entre sí cuentan como una sola confirmación. Así un sismo
-# local o actividad volcánica en Ecuador no produce una alerta por sí solo.
-STATION_GROUPS = {"OTAV": "ecuador", "PUYO": "ecuador"}
+# local o actividad volcánica en Ecuador no produce una alerta por sí solo ("zona" en red.json)
+STATION_GROUPS = _red.grupos()
 
 # Detector STA/LTA
 BANDPASS = (2.0, 10.0)  # Hz
@@ -91,10 +85,15 @@ UBICADOR_NYAD_MARGEN_S = 3.0
 # cerca del sismo que la segunda que disparó fuerte (registro de la VM, 25-sep a 21-oct, 764
 # casos con sismos del SGC y el USGS). Solo HEL y RUS casi nunca fallan; OCA calla el 62 %.
 # Sin piso, OCA callada sacaba del nido de Bucaramanga los sismos que solo vieron RUS y HEL.
-UBICADOR_PISO_CALLADA = {"HEL": 0.15, "RUS": 0.13, "OCA": 0.62, "ARGC": 0.81, "SMAR": 0.80,
-                         "URI": 0.85, "PRV": 0.38, "TUM": 0.9, "CRJC": 0.42, "OTAV": 0.9,
-                         "PUYO": 0.9}
+UBICADOR_PISO_CALLADA = _red.piso_callada()  # parametros_estaciones.json
 UBICADOR_PISO_CALLADA_OTRA = 0.5
+# Coherencia (asociador.coherente): no se declara una detección si en su epicentro se quedó
+# callada más de esta fracción de las estaciones que debieron registrarla (cada una pesada por
+# la probabilidad de que dispare). Solo se juzga con al menos COHERENCIA_MIN_ESPERADAS de
+# esas estaciones: con la red de hoy casi nunca; con la del SGC, el ruido que coincide en
+# estaciones a cientos de kilómetros armaba diez veces más detecciones sin sismo
+COHERENCIA_MAX_CALLADAS = 0.5
+COHERENCIA_MIN_ESPERADAS = float("inf") if os.environ.get("SISMOALERT_COHERENCIA") == "0" else 2.0
 # Término de amplitud (magnitud.py): magnitud de cada estación frente a la del sismo, con
 # σ = 0,7 como en el artículo. Apagado: en el registro de la VM bajó poco las falsas (348 a
 # 338) y empeoró la ubicación dentro de la red (mediana 149 a 203 km; ver JAPON.md)
@@ -123,6 +122,13 @@ MAGNITUD_SNR_MIN = 3
 MAGNITUD_ESTACIONES = 5
 MAGNITUD_MARGEN_KM = 150
 MAGNITUD_MAX_KM = 700
+# Magnitud de los sismos lejanos (magnitud.MagnitudLejana, coeficientes en magnitud_lejana.json
+# de tools/calibrar_magnitud_lejana.py): desplazamiento de la P en LEJANA_VENTANA_S, con las
+# estaciones a LEJANA_MIN_KM-LEJANA_MAX_KM del epicentro. Se calcula cuando hay ubicación lejana
+# (lejanos.py), porque con la ubicación del ubicador de la red la distancia sale mal
+LEJANA_VENTANA_S = 30
+LEJANA_MIN_KM = 600
+LEJANA_MAX_KM = 6000
 
 # Sacudida medida en cada estación (sacudida.py): cuánto tiempo tras el disparo se sigue su
 # PGV, y por cuánto se multiplica la vertical cuando la estación no manda las horizontales
@@ -162,6 +168,15 @@ PREVISION_MARGEN_MAG = 0.0
 # 28 falsas en vez de 26 y el aviso mediano bajó de 21 a 16 s. Agrandar la sigma sube la
 # probabilidad de los sismos que quedan justo por debajo del umbral (ver JAPON.md)
 PREVISION_NUBE = False
+# Corrección con lo medido (prevision.correccion_observada, De Matteis y Convertito 2015): la
+# diferencia media entre la MMI medida y la prevista en las estaciones a las que ya les pasó la
+# S se suma a la previsión por magnitud de Medellín y de las ciudades. Siempre se calcula y se
+# guarda (det["medellin"]["correccion"]); se aplica solo con PREVISION_CORRECCION
+PREVISION_CORRECCION = os.environ.get("SISMOALERT_CORRECCION", "0") == "1"
+CORRECCION_TRAS_S = 10
+CORRECCION_MMI_MIN = 1.5
+CORRECCION_MIN_ESTACIONES = 2
+CORRECCION_ENCOGER = 2
 PREVISION_NUBE_PESO = 0.99
 PREVISION_NUBE_MAX = 400
 # PLUM (Kodera et al., 2021): la intensidad medida en una estación vale para los sitios a
@@ -174,6 +189,16 @@ PLUM_SIGMA = 0.5
 # intensidad que se prevé con él
 PD_SNR_MIN = 3
 PD_SIGMA = 0.8
+# Previsión para las demás ciudades (prevision.ciudades, ciudades.json), en modo sombra: se
+# guardan las que tienen al menos esta probabilidad de superar ALERTA_MMI
+CIUDADES_PROB_GUARDAR = 0.05
+# Clasificador de disparos (clasificador.py, Meier et al. 2019): "apagado", "sombra" (calcula y
+# registra p_sismo de cada disparo) o "filtro" (además, el asociador no usa los disparos con
+# p_sismo < CLASIFICADOR_UMBRAL). Sin el modelo o sin scikit-learn queda apagado.
+CLASIFICADOR_MODO = os.environ.get("SISMOALERT_CLASIFICADOR", "sombra")
+CLASIFICADOR_UMBRAL = 0.5
+CLASIFICADOR_MODELO = os.environ.get("SISMOALERT_CLASIFICADOR_MODELO",
+                                     os.path.join(os.path.dirname(__file__), "datos", "clasificador.joblib"))
 # Cada cuánto se recalculan magnitud e intensidad prevista de los sismos en curso (s)
 REFRESCO_S = 1
 
@@ -188,6 +213,71 @@ REGION = dict(minlat=-6.0, maxlat=20.0, minlon=-86.0, maxlon=-60.0)  # incluye C
 # Ventana para emparejar un evento de catálogo con la detección
 MATCH_BEFORE_S = 300  # el origen puede ser hasta 5 min antes del primer disparo
 MATCH_AFTER_S = 15
+# Cruce por ubicación: si la red ubicó el sismo con incertidumbre de hasta CRUCE_INC_MAX_KM, el
+# epicentro del catálogo debe caer a menos de max(CRUCE_DIST_MIN_KM, CRUCE_INC_FACTOR ×
+# incertidumbre) del de la red, y su hora de origen a menos de CRUCE_ORIGEN_MAX_S. Con peor ubicación (una o dos
+# estaciones) solo se exige que los tiempos de llegada encajen.
+CRUCE_INC_MAX_KM = 300
+CRUCE_DIST_MIN_KM = 150
+# La incertidumbre del ubicador se queda corta en sismos lejanos: el M5,0 de Mulatupo (Panamá)
+# del 2-dic-2026 quedó a 438 km del epicentro del USGS con incertidumbre de 204 km
+CRUCE_INC_FACTOR = 3
+CRUCE_ORIGEN_MAX_S = 60
+# Cruce tardío: el USGS y el EMSC a veces publican 30-60 min después del sismo, cuando la
+# búsqueda de SEARCH_DURATION_S ya terminó (el M4,6 de Bagadó del 1-dic-2026 salió a los 53 min
+# y quedó como "las estaciones no lo detectaron"). Cada CRUCE_TARDIO_CADA_S se vuelven a buscar
+# las detecciones de las últimas CRUCE_TARDIO_HORAS que no tienen todos los catálogos.
+CRUCE_TARDIO_CADA_S = 10 * 60
+CRUCE_TARDIO_HORAS = 24
+# Si el SGC responde 403 (bloquea la IP), no volver a consultarlo durante tanto tiempo: insistir
+# cada minuto puede alargar el bloqueo
+SGC_PAUSA_403_S = 6 * 3600
+# Sismos lejanos: los grandes de fuera de REGION también disparan nuestras estaciones (el M6,8
+# de Chiapas del 30-nov-2026 disparó PRV, SMAR, HEL, URI y RUS a 1.800-2.400 km), pero como
+# REGION los dejaba fuera, la detección nunca se emparejaba con el catálogo. Se buscan además
+# los de magnitud LEJANOS_MAG_MIN o más en REGION_LEJANA, con un origen hasta LEJANOS_ANTES_S
+# antes del primer disparo (la P tarda ~13 min a 11.000 km). No dan alertas "solo catálogo":
+# esas siguen siendo solo para REGION.
+REGION_LEJANA = dict(minlat=-60.0, maxlat=50.0, minlon=-130.0, maxlon=-25.0)
+LEJANOS_MAG_MIN = 5.0
+LEJANOS_ANTES_S = 900
+# Un sismo lejano de catálogo se empareja también si coincide con la ubicación lejana de la
+# detección (lejanos.py) a menos de tantos km y s, aunque server.max_detection_km diga que no
+# alcanzaba: el M5,2 de 175 km de profundidad de Argentina del 28-nov-2026 disparó HEL, URI y
+# RUS a 3.500 km (la regla, pensada para sismos someros de la región, da 1.900 km)
+LEJANOS_MATCH_KM = 400
+LEJANOS_MATCH_S = 30
+
+# Estaciones lejanas (lejanos.py): banda ancha de México a Chile que transmite en abierto por el
+# SeedLink de EarthScope (comprobado el 30-nov-2026), una cada ~4° cerca y más espaciadas lejos.
+# Solo ubican sismos lejanos para informar: no abren detecciones ni cuentan para la alerta.
+USAR_LEJANAS = True
+ESTACIONES_LEJANAS = _red.estaciones("lejana")  # red.json, grupo "lejana"
+# Disparos de las estaciones lejanas que se guardan (s) y desde cuánto antes del primer disparo
+# de la detección se buscan (LEJANOS_ANTES_S)
+LEJANOS_GUARDAR_S = 1800
+# Mallas: gruesa en toda REGION_LEJANA y fina alrededor del mejor nodo (± LEJANOS_RADIO_FINO°)
+LEJANOS_PASO_GRUESO = 1.0
+LEJANOS_PASO_FINO = 0.2
+LEJANOS_RADIO_FINO = 3.0
+LEJANOS_PROFUNDIDADES_KM = (10, 35, 70, 120, 200, 300)
+# Error del disparo frente a la P de IASP91: el de la red más uno que crece con la distancia
+# (la P lejana llega más débil y el STA/LTA la toma más tarde)
+LEJANOS_SIGMA_S = 4.0
+LEJANOS_SIGMA_POR_1000KM = 1.5
+# Pisos: disparo de la detección que no encaja (bajo: son del sismo casi siempre), ruido que cae
+# por azar donde se espera la P de una estación lejana, y estación
+# lejana callada (o con ruido que no encaja) cuando la onda ya debió llegarle
+LEJANOS_PISO_RED = 0.02
+LEJANOS_PISO_LEJANA = 0.2
+LEJANOS_PISO_CALLADA = 0.3
+# Se informa la ubicación lejana con al menos tantas estaciones lejanas que encajen, y si cae
+# dentro de REGION solo si está a más de LEJANOS_DISTINTA_KM de la de la red
+LEJANOS_MIN_ESTACIONES = 3
+LEJANOS_DISTINTA_KM = 300
+# Durante cuánto tiempo tras el primer disparo se vuelve a ubicar (cada LEJANOS_CADA_S)
+LEJANOS_SEGUIR_S = 900
+LEJANOS_CADA_S = 10
 # Margen (s) al comprobar que las ondas del evento de catálogo pudieron llegar a la
 # primera estación entre la onda P y la S (ver server.arrival_misfit)
 MATCH_TOLERANCE_S = 15

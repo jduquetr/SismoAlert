@@ -28,6 +28,8 @@
   main { max-width: 960px; margin: 0 auto; padding: 20px 16px 48px; }
   header { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; justify-content: space-between; }
   h1 { font-size: 20px; margin: 0; }
+  .version { text-align: right; font-size: 12px; color: var(--muted); min-height: 16px; margin: -8px 0 6px; }
+  .version b { font: 600 12px ui-monospace, Consolas, monospace; color: var(--text); }
   h2 { font-size: 14px; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); margin: 28px 0 10px; }
   .conn { font-size: 13px; color: var(--muted); display: flex; align-items: center; gap: 6px; }
   .dot { width: 9px; height: 9px; border-radius: 50%; background: var(--off); display: inline-block; }
@@ -129,6 +131,7 @@
 </head>
 <body>
 <main>
+  <div class="version" id="version" title=""></div>
   <header>
     <div>
       <h1>Alertas de sismos · Medellín</h1>
@@ -730,6 +733,12 @@ function sourceZone(d) {
              method: e.reviewed ? "ubicación revisada por el SGC"
                : e.src === "SGC" ? "ubicación preliminar del SGC" : `ubicación de ${e.src}` };
   }
+  // Sismo lejano ubicado por el servidor con las estaciones de las Américas (lejanos.py)
+  const u = d.ubicacion_lejana;
+  if (u) {
+    return { lat: u.lat, lon: u.lon, depth: u.depth, origin: secs(u.origin), radiusKm: u.incertidumbre_km,
+             method: `sismo lejano ubicado con ${u.lejanas.length} estaciones de las Américas (±${u.incertidumbre_km} km)` };
+  }
   const depth = 30;
   const sts = detStations(d).filter((s) => s.ratio >= 8);
   if (sts.length >= 3) {
@@ -940,6 +949,37 @@ const shownMessage = (d) => (d.message || "")
   .replace(/^Probablemente sentido en Medellín:/, "Registrado en Medellín:")
   .replace("registraron una sacudida fuerte", "lo registraron");
 
+// Línea del sismo lejano (det.ubicacion_lejana, lejanos.py): qué sismo fue mientras no hay
+// catálogo. La magnitud del mensaje sale de la ubicación de la red, que yerra en estos casos.
+function lejanoLine(d) {
+  const u = d.ubicacion_lejana;
+  if (!u) return "";
+  const m = u.magnitud ? `M≈${u.magnitud.valor}${u.magnitud.completa ? "" : " o más"} · ` : "";
+  const fmt = (n) => n.toLocaleString("es-CO");
+  return `<div style="margin-top:8px"><b>Sismo lejano:</b> ${esc(m)}${esc(u.region || `${u.lat}, ${u.lon}`)}` +
+    ` · prof. ${Math.round(u.depth)} km · a ${fmt(u.distancia_medellin_km)} km de Medellín` +
+    ` <span class="muted">(ubicado con ${u.lejanas.length} estaciones de las Américas, ±${u.incertidumbre_km} km;` +
+    ` preliminar, no es del catálogo)</span></div>`;
+}
+
+// Otras ciudades (det.ciudades, prevision.ciudades; en prueba: no avisan): las que superan el
+// umbral de alerta y las de mayor probabilidad, con cuándo les llega la sacudida fuerte (S)
+function ciudadesLine(d) {
+  const c = Object.entries(d.ciudades || {});
+  if (!c.length) return "";
+  c.sort((a, b) => (b[1].alerta - a[1].alerta) || (b[1].prob - a[1].prob));
+  const item = ([n, v]) => {
+    const s = (new Date(v.llegada_s) - new Date(v.alerta_desde || d.detected_at)) / 1000;
+    const aviso = v.alerta && isFinite(s) ? (s > 0 ? `, ${Math.round(s)} s antes de la S` : ", la S ya había llegado") : "";
+    return `${v.alerta ? "<b>" : ""}${esc(n)}${v.alerta ? "</b>" : ""} MMI ${v.mmi}` +
+      ` <span class="muted">(${Math.round(v.prob * 100)} %${v.calibrada ? ", calibrada con " + esc(v.calibrada) : ""}${aviso})</span>`;
+  };
+  const alerta = c.filter(([, v]) => v.alerta), resto = c.filter(([, v]) => !v.alerta).slice(0, 5);
+  return `<div style="margin-top:8px"><b>Otras ciudades</b> <span class="muted">(en prueba, no avisan)</span>: ` +
+    (alerta.length ? `alerta en ${alerta.map(item).join(" · ")}` : "ninguna supera el umbral") +
+    (resto.length ? `<br><span class="muted">Más probables:</span> ${resto.map(item).join(" · ")}` : "") + `</div>`;
+}
+
 // Estado de la búsqueda en catálogos de una detección sin coincidencias. Las detecciones
 // guardadas antes de que existiera el campo "search" se dan por terminadas tras 35 min.
 function catalogStatus(d) {
@@ -949,8 +989,19 @@ function catalogStatus(d) {
     : "Sin coincidencia en SGC, USGS ni EMSC tras 30 min: probable falsa alarma o sismo muy pequeño.";
 }
 
+// Con qué se emparejó el sismo del catálogo: epicentro y hora de origen frente a los de la red
+function cruceTexto(c) {
+  if (!c) return "";
+  if (c.distancia_epicentros_km == null) return `<br>Cruce: llegadas a las estaciones (±${c.ajuste_llegadas_s} s)`;
+  const dt = c.diferencia_origen_s;
+  return `<br>Cruce: epicentro a ${c.distancia_epicentros_km} km del de la red · origen ${dt >= 0 ? "+" : ""}${Math.round(dt)} s · llegadas ±${c.ajuste_llegadas_s} s`;
+}
+
 function renderDets() {
-  const list = [...dets.values()].sort((a, b) => b.first_onset.localeCompare(a.first_onset));
+  // Las entradas "Reportado por un catálogo" que resultaron ser un sismo que las estaciones sí
+  // detectaron se muestran solo dentro de esa detección
+  const list = [...dets.values()].filter((d) => !d.fusionada_en)
+    .sort((a, b) => b.first_onset.localeCompare(a.first_onset));
   if (!list.length) { $("#dets").innerHTML = '<div class="empty">Sin detecciones todavía.</div>'; return; }
   $("#dets").innerHTML = list.map((d) => {
     const sts = Object.entries(d.stations).map(([s, v]) => `${s} (${v.ratio})`).join(", ") || "ninguna";
@@ -958,13 +1009,15 @@ function renderDets() {
     const rows = cat.map(([src, e]) => `<tr>
         <td><a href="${esc(e.url)}" target="_blank" rel="noopener">${esc(src)}</a></td>
         <td><b>M${esc(e.mag)}</b> ${esc(e.magtype || "")}</td>
-        <td>${esc(e.place)}<br><span class="muted">${fmtTime(e.time)} · prof. ${Math.round(e.depth ?? 0)} km · ${esc(e.status || "")}${e.felt_reports ? ` · <b>${e.felt_reports} lo sintieron</b>` : ""}</span></td>
+        <td>${esc(e.place)}<br><span class="muted">${fmtTime(e.time)} · prof. ${Math.round(e.depth ?? 0)} km · ${esc(e.status || "")}${e.felt_reports ? ` · <b>${e.felt_reports} lo sintieron</b>` : ""}${cruceTexto(e.cruce)}</span></td>
         <td>${e.distance_km} km</td>
         <td><span class="tag ${esc(e.priority)}">${esc(e.priority)}</span></td></tr>`).join("");
     const lv = shownLevel(d);
     return `<div class="det ${lv}${d.id === selectedId ? " selected" : ""}${d.discarded ? " discarded" : ""}" data-id="${esc(d.id)}" title="Ver en el mapa">
       <div class="top"><b>${esc(shownMessage(d))}</b><span class="tag ${lv}" title="${esc(LEVEL_HELP[lv] || "")}">${d.test ? "prueba · " : ""}${esc(levelLabel(lv))}</span></div>
       <div class="muted">Primer disparo: ${fmtTime(d.first_onset)} · Estaciones: ${esc(sts)}</div>
+      ${lejanoLine(d)}
+      ${ciudadesLine(d)}
       ${d.discarded ? `<div class="muted" style="margin-top:8px"><b>Descartada:</b> ${esc(d.discarded)}</div>` : ""}
       ${cat.length ? `<div class="table-wrap"><table><tr><th>Fuente</th><th>Mag.</th><th>Lugar</th><th>Distancia</th><th>Prioridad</th></tr>${rows}</table></div>`
                    : `<div class="muted" style="margin-top:8px">${catalogStatus(d)}</div>`}
@@ -1027,9 +1080,19 @@ function addLog(e) {
   el.scrollTop = el.scrollHeight;
 }
 
+// Versión que corre el servidor (rama del repositorio), arriba a la derecha
+function renderVersion(v) {
+  const el = $("#version");
+  if (!v || !v.rama) { el.textContent = ""; return; }
+  el.innerHTML = `Versión: <b>${esc(v.rama)}</b>`;
+  el.title = (v.commit ? `Rama ${v.rama}, commit ${v.commit}` : `Rama ${v.rama}`)
+    + (v.clasificador ? ` · clasificador ${v.clasificador}` : " · clasificador apagado");
+}
+
 async function load() {
   const s = await (await fetch("/state")).json();
   renderStations(s.stations);
+  renderVersion(s.version);
   s.detections.forEach((d) => { dets.set(d.id, d); notified.add(`${d.id}:${shownLevel(d)}`); });
   renderDets();
   $("#log").textContent = "";

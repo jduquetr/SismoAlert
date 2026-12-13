@@ -26,19 +26,25 @@ from pathlib import Path
 import numpy as np
 
 import config
+import red
 from ubicador import _distance_km
 
 HERE = Path(__file__).parent
 TIPOS = ("desp", "vel")  # en orden de preferencia
 
 
-def senal(tr, tipo):
+def senal(tr, tipo, acc=False):
     """Valor absoluto de la señal filtrada (cuentas; en "desp", cuentas·s), solo hacia atrás
-    en el tiempo, como en vivo. tr: traza cruda; no se modifica."""
+    en el tiempo, como en vivo. tr: traza cruda; no se modifica. acc: traza de acelerógrafo,
+    que se integra una vez (cuentas·s, que divididas por su sensibilidad en cuentas por m/s²
+    dan m/s, como las de un sismómetro)."""
     v = tr.copy()
     v.data = v.data.astype(float)
     v.detrend("demean")
     v.taper(0.02, side="left")
+    if acc:
+        v.filter("highpass", freq=config.MAGNITUD_BANDA_DESP_HZ[0], corners=2, zerophase=False)
+        v.data = np.cumsum(v.data) / v.stats.sampling_rate
     nyq = 0.4 * v.stats.sampling_rate
     if tipo == "vel":
         v.filter("bandpass", freqmin=config.BANDPASS[0], freqmax=min(config.BANDPASS[1], nyq),
@@ -51,7 +57,7 @@ def senal(tr, tipo):
     return np.abs(v.data)
 
 
-def medir(tr, onset, ventanas=None):
+def medir(tr, onset, ventanas=None, acc=False):
     """Amplitudes máximas tras el disparo y ruido antes de él, para cada tipo de señal.
 
     Devuelve {"desp": {ventana: máx}, "vel": {...}, "ruido": {"desp": máx, "vel": máx}}.
@@ -62,7 +68,7 @@ def medir(tr, onset, ventanas=None):
     i0 = int(round((onset - tr.stats.starttime) * df))
     out = {"ruido": {}}
     for tipo in TIPOS:
-        a = senal(tr, tipo)
+        a = senal(tr, tipo, acc)
         out["ruido"][tipo] = float(a[max(0, i0 - int(25 * df)):max(1, i0 - int(2 * df))].max())
         out[tipo] = {w: float(a[i0:i0 + int(w * df) + 1].max()) for w in ventanas
                      if i0 < len(a)}
@@ -76,7 +82,9 @@ class Magnitud:
         if not self.ok:
             return
         t = json.loads(path.read_text(encoding="utf-8"))
-        self.sens = t["sensibilidad"]
+        # Las estaciones sin calibración propia usan la sensibilidad del inventario (red.json)
+        # y corrección 0: así una estación recién activada ya aporta magnitud
+        self.sens = {**red.sensibilidades(), **t["sensibilidad"]}
         self.coef = {tipo: {int(w): k for w, k in v.items()} for tipo, v in t["tipos"].items()}
 
     def tipo(self, amps, w):
@@ -155,3 +163,50 @@ class Magnitud:
             ms.append(k["a"] * np.log10(a[tipo][w] / self.sens[sta]) + k["b"] * np.log10(r)
                       + k["c"] + k["correccion"].get(sta, 0.0))
         return np.median(np.array(ms), axis=0)
+
+
+class MagnitudLejana:
+    """Magnitud de un sismo lejano (600-6.000 km) con el desplazamiento de la P en nuestras
+    estaciones: M = a·log10(A) + b·log10(Δ) + c + corrección, mediana de las estaciones.
+
+    Se calibró con sismos del USGS de M>=5 (tools/calibrar_magnitud_lejana.py). Es una
+    magnitud de onda P de corto periodo, como mb: se satura hacia M7, así que en los muy
+    grandes queda corta. Sirve para decir "sismo grande lejano" mientras sale el catálogo.
+    """
+
+    def __init__(self, path=HERE / "magnitud_lejana.json"):
+        path = Path(path)
+        self.ok = path.exists()
+        if not self.ok:
+            return
+        self.k = json.loads(path.read_text(encoding="utf-8"))
+        self.sens = self.k["sensibilidad"]
+
+    def estimar(self, amps, loc, now):
+        """amps: {estación: (hora del disparo, medir(...))}; loc: con lat, lon (la ubicación
+        lejana). Mientras la ventana no termina la amplitud solo da una cota inferior: se
+        informa igual y "completa" dice si ya terminó en todas.
+        Devuelve {"valor", "n", "incertidumbre", "completa", "estaciones"} o None."""
+        if not self.ok or not amps:
+            return None
+        k, w = self.k, self.k["ventana_s"]
+        ms, completas = {}, []
+        for sta, (onset, a) in amps.items():
+            if sta not in config.STATIONS or sta not in self.sens or not a:
+                continue
+            lat, lon = config.STATIONS[sta][3:5]
+            d = float(_distance_km(loc.lat, loc.lon, lat, lon))
+            if not k["min_km"] <= d <= k["max_km"]:
+                continue
+            desp = a.get("desp", {})
+            amp = desp.get(w)
+            if not amp or amp < config.MAGNITUD_SNR_MIN * a["ruido"]["desp"]:
+                continue
+            ms[sta] = round(float(k["a"] * np.log10(amp / self.sens[sta]) + k["b"] * np.log10(d)
+                                  + k["c"] + k["correccion"].get(sta, 0.0)), 1)
+            completas.append(now - onset >= w)
+        if not ms:
+            return None
+        return {"valor": round(float(np.median(list(ms.values()))), 1), "n": len(ms),
+                "incertidumbre": round(k["sigma"] / np.sqrt(len(ms)), 2),
+                "completa": all(completas), "estaciones": ms}

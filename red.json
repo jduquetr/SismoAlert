@@ -1,0 +1,4270 @@
+{
+ "descripcion": "Inventario de estaciones de SismoAlert (ver red.py y tools/inventario_red.py)",
+ "servidores": {
+  "earthscope": "rtserve.earthscope.org:18000",
+  "sgc": ""
+ },
+ "estaciones": {
+  "HEL": {
+   "red": "CM",
+   "ubicacion": "00",
+   "canal": "HHZ",
+   "lat": 6.1909,
+   "lon": -75.529,
+   "grupo": "local",
+   "estado": "activa",
+   "fuentes": [
+    "earthscope",
+    "sgc"
+   ],
+   "sitio": "Santa Helena, Medellin, Colombia",
+   "elev": 2857.0,
+   "unidades": "M/S",
+   "hz": 100.0,
+   "sensibilidad": 994013000.0,
+   "sensor": "CMG-3ESP, 120 s, 2000 V/m/s-Q330SR, gain 1, 100 sp",
+   "desde": "2011-06-18",
+   "km_medellin": 8
+  },
+  "RUS": {
+   "red": "CM",
+   "ubicacion": "00",
+   "canal": "HHZ",
+   "lat": 5.8927,
+   "lon": -73.0828,
+   "grupo": "local",
+   "estado": "activa",
+   "fuentes": [
+    "earthscope",
+    "sgc"
+   ],
+   "sitio": "La Rusia, Boyaca, Colombia",
+   "elev": 3697.0,
+   "unidades": "M/S",
+   "hz": 100.0,
+   "sensibilidad": 488968000.0,
+   "sensor": "Trillium 240, generation 2, 240 s, 1168 V/m/s-Q330",
+   "desde": "2014-03-17",
+   "km_medellin": 277
+  },
+  "OCA": {
+   "red": "CM",
+   "ubicacion": "00",
+   "canal": "HHZ",
+   "lat": 8.23993,
+   "lon": -73.3194,
+   "grupo": "local",
+   "estado": "activa",
+   "fuentes": [
+    "earthscope",
+    "sgc"
+   ],
+   "sitio": "Ocana, Norte de Santander, Colombia",
+   "elev": 1233.0,
+   "unidades": "M/S",
+   "hz": 100.0,
+   "sensibilidad": 837757000.0,
+   "sensor": "RTcolt, 120 s, 2000 V/m/s-Q330SR, gain 1, 100 sps,",
+   "desde": "2022-12-08",
+   "km_medellin": 332
+  },
+  "ARGC": {
+   "red": "CM",
+   "ubicacion": "00",
+   "canal": "HHZ",
+   "lat": 9.8577,
+   "lon": -74.2458,
+   "grupo": "local",
+   "estado": "activa",
+   "fuentes": [
+    "earthscope",
+    "sgc"
+   ],
+   "sitio": "Ariguani, Magdalena, Colombia",
+   "elev": 187.0,
+   "unidades": "M/S",
+   "hz": 100.0,
+   "sensibilidad": 621146000.0,
+   "sensor": "STS-2.5, 120s, 1500 V/m/s-Q330SR, gain 1, 100 sps,",
+   "desde": "2015-08-26",
+   "km_medellin": 427
+  },
+  "SMAR": {
+   "red": "CM",
+   "ubicacion": "00",
+   "canal": "HHZ",
+   "lat": 11.1638,
+   "lon": -74.2245,
+   "grupo": "local",
+   "estado": "activa",
+   "fuentes": [
+    "earthscope",
+    "sgc"
+   ],
+   "sitio": "Santa Marta, Magdalena, Colombia",
+   "elev": 122.0,
+   "unidades": "M/S",
+   "hz": 100.0,
+   "sensibilidad": 624494000.0,
+   "sensor": "STS-2, 120 s, 1500 V/m/s, generation 1 electronics",
+   "desde": "2017-07-05",
+   "km_medellin": 566
+  },
+  "TUM": {
+   "red": "CM",
+   "ubicacion": "00",
+   "canal": "HHZ",
+   "lat": 1.8231,
+   "lon": -78.72667,
+   "grupo": "local",
+   "estado": "activa",
+   "fuentes": [
+    "earthscope",
+    "sgc"
+   ],
+   "sitio": "Tumaco, Narino, Colombia",
+   "elev": 50.0,
+   "unidades": "M/S",
+   "hz": 100.0,
+   "sensibilidad": 627316000.0,
+   "sensor": "STS-2.5, 120s, 1500 V/m/s-Q330SR, gain 1, 100 sps,",
+   "desde": "2017-09-19",
+   "km_medellin": 604
+  },
+  "CRJC": {
+   "red": "CM",
+   "ubicacion": "00",
+   "canal": "HHZ",
+   "lat": 11.02,
+   "lon": -72.8816,
+   "grupo": "local",
+   "estado": "activa",
+   "fuentes": [
+    "earthscope",
+    "sgc"
+   ],
+   "sitio": "Cerrejon, Guajira, Colombia",
+   "elev": 827.0,
+   "unidades": "M/S",
+   "hz": 100.0,
+   "sensibilidad": 618418000.0,
+   "sensor": "STS-2, 120 s, 1500 V/m/s, generation 3 electronics",
+   "desde": "2019-03-06",
+   "km_medellin": 607
+  },
+  "URI": {
+   "red": "CM",
+   "ubicacion": "00",
+   "canal": "HHZ",
+   "lat": 11.7022,
+   "lon": -71.993,
+   "grupo": "local",
+   "estado": "activa",
+   "fuentes": [
+    "earthscope",
+    "sgc"
+   ],
+   "sitio": "Uribia, Guajira, Colombia",
+   "elev": 68.0,
+   "unidades": "M/S",
+   "hz": 100.0,
+   "sensibilidad": 497561000.0,
+   "sensor": "Trillium 240, generation 2, 240 s, 1189 V/m/s-Q330",
+   "desde": "2018-05-08",
+   "km_medellin": 722
+  },
+  "PRV": {
+   "red": "CM",
+   "ubicacion": "00",
+   "canal": "HHZ",
+   "lat": 13.3756,
+   "lon": -81.3627,
+   "grupo": "local",
+   "estado": "activa",
+   "fuentes": [
+    "earthscope",
+    "sgc"
+   ],
+   "sitio": "Providencia, Archipielago de San Andres, Colombia",
+   "elev": 38.0,
+   "unidades": "M/S",
+   "hz": 100.0,
+   "sensibilidad": 835815000.0,
+   "sensor": "RTcolt, 120 s, 2000 V/m/s-Q330SR, gain 1, 100 sps,",
+   "desde": "2021-08-11",
+   "km_medellin": 1016
+  },
+  "OTAV": {
+   "red": "IU",
+   "ubicacion": "00",
+   "canal": "BHZ",
+   "lat": 0.2376,
+   "lon": -78.4508,
+   "grupo": "local",
+   "estado": "activa",
+   "fuentes": [
+    "earthscope"
+   ],
+   "zona": "ecuador",
+   "unidades": "M/S",
+   "sensibilidad": 4085300000.0,
+   "sitio": "Otavalo, Ecuador"
+  },
+  "PUYO": {
+   "red": "EC",
+   "ubicacion": "",
+   "canal": "HHZ",
+   "lat": -1.493,
+   "lon": -78.0249,
+   "grupo": "local",
+   "estado": "activa",
+   "fuentes": [
+    "earthscope"
+   ],
+   "zona": "ecuador",
+   "unidades": "M/S",
+   "sensibilidad": 314195000.0,
+   "sitio": "Puyo, Ecuador"
+  },
+  "TUC": {
+   "red": "IU",
+   "ubicacion": "00",
+   "canal": "BHZ",
+   "lat": 32.31,
+   "lon": -110.785,
+   "grupo": "lejana",
+   "estado": "activa",
+   "fuentes": [
+    "earthscope"
+   ],
+   "sitio": "Tucson, Arizona"
+  },
+  "HKT": {
+   "red": "IU",
+   "ubicacion": "00",
+   "canal": "BHZ",
+   "lat": 29.965,
+   "lon": -95.838,
+   "grupo": "lejana",
+   "estado": "activa",
+   "fuentes": [
+    "earthscope"
+   ],
+   "sitio": "Hockley, Texas"
+  },
+  "DWPF": {
+   "red": "IU",
+   "ubicacion": "00",
+   "canal": "BHZ",
+   "lat": 28.11,
+   "lon": -81.433,
+   "grupo": "lejana",
+   "estado": "activa",
+   "fuentes": [
+    "earthscope"
+   ],
+   "sitio": "Florida"
+  },
+  "ZAIG": {
+   "red": "MX",
+   "ubicacion": "",
+   "canal": "BHZ",
+   "lat": 22.769,
+   "lon": -102.567,
+   "grupo": "lejana",
+   "estado": "activa",
+   "fuentes": [
+    "earthscope"
+   ],
+   "sitio": "Zacatecas"
+  },
+  "MOIG": {
+   "red": "MX",
+   "ubicacion": "",
+   "canal": "BHZ",
+   "lat": 19.647,
+   "lon": -101.227,
+   "grupo": "lejana",
+   "estado": "activa",
+   "fuentes": [
+    "earthscope"
+   ],
+   "sitio": "Morelia"
+  },
+  "UNM": {
+   "red": "G",
+   "ubicacion": "00",
+   "canal": "BHZ",
+   "lat": 19.33,
+   "lon": -99.178,
+   "grupo": "lejana",
+   "estado": "activa",
+   "fuentes": [
+    "earthscope"
+   ],
+   "sitio": "Ciudad de México"
+  },
+  "TLIG": {
+   "red": "MX",
+   "ubicacion": "",
+   "canal": "BHZ",
+   "lat": 17.563,
+   "lon": -98.566,
+   "grupo": "lejana",
+   "estado": "activa",
+   "fuentes": [
+    "earthscope"
+   ],
+   "sitio": "Tlapa, Guerrero"
+  },
+  "CCIG": {
+   "red": "MX",
+   "ubicacion": "",
+   "canal": "BHZ",
+   "lat": 16.282,
+   "lon": -92.137,
+   "grupo": "lejana",
+   "estado": "activa",
+   "fuentes": [
+    "earthscope"
+   ],
+   "sitio": "Comitán, Chiapas"
+  },
+  "TEIG": {
+   "red": "IU",
+   "ubicacion": "00",
+   "canal": "BHZ",
+   "lat": 20.226,
+   "lon": -88.276,
+   "grupo": "lejana",
+   "estado": "activa",
+   "fuentes": [
+    "earthscope"
+   ],
+   "sitio": "Tepich, Yucatán"
+  },
+  "SNET": {
+   "red": "SV",
+   "ubicacion": "",
+   "canal": "BHZ",
+   "lat": 13.687,
+   "lon": -89.231,
+   "grupo": "lejana",
+   "estado": "activa",
+   "fuentes": [
+    "earthscope"
+   ],
+   "sitio": "El Salvador"
+  },
+  "TGUH": {
+   "red": "CU",
+   "ubicacion": "00",
+   "canal": "BHZ",
+   "lat": 14.057,
+   "lon": -87.273,
+   "grupo": "lejana",
+   "estado": "activa",
+   "fuentes": [
+    "earthscope"
+   ],
+   "sitio": "Tegucigalpa"
+  },
+  "HDC": {
+   "red": "G",
+   "ubicacion": "00",
+   "canal": "BHZ",
+   "lat": 10.002,
+   "lon": -84.111,
+   "grupo": "lejana",
+   "estado": "activa",
+   "fuentes": [
+    "earthscope"
+   ],
+   "sitio": "Heredia, Costa Rica"
+  },
+  "DRK0": {
+   "red": "TC",
+   "ubicacion": "",
+   "canal": "HHZ",
+   "lat": 9.262,
+   "lon": -83.245,
+   "grupo": "lejana",
+   "estado": "activa",
+   "fuentes": [
+    "earthscope"
+   ],
+   "sitio": "Durika, Costa Rica"
+  },
+  "BCIP": {
+   "red": "CU",
+   "ubicacion": "00",
+   "canal": "BHZ",
+   "lat": 9.166,
+   "lon": -79.837,
+   "grupo": "lejana",
+   "estado": "activa",
+   "fuentes": [
+    "earthscope"
+   ],
+   "sitio": "Barro Colorado, Panamá"
+  },
+  "MTDJ": {
+   "red": "CU",
+   "ubicacion": "00",
+   "canal": "BHZ",
+   "lat": 18.226,
+   "lon": -77.535,
+   "grupo": "lejana",
+   "estado": "activa",
+   "fuentes": [
+    "earthscope"
+   ],
+   "sitio": "Jamaica"
+  },
+  "GTBY": {
+   "red": "CU",
+   "ubicacion": "00",
+   "canal": "BHZ",
+   "lat": 19.927,
+   "lon": -75.111,
+   "grupo": "lejana",
+   "estado": "activa",
+   "fuentes": [
+    "earthscope"
+   ],
+   "sitio": "Guantánamo, Cuba"
+  },
+  "GRTK": {
+   "red": "CU",
+   "ubicacion": "00",
+   "canal": "BHZ",
+   "lat": 21.511,
+   "lon": -71.134,
+   "grupo": "lejana",
+   "estado": "activa",
+   "fuentes": [
+    "earthscope"
+   ],
+   "sitio": "Grand Turk"
+  },
+  "SJG": {
+   "red": "IU",
+   "ubicacion": "00",
+   "canal": "BHZ",
+   "lat": 18.109,
+   "lon": -66.15,
+   "grupo": "lejana",
+   "estado": "activa",
+   "fuentes": [
+    "earthscope"
+   ],
+   "sitio": "San Juan, Puerto Rico"
+  },
+  "ANWB": {
+   "red": "CU",
+   "ubicacion": "00",
+   "canal": "BHZ",
+   "lat": 17.668,
+   "lon": -61.786,
+   "grupo": "lejana",
+   "estado": "activa",
+   "fuentes": [
+    "earthscope"
+   ],
+   "sitio": "Barbuda"
+  },
+  "GRGR": {
+   "red": "CU",
+   "ubicacion": "00",
+   "canal": "BHZ",
+   "lat": 12.132,
+   "lon": -61.654,
+   "grupo": "lejana",
+   "estado": "activa",
+   "fuentes": [
+    "earthscope"
+   ],
+   "sitio": "Granada"
+  },
+  "BBGH": {
+   "red": "CU",
+   "ubicacion": "00",
+   "canal": "BHZ",
+   "lat": 13.143,
+   "lon": -59.559,
+   "grupo": "lejana",
+   "estado": "activa",
+   "fuentes": [
+    "earthscope"
+   ],
+   "sitio": "Barbados"
+  },
+  "MPG": {
+   "red": "G",
+   "ubicacion": "00",
+   "canal": "BHZ",
+   "lat": 5.11,
+   "lon": -52.644,
+   "grupo": "lejana",
+   "estado": "activa",
+   "fuentes": [
+    "earthscope"
+   ],
+   "sitio": "Guayana Francesa"
+  },
+  "COHC": {
+   "red": "EC",
+   "ubicacion": "",
+   "canal": "HHZ",
+   "lat": -2.466,
+   "lon": -79.257,
+   "grupo": "lejana",
+   "estado": "activa",
+   "fuentes": [
+    "earthscope"
+   ],
+   "sitio": "Ecuador (sur)"
+  },
+  "NNA": {
+   "red": "II",
+   "ubicacion": "00",
+   "canal": "BHZ",
+   "lat": -11.988,
+   "lon": -76.842,
+   "grupo": "lejana",
+   "estado": "activa",
+   "fuentes": [
+    "earthscope"
+   ],
+   "sitio": "Ñaña, Perú"
+  },
+  "LPAZ": {
+   "red": "GT",
+   "ubicacion": "00",
+   "canal": "BHZ",
+   "lat": -16.288,
+   "lon": -68.131,
+   "grupo": "lejana",
+   "estado": "activa",
+   "fuentes": [
+    "earthscope"
+   ],
+   "sitio": "La Paz, Bolivia"
+  },
+  "MATO": {
+   "red": "G",
+   "ubicacion": "00",
+   "canal": "HHZ",
+   "lat": -15.497,
+   "lon": -58.16,
+   "grupo": "lejana",
+   "estado": "activa",
+   "fuentes": [
+    "earthscope"
+   ],
+   "sitio": "Mato Grosso, Brasil"
+  },
+  "GO01": {
+   "red": "C",
+   "ubicacion": "",
+   "canal": "BHZ",
+   "lat": -19.669,
+   "lon": -69.194,
+   "grupo": "lejana",
+   "estado": "activa",
+   "fuentes": [
+    "earthscope"
+   ],
+   "sitio": "Chusmiza, Chile"
+  },
+  "LCO": {
+   "red": "IU",
+   "ubicacion": "00",
+   "canal": "BHZ",
+   "lat": -29.011,
+   "lon": -70.701,
+   "grupo": "lejana",
+   "estado": "activa",
+   "fuentes": [
+    "earthscope"
+   ],
+   "sitio": "Las Campanas, Chile"
+  },
+  "ML03": {
+   "red": "C1",
+   "ubicacion": "",
+   "canal": "BHZ",
+   "lat": -35.717,
+   "lon": -72.422,
+   "grupo": "lejana",
+   "estado": "activa",
+   "fuentes": [
+    "earthscope"
+   ],
+   "sitio": "Chanco, Chile"
+  },
+  "PULU": {
+   "red": "EC",
+   "ubicacion": "",
+   "canal": "HHZ",
+   "lat": null,
+   "lon": null,
+   "grupo": "local",
+   "estado": "excluida",
+   "fuentes": [
+    "earthscope"
+   ],
+   "zona": "ecuador",
+   "motivo": "en un volcán: 20-29 disparos de ruido en 15 min (prueba del 27-sep)"
+  },
+  "ANTS": {
+   "red": "EC",
+   "ubicacion": "",
+   "canal": "HHZ",
+   "lat": null,
+   "lon": null,
+   "grupo": "local",
+   "estado": "excluida",
+   "fuentes": [
+    "earthscope"
+   ],
+   "zona": "ecuador",
+   "motivo": "en un volcán: 20-29 disparos de ruido en 15 min (prueba del 27-sep)"
+  },
+  "ACH1": {
+   "red": "CM",
+   "ubicacion": "00",
+   "canal": "HHZ",
+   "grupo": "local",
+   "estado": "prueba",
+   "fuentes": [
+    "sgc"
+   ],
+   "motivo": "nueva en el inventario del SGC",
+   "lat": 3.9422,
+   "lon": -73.6711,
+   "elev": 491.0,
+   "sitio": "Acacias, Meta, Colombia",
+   "unidades": "M/S",
+   "hz": 100.0,
+   "sensibilidad": 480399000.0,
+   "sensor": "Trillium 120P, 120 s, 1201 V/m/s-Taurus, 40 Vpp (g",
+   "desde": "2021-07-22",
+   "km_medellin": 331
+  },
+  "ACH6": {
+   "red": "CM",
+   "ubicacion": "30",
+   "canal": "HHZ",
+   "grupo": "local",
+   "estado": "prueba",
+   "fuentes": [
+    "sgc"
+   ],
+   "motivo": "nueva en el inventario del SGC",
+   "lat": 3.8974,
+   "lon": -73.78122,
+   "elev": 566.0,
+   "sitio": "Acacias, Meta, Colombia",
+   "unidades": "M/S",
+   "hz": 100.0,
+   "sensibilidad": 808298000.0,
+   "sensor": "CMG40T, 60 s, 2000 V/m/s-Guralp, Minimus",
+   "desde": "2023-07-13",
+   "km_medellin": 328
+  },
+  "AGAM": {
+   "red": "CM",
+   "ubicacion": "",
+   "canal": "HHZ",
+   "grupo": "local",
+   "estado": "prueba",
+   "fuentes": [
+    "sgc"
+   ],
+   "motivo": "nueva en el inventario del SGC",
+   "lat": 5.092,
+   "lon": -75.264,
+   "elev": 2947.7,
+   "sitio": "Aguacatal, Volcan Cerro Bravo, Colombia",
+   "unidades": "M/S",
+   "hz": 100.0,
+   "sensibilidad": 726103000.0,
+   "sensor": "RT151A, 60 s, 2000 V/m/s-RT130S, gain 1, 100 sps",
+   "desde": "2019-11-27",
+   "km_medellin": 133
+  },
+  "AGCC": {
+   "red": "CM",
+   "ubicacion": "00",
+   "canal": "HHZ",
+   "grupo": "local",
+   "estado": "prueba",
+   "fuentes": [
+    "sgc"
+   ],
+   "motivo": "nueva en el inventario del SGC",
+   "lat": 8.5121,
+   "lon": -73.585,
+   "elev": 457.0,
+   "sitio": "Aguachica, Cesar, Colombia",
+   "unidades": "M/S",
+   "hz": 100.0,
+   "sensibilidad": 480399000.0,
+   "sensor": "Trillium 120P, 120 s, 1201 V/m/s-Taurus, 40 Vpp (g",
+   "desde": "2019-12-01",
+   "km_medellin": 333
+  },
+  "ANIM": {
+   "red": "CM",
+   "ubicacion": "",
+   "canal": "HHZ",
+   "grupo": "local",
+   "estado": "prueba",
+   "fuentes": [
+    "sgc"
+   ],
+   "motivo": "nueva en el inventario del SGC",
+   "lat": 4.4853,
+   "lon": -75.398,
+   "elev": 2364.0,
+   "sitio": "Anillo, Volcan Cerro Machin, Colombia",
+   "unidades": "M/S",
+   "hz": 100.0,
+   "sensibilidad": 247073000.0,
+   "sensor": "CMG-40T, 30 s, 800 V/m/s-DM-24 Mk3 Fixed Gain, gai",
+   "desde": "2014-08-08",
+   "km_medellin": 197
+  },
+  "APAC": {
+   "red": "CM",
+   "ubicacion": "00",
+   "canal": "HHZ",
+   "grupo": "local",
+   "estado": "prueba",
+   "fuentes": [
+    "sgc"
+   ],
+   "motivo": "nueva en el inventario del SGC",
+   "lat": 7.90001,
+   "lon": -76.58018,
+   "elev": 103.9,
+   "sitio": "Apartado, Antioquia, Colombia",
+   "unidades": "M/S",
+   "hz": 100.0,
+   "sensibilidad": 624930000.0,
+   "sensor": "STS-2.5, 120s, 1500 V/m/s-Q330SR, gain 1, 100 sps,",
+   "desde": "2016-12-02",
+   "km_medellin": 215
+  },
+  "ARAMC": {
+   "red": "CM",
+   "ubicacion": "00",
+   "canal": "HHZ",
+   "grupo": "local",
+   "estado": "prueba",
+   "fuentes": [
+    "sgc"
+   ],
+   "motivo": "nueva en el inventario del SGC",
+   "lat": 3.3492,
+   "lon": -73.9433,
+   "elev": 665.0,
+   "sitio": "San Juan de Arama, Meta, Colombia",
+   "unidades": "M/S",
+   "hz": 100.0,
+   "sensibilidad": 296399000.0,
+   "sensor": "Trillium Compact, 120 s, 754 V/m/s-Taurus, 40 Vpp",
+   "desde": "2020-01-22",
+   "km_medellin": 369
+  },
+  "ARAUC": {
+   "red": "CM",
+   "ubicacion": "20",
+   "canal": "EHZ",
+   "grupo": "local",
+   "estado": "prueba",
+   "fuentes": [
+    "sgc"
+   ],
+   "motivo": "nueva en el inventario del SGC",
+   "lat": 7.06499,
+   "lon": -70.70726,
+   "elev": 129.0,
+   "sitio": "Arauca, Arauca, Colombia",
+   "unidades": "M/S",
+   "hz": 100.0,
+   "sensibilidad": 775602000.0,
+   "sensor": "CMG-6T, 1s-100Hz, 2400 V/m/s-DM-24 Mk3 Fixed Gain,",
+   "desde": "2024-06-03",
+   "km_medellin": 544
+  },
+  "ARMEC": {
+   "red": "CM",
+   "ubicacion": "10",
+   "canal": "HNZ",
+   "grupo": "local",
+   "estado": "prueba",
+   "fuentes": [
+    "sgc"
+   ],
+   "motivo": "nueva en el inventario del SGC",
+   "lat": 4.556,
+   "lon": -75.66,
+   "elev": 1554.0,
+   "sitio": "Armenia, Quindio, Colombia",
+   "unidades": "M/S**2",
+   "hz": 200.0,
+   "sensibilidad": 424778.0,
+   "sensor": "GEObit GEO-A200, DC-200 Hz, 2 clip level, 40Vp ful",
+   "desde": "2026-02-17",
+   "km_medellin": 188
+  },
+  "BAR2": {
+   "red": "CM",
+   "ubicacion": "00",
+   "canal": "HHZ",
+   "grupo": "local",
+   "estado": "prueba",
+   "fuentes": [
+    "sgc"
+   ],
+   "motivo": "nueva en el inventario del SGC",
+   "lat": 6.592,
+   "lon": -73.182,
+   "elev": 1864.0,
+   "sitio": "Barichara, Santander, Colombia",
+   "unidades": "M/S",
+   "hz": 100.0,
+   "sensibilidad": 845900000.0,
+   "sensor": "RTcolt, 120 s, 2000 V/m/s-Q330SR, gain 1, 100 sps,",
+   "desde": "2021-09-17",
+   "km_medellin": 266
+  },
+  "BBAC": {
+   "red": "CM",
+   "ubicacion": "00",
+   "canal": "HHZ",
+   "grupo": "local",
+   "estado": "prueba",
+   "fuentes": [
+    "sgc"
+   ],
+   "motivo": "nueva en el inventario del SGC",
+   "lat": 2.0215,
+   "lon": -77.246833,
+   "elev": 1713.0,
+   "sitio": "Balboa, Cauca - Colombia",
+   "unidades": "M/S",
+   "hz": 100.0,
+   "sensibilidad": 625853000.0,
+   "sensor": "STS-2, 120 s, 1500 V/m/s, generation 3 electronics",
+   "desde": "2021-10-14",
+   "km_medellin": 506
+  },
+  "BELO": {
+   "red": "CM",
+   "ubicacion": "00",
+   "canal": "HHZ",
+   "grupo": "local",
+   "estado": "prueba",
+   "fuentes": [
+    "sgc"
+   ],
+   "motivo": "nueva en el inventario del SGC",
+   "lat": 3.0489,
+   "lon": -75.8102,
+   "elev": 2518.0,
+   "sitio": "La Bella, Planadas, Tolima",
+   "unidades": "M/S",
+   "hz": 100.0,
+   "sensibilidad": 983859000.0,
+   "sensor": "CMG-6T, 30s-100Hz, 2400 V/m/s-Guralp minimus",
+   "desde": "2020-11-12",
+   "km_medellin": 357
+  },
+  "BET": {
+   "red": "CM",
+   "ubicacion": "20",
+   "canal": "EHZ",
+   "grupo": "local",
+   "estado": "prueba",
+   "fuentes": [
+    "sgc"
+   ],
+   "motivo": "nueva en el inventario del SGC",
+   "lat": 2.7225,
+   "lon": -75.417833,
+   "elev": 540.0,
+   "sitio": "Embalse de Betania",
+   "unidades": "M/S",
+   "hz": 100.0,
+   "sensibilidad": 1103120000.0,
+   "sensor": "CMG-6T, 1s-100Hz, 2400 V/m/s-Q330SR, gain 1, 100 s",
+   "desde": "2022-04-21",
+   "km_medellin": 392
+  },
+  "BLMC": {
+   "red": "CM",
+   "ubicacion": "30",
+   "canal": "HHZ",
+   "grupo": "local",
+   "estado": "prueba",
+   "fuentes": [
+    "sgc"
+   ],
+   "motivo": "nueva en el inventario del SGC",
+   "lat": 7.70682,
+   "lon": -72.59933,
+   "elev": 996.0,
+   "sitio": "Bochalema, Norte de Santander, Colombia",
+   "unidades": "M/S",
+   "hz": 100.0,
+   "sensibilidad": 866314000.0,
+   "sensor": "CMG40T, 60 s, 2000 V/m/s-Guralp, Minimus",
+   "desde": "2025-10-18",
+   "km_medellin": 365
+  },
+  "BODP": {
+   "red": "CM",
+   "ubicacion": "00",
+   "canal": "HHZ",
+   "grupo": "local",
+   "estado": "prueba",
+   "fuentes": [
+    "sgc"
+   ],
+   "motivo": "nueva en el inventario del SGC",
+   "lat": 1.154236,
+   "lon": -77.094483,
+   "elev": 3495.0,
+   "sitio": "Bordoncillo, Narino, Colombia",
+   "unidades": "M/S",
+   "hz": 100.0,
+   "sensibilidad": 729318000.0,
+   "sensor": "RT151A, 30 s, 2000 V/m/s-RT130S, gain 1, 100 sps",
+   "desde": "2023-09-28",
+   "km_medellin": 591
+  },
+  "BOG": {
+   "red": "CM",
+   "ubicacion": "10",
+   "canal": "HNZ",
+   "grupo": "local",
+   "estado": "prueba",
+   "fuentes": [
+    "sgc"
+   ],
+   "motivo": "nueva en el inventario del SGC",
+   "lat": 4.641,
+   "lon": -74.08,
+   "elev": 2584.0,
+   "sitio": "Bogota, SGC",
+   "unidades": "M/S**2",
+   "hz": 200.0,
+   "sensibilidad": 427694.0,
+   "sensor": "DC",
+   "desde": "2017-09-05",
+   "km_medellin": 243
+  },
+  "BRJC": {
+   "red": "CM",
+   "ubicacion": "00",
+   "canal": "HHZ",
+   "grupo": "local",
+   "estado": "prueba",
+   "fuentes": [
+    "sgc"
+   ],
+   "motivo": "nueva en el inventario del SGC",
+   "lat": 6.9732,
+   "lon": -73.74416,
+   "elev": 108.0,
+   "sitio": "Barrancabermeja, Santander, Colombia",
+   "unidades": "M/S",
+   "hz": 100.0,
+   "sensibilidad": 473908000.0,
+   "sensor": "Trillium 120P, 120 s, 1201 V/m/s-Centaur, 40 vpp (",
+   "desde": "2021-09-15",
+   "km_medellin": 217
+  },
+  "CANAP": {
+   "red": "CM",
+   "ubicacion": "10",
+   "canal": "HNZ",
+   "grupo": "local",
+   "estado": "prueba",
+   "fuentes": [
+    "sgc"
+   ],
+   "motivo": "nueva en el inventario del SGC",
+   "lat": 4.5502,
+   "lon": -74.5141,
+   "elev": 602.0,
+   "sitio": "Anapoima, Cundinamarca, Colombia",
+   "unidades": "M/S**2",
+   "hz": 200.0,
+   "sensibilidad": 855110.0,
+   "sensor": "LK-307-115, DC to 200 Hz, 20Vp single-ended full s",
+   "desde": "2025-06-05",
+   "km_medellin": 222
+  },
+  "CANSE": {
+   "red": "CM",
+   "ubicacion": "10",
+   "canal": "HNZ",
+   "grupo": "local",
+   "estado": "prueba",
+   "fuentes": [
+    "sgc"
+   ],
+   "motivo": "nueva en el inventario del SGC",
+   "lat": 5.2614,
+   "lon": -75.8126,
+   "elev": 1932.0,
+   "sitio": "Anserma, Caldas, Colombia",
+   "unidades": "M/S**2",
+   "hz": 200.0,
+   "sensibilidad": 424778.0,
+   "sensor": "GEObit GEO-A200, DC-200 Hz, 2 clip level, 40Vp ful",
+   "desde": "2026-02-20",
+   "km_medellin": 113
+  },
+  "CAP2": {
+   "red": "CM",
+   "ubicacion": "10",
+   "canal": "HNZ",
+   "grupo": "local",
+   "estado": "prueba",
+   "fuentes": [
+    "sgc"
+   ],
+   "motivo": "nueva en el inventario del SGC",
+   "lat": 8.644522,
+   "lon": -77.360388,
+   "elev": 221.0,
+   "sitio": "Capurgana, Choco, Colombia",
+   "unidades": "M/S**2",
+   "hz": 200.0,
+   "sensibilidad": 427694.0,
+   "sensor": "Episensor, DC to >200 Hz,  20V differential full s",
+   "desde": "2026-04-13",
+   "km_medellin": 332
+  },
+  "CBETA": {
+   "red": "CM",
+   "ubicacion": "10",
+   "canal": "HNZ",
+   "grupo": "local",
+   "estado": "prueba",
+   "fuentes": [
+    "sgc"
+   ],
+   "motivo": "nueva en el inventario del SGC",
+   "lat": 2.70578,
+   "lon": -75.46513,
+   "elev": 559.0,
+   "sitio": "Embalse Betania, Huila, Colombia",
+   "unidades": "M/S**2",
+   "hz": 200.0,
+   "sensibilidad": 855110.0,
+   "sensor": "LK-307-115, DC to 200 Hz, 20Vp single-ended full s",
+   "desde": "2025-06-04",
+   "km_medellin": 394
+  },
+  "CBOC": {
+   "red": "CM",
+   "ubicacion": "00",
+   "canal": "HHZ",
+   "grupo": "local",
+   "estado": "prueba",
+   "fuentes": [
+    "sgc"
+   ],
+   "motivo": "nueva en el inventario del SGC",
+   "lat": 5.864333,
+   "lon": -76.012167,
+   "elev": 1401.0,
+   "sitio": "Ciudad Bolivar, Antioquia, Colombia",
+   "unidades": "M/S",
+   "hz": 100.0,
+   "sensibilidad": 833321000.0,
+   "sensor": "RT151, 120 s, 2000 V/m/s-Q330SR, gain 1, 100 sps,",
+   "desde": "2013-08-05",
+   "km_medellin": 65
+  },
+  "CBOCA": {
+   "red": "CM",
+   "ubicacion": "10",
+   "canal": "HNZ",
+   "grupo": "local",
+   "estado": "prueba",
+   "fuentes": [
+    "sgc"
+   ],
+   "motivo": "nueva en el inventario del SGC",
+   "lat": 4.7817,
+   "lon": -75.6455,
+   "elev": 1529.0,
+   "sitio": "Pereira, Risaralda, Colombia",
+   "unidades": "M/S**2",
+   "hz": 200.0,
+   "sensibilidad": 855110.0,
+   "sensor": "LK-307-115, DC to 200 Hz, 20Vp single-ended full s",
+   "desde": "2025-09-29",
+   "km_medellin": 163
+  },
+  "CBUCF": {
+   "red": "CM",
+   "ubicacion": "10",
+   "canal": "HNZ",
+   "grupo": "local",
+   "estado": "prueba",
+   "fuentes": [
+    "sgc"
+   ],
+   "motivo": "nueva en el inventario del SGC",
+   "lat": 7.07126,
+   "lon": -73.073456,
+   "elev": 1147.0,
+   "sitio": "Floridablanca, Santander, Colombia",
+   "unidades": "M/S**2",
+   "hz": 200.0,
+   "sensibilidad": 506092.0,
+   "sensor": "SIGMA, DC to 418 Hz, 20V differential full scale v",
+   "desde": "2025-11-21",
+   "km_medellin": 290
+  },
+  "CBUGA": {
+   "red": "CM",
+   "ubicacion": "10",
+   "canal": "HNZ",
+   "grupo": "local",
+   "estado": "prueba",
+   "fuentes": [
+    "sgc"
+   ],
+   "motivo": "nueva en el inventario del SGC",
+   "lat": 3.8912,
+   "lon": -76.2843,
+   "elev": 1049.0,
+   "sitio": "Buga, Valle del cauca, Colombia",
+   "unidades": "M/S**2",
+   "hz": 200.0,
+   "sensibilidad": 318800.0,
+   "sensor": "CMG-5T, DC_100 s,  0.255 V/m/s**2, 4g clip level,",
+   "desde": "2025-11-23",
+   "km_medellin": 274
+  },
+  "CBUIS": {
+   "red": "CM",
+   "ubicacion": "10",
+   "canal": "HNZ",
+   "grupo": "local",
+   "estado": "prueba",
+   "fuentes": [
+    "sgc"
+   ],
+   "motivo": "nueva en el inventario del SGC",
+   "lat": 7.1415,
+   "lon": -73.119,
+   "elev": 1015.0,
+   "sitio": "Bucaramanga, Santander, Colombia",
+   "unidades": "M/S**2",
+   "hz": 200.0,
+   "sensibilidad": 428446.0,
+   "sensor": "Episensor, DC to >200 Hz,  20V differential full s",
+   "desde": "2021-04-27",
+   "km_medellin": 288
+  },
+  "CCALA": {
+   "red": "CM",
+   "ubicacion": "10",
+   "canal": "HNZ",
+   "grupo": "local",
+   "estado": "prueba",
+   "fuentes": [
+    "sgc"
+   ],
+   "motivo": "nueva en el inventario del SGC",
+   "lat": 4.50898,
+   "lon": -75.62762,
+   "elev": 1795.0,
+   "sitio": "Calarca, Quindio, Colombia",
+   "unidades": "M/S**2",
+   "hz": 200.0,
+   "sensibilidad": 317327.0,
+   "sensor": "CMG-5T, DC_100 s,  0.255 V/m/s**2, 4g clip level,",
+   "desde": "2024-10-26",
+   "km_medellin": 193
+  },
+  "CCUC2": {
+   "red": "CM",
+   "ubicacion": "10",
+   "canal": "HNZ",
+   "grupo": "local",
+   "estado": "prueba",
+   "fuentes": [
+    "sgc"
+   ],
+   "motivo": "nueva en el inventario del SGC",
+   "lat": 7.8975,
+   "lon": -72.4873,
+   "elev": 320.0,
+   "sitio": "Cucuta, Norte de Santander, Colombia",
+   "unidades": "M/S**2",
+   "hz": 200.0,
+   "sensibilidad": 428446.0,
+   "sensor": "Episensor, DC to >200 Hz,  20V differential full s",
+   "desde": "2026-08-12",
+   "km_medellin": 386
+  },
+  "CCUC3": {
+   "red": "CM",
+   "ubicacion": "10",
+   "canal": "HNZ",
+   "grupo": "local",
+   "estado": "prueba",
+   "fuentes": [
+    "sgc"
+   ],
+   "motivo": "nueva en el inventario del SGC",
+   "lat": 7.8711,
+   "lon": -72.5044,
+   "elev": 439.0,
+   "sitio": "Cucuta, Norte de Santander, Colombia",
+   "unidades": "M/S**2",
+   "hz": 200.0,
+   "sensibilidad": 428446.0,
+   "sensor": "Episensor, DC to >200 Hz,  20V differential full s",
+   "desde": "2022-02-16",
+   "km_medellin": 383
+  },
+  "CDAGU": {
+   "red": "CM",
+   "ubicacion": "10",
+   "canal": "HNZ",
+   "grupo": "local",
+   "estado": "prueba",
+   "fuentes": [
+    "sgc"
+   ],
+   "motivo": "nueva en el inventario del SGC",
+   "lat": 3.657,
+   "lon": -76.708,
+   "elev": 990.0,
+   "sitio": "Dagua, Valle del Cauca, Colombia",
+   "unidades": "M/S**2",
+   "hz": 200.0,
+   "sensibilidad": 428400.0,
+   "sensor": "Episensor, DC to >200 Hz,  2.5V single-ended full",
+   "desde": "1994-08-31",
+   "km_medellin": 315
+  },
+  "CECAL": {
+   "red": "CM",
+   "ubicacion": "10",
+   "canal": "HNZ",
+   "grupo": "local",
+   "estado": "prueba",
+   "fuentes": [
+    "sgc"
+   ],
+   "motivo": "nueva en el inventario del SGC",
+   "lat": 3.8813,
+   "lon": -76.5595,
+   "elev": 1425.0,
+   "sitio": "Embalse Calima, Valle del Cauca, Colombia",
+   "unidades": "M/S**2",
+   "hz": 200.0,
+   "sensibilidad": 428400.0,
+   "sensor": "Episensor, DC to >200 Hz,  2.5V single-ended full",
+   "desde": "1998-12-07",
+   "km_medellin": 285
+  },
+  "CFQNE": {
+   "red": "CM",
+   "ubicacion": "10",
+   "canal": "HNZ",
+   "grupo": "local",
+   "estado": "prueba",
+   "fuentes": [
+    "sgc"
+   ],
+   "motivo": "nueva en el inventario del SGC",
+   "lat": 5.4673,
+   "lon": -73.735,
+   "elev": 2564.0,
+   "sitio": "Fuquene, Cundinamarca, Colombia",
+   "unidades": "M/S**2",
+   "hz": 200.0,
+   "sensibilidad": 855110.0,
+   "sensor": "LK-307-115, DC to 200 Hz, 20Vp single-ended full s",
+   "desde": "2025-05-07",
+   "km_medellin": 220
+  },
+  "CGARZ": {
+   "red": "CM",
+   "ubicacion": "10",
+   "canal": "HNZ",
+   "grupo": "local",
+   "estado": "prueba",
+   "fuentes": [
+    "sgc"
+   ],
+   "motivo": "nueva en el inventario del SGC",
+   "lat": 2.1903,
+   "lon": -75.6052,
+   "elev": 970.0,
+   "sitio": "Garzon, Huila, Colombia",
+   "unidades": "M/S**2",
+   "hz": 200.0,
+   "sensibilidad": 408000.0,
+   "sensor": "Titan, DC to 430 Hz, 20V differential full scale v",
+   "desde": "2023-09-25",
+   "km_medellin": 451
+  },
+  "CGENO": {
+   "red": "CM",
+   "ubicacion": "10",
+   "canal": "HNZ",
+   "grupo": "local",
+   "estado": "prueba",
+   "fuentes": [
+    "sgc"
+   ],
+   "motivo": "nueva en el inventario del SGC",
+   "lat": 4.2466,
+   "lon": -75.7872,
+   "elev": 1513.0,
+   "sitio": "Genova, Quindio, Colombia",
+   "unidades": "M/S**2",
+   "hz": 200.0,
+   "sensibilidad": 855110.0,
+   "sensor": "LK-307-115, DC to 200 Hz, 20Vp single-ended full s",
+   "desde": "2025-07-08",
+   "km_medellin": 224
+  },
+  "CGUAD": {
+   "red": "CM",
+   "ubicacion": "10",
+   "canal": "HNZ",
+   "grupo": "local",
+   "estado": "prueba",
+   "fuentes": [
+    "sgc"
+   ],
+   "motivo": "nueva en el inventario del SGC",
+   "lat": 5.0648,
+   "lon": -74.5903,
+   "elev": 1080.0,
+   "sitio": "Guaduas, Cundinamarca, Colombia",
+   "unidades": "M/S**2",
+   "hz": 200.0,
+   "sensibilidad": 855110.0,
+   "sensor": "LK-307-115, DC to 200 Hz, 20Vp single-ended full s",
+   "desde": "2025-06-03",
+   "km_medellin": 170
+  },
+  "CGUAG": {
+   "red": "CM",
+   "ubicacion": "10",
+   "canal": "HNZ",
+   "grupo": "local",
+   "estado": "prueba",
+   "fuentes": [
+    "sgc"
+   ],
+   "motivo": "nueva en el inventario del SGC",
+   "lat": 11.5378,
+   "lon": -72.9028,
+   "elev": 28.0,
+   "sitio": "Riohacha, Guajira, Colombia",
+   "unidades": "M/S**2",
+   "hz": 200.0,
+   "sensibilidad": 425557.0,
+   "sensor": "Integrated accelerometer Fortimus",
+   "desde": "2026-04-22",
+   "km_medellin": 657
+  },
+  "CGUAP": {
+   "red": "CM",
+   "ubicacion": "10",
+   "canal": "HNZ",
+   "grupo": "local",
+   "estado": "prueba",
+   "fuentes": [
+    "sgc"
+   ],
+   "motivo": "nueva en el inventario del SGC",
+   "lat": 2.574056,
+   "lon": -77.885268,
+   "elev": 38.0,
+   "sitio": "Guapi, Cauca, Colombia",
+   "unidades": "M/S**2",
+   "hz": 200.0,
+   "sensibilidad": 425557.0,
+   "sensor": "Integrated accelerometer Fortimus",
+   "desde": "2026-07-22",
+   "km_medellin": 483
+  },
+  "CHAPC": {
+   "red": "CM",
+   "ubicacion": "00",
+   "canal": "HHZ",
+   "grupo": "local",
+   "estado": "prueba",
+   "fuentes": [
+    "sgc"
+   ],
+   "motivo": "nueva en el inventario del SGC",
+   "lat": 3.733175,
+   "lon": -75.530316,
+   "elev": 1025.0,
+   "sitio": "Chaparral, Tolima, Colombia",
+   "unidades": "M/S",
+   "hz": 100.0,
+   "sensibilidad": 474883000.0,
+   "sensor": "Trillium 120P, 120 s, 1201 V/m/s-Taurus Family, 40",
+   "desde": "2026-10-09",
+   "km_medellin": 280
+  },
+  "CHI": {
+   "red": "CM",
+   "ubicacion": "00",
+   "canal": "HHZ",
+   "grupo": "local",
+   "estado": "prueba",
+   "fuentes": [
+    "sgc"
+   ],
+   "motivo": "nueva en el inventario del SGC",
+   "lat": 4.6295,
+   "lon": -73.7371,
+   "elev": 3140.0,
+   "sitio": "Chingaza, Cundinamarca, Colombia",
+   "unidades": "M/S",
+   "hz": 100.0,
+   "sensibilidad": 622854000.0,
+   "sensor": "STS-2.5, 120s, 1500 V/m/s-Q330SR, gain 1, 100 sps,",
+   "desde": "2019-10-23",
+   "km_medellin": 271
+  },
+  "CIBA3": {
+   "red": "CM",
+   "ubicacion": "10",
+   "canal": "HNZ",
+   "grupo": "local",
+   "estado": "prueba",
+   "fuentes": [
+    "sgc"
+   ],
+   "motivo": "nueva en el inventario del SGC",
+   "lat": 4.4318,
+   "lon": -75.1881,
+   "elev": 1082.0,
+   "sitio": "Colegio Champagnat, Ibague, Tolima, Colombia",
+   "unidades": "M/S**2",
+   "hz": 200.0,
+   "sensibilidad": 424778.0,
+   "sensor": "GEObit GEO-A200, DC-200 Hz, 2 clip level, 40Vp ful",
+   "desde": "2026-02-19",
+   "km_medellin": 206
+  },
+  "CIPIA": {
+   "red": "CM",
+   "ubicacion": "10",
+   "canal": "HNZ",
+   "grupo": "local",
+   "estado": "prueba",
+   "fuentes": [
+    "sgc"
+   ],
+   "motivo": "nueva en el inventario del SGC",
+   "lat": 0.805,
+   "lon": -77.581,
+   "elev": 2722.0,
+   "sitio": "Ipiales, Narino, Colombia",
+   "unidades": "M/S**2",
+   "hz": 200.0,
+   "sensibilidad": 428400.0,
+   "sensor": "Episensor, DC to >200 Hz,  2.5V single-ended full",
+   "desde": "2014-10-22",
+   "km_medellin": 645
+  },
+  "CIRS": {
+   "red": "CM",
+   "ubicacion": "30",
+   "canal": "HHZ",
+   "grupo": "local",
+   "estado": "prueba",
+   "fuentes": [
+    "sgc"
+   ],
+   "motivo": "nueva en el inventario del SGC",
+   "lat": 4.6428,
+   "lon": -75.6059,
+   "elev": 1980.0,
+   "sitio": "Circasia, Quindio, Colombia",
+   "unidades": "M/S",
+   "hz": 100.0,
+   "sensibilidad": 301239000.0,
+   "sensor": "Trillium Compact, 20 s, 753 V/m/s-Taurus Family, 4",
+   "desde": "2022-07-17",
+   "km_medellin": 179
+  },
+  "CLBC": {
+   "red": "CM",
+   "ubicacion": "20",
+   "canal": "EHZ",
+   "grupo": "local",
+   "estado": "prueba",
+   "fuentes": [
+    "sgc"
+   ],
+   "motivo": "nueva en el inventario del SGC",
+   "lat": 3.377599,
+   "lon": -74.801202,
+   "elev": 785.0,
+   "sitio": "Colombia, Huila, Colombia",
+   "unidades": "M/S",
+   "hz": 100.0,
+   "sensibilidad": 153393000.0,
+   "sensor": "GS-1LF, 1 s, 365.3 V/m/s-Q330SR, gain 1, 100 sps,",
+   "desde": "2019-02-08",
+   "km_medellin": 330
+  },
+  "CLEJA": {
+   "red": "CM",
+   "ubicacion": "10",
+   "canal": "HNZ",
+   "grupo": "local",
+   "estado": "prueba",
+   "fuentes": [
+    "sgc"
+   ],
+   "motivo": "nueva en el inventario del SGC",
+   "lat": 3.536269,
+   "lon": -74.041429,
+   "elev": 749.0,
+   "sitio": "Lejanias, Meta, Colombia",
+   "unidades": "M/S**2",
+   "hz": 200.0,
+   "sensibilidad": 408000.0,
+   "sensor": "Titan, DC to 430 Hz, 20V differential full scale v",
+   "desde": "2019-12-26",
+   "km_medellin": 346
+  },
+  "CMONT": {
+   "red": "CM",
+   "ubicacion": "10",
+   "canal": "HNZ",
+   "grupo": "local",
+   "estado": "prueba",
+   "fuentes": [
+    "sgc"
+   ],
+   "motivo": "nueva en el inventario del SGC",
+   "lat": 8.8043,
+   "lon": -75.8513,
+   "elev": 28.0,
+   "sitio": "Monteria, Cordoba, Colombia",
+   "unidades": "M/S**2",
+   "hz": 200.0,
+   "sensibilidad": 427819.0,
+   "sensor": "Episensor, DC to >200 Hz,  2.5V single-ended full",
+   "desde": "2023-06-11",
+   "km_medellin": 286
+  },
+  "CNEIV": {
+   "red": "CM",
+   "ubicacion": "10",
+   "canal": "HNZ",
+   "grupo": "local",
+   "estado": "prueba",
+   "fuentes": [
+    "sgc"
+   ],
+   "motivo": "nueva en el inventario del SGC",
+   "lat": 2.9391,
+   "lon": -75.2731,
+   "elev": 514.0,
+   "sitio": "Neiva, Huila, Colombia",
+   "unidades": "M/S**2",
+   "hz": 200.0,
+   "sensibilidad": 855110.0,
+   "sensor": "LK-307-115, DC to 200 Hz, 20Vp single-ended full s",
+   "desde": "2025-09-30",
+   "km_medellin": 369
+  },
+  "CONO": {
+   "red": "CM",
+   "ubicacion": "00",
+   "canal": "HHZ",
+   "grupo": "local",
+   "estado": "prueba",
+   "fuentes": [
+    "sgc"
+   ],
+   "motivo": "nueva en el inventario del SGC",
+   "lat": 2.327667,
+   "lon": -76.397,
+   "elev": 4294.0,
+   "sitio": "Volcan Purace, Cauca, Colombia",
+   "unidades": "M/S",
+   "hz": 100.0,
+   "sensibilidad": 1838010000.0,
+   "sensor": "CMG-3ESP, 60 s, 2000 V/m/s-DM-24 Mk3 Fixed Gain, g",
+   "desde": "2022-12-13",
+   "km_medellin": 446
+  },
+  "CPAM3": {
+   "red": "CM",
+   "ubicacion": "20",
+   "canal": "EHZ",
+   "grupo": "local",
+   "estado": "prueba",
+   "fuentes": [
+    "sgc"
+   ],
+   "motivo": "nueva en el inventario del SGC",
+   "lat": 7.36444,
+   "lon": -72.66475,
+   "elev": 2422.5,
+   "sitio": "Pamplona, Norte de Santander, Colombia",
+   "unidades": "M/S",
+   "hz": 100.0,
+   "sensibilidad": 153393000.0,
+   "sensor": "GS-1LF, 1 s, 365.3 V/m/s-Q330SR, gain 1, 100 sps,",
+   "desde": "2025-10-15",
+   "km_medellin": 344
+  },
+  "CPAMP": {
+   "red": "CM",
+   "ubicacion": "10",
+   "canal": "HNZ",
+   "grupo": "local",
+   "estado": "prueba",
+   "fuentes": [
+    "sgc"
+   ],
+   "motivo": "nueva en el inventario del SGC",
+   "lat": 7.379,
+   "lon": -72.6372,
+   "elev": 2384.0,
+   "sitio": "Pamplona, Norte de Santander, Colombia",
+   "unidades": "M/S**2",
+   "hz": 200.0,
+   "sensibilidad": 316636.0,
+   "sensor": "CMG-5T, DC_100 s,  0.255 V/m/s**2, 4g clip level,",
+   "desde": "2021-04-03",
+   "km_medellin": 347
+  },
+  "CPAS3": {
+   "red": "CM",
+   "ubicacion": "10",
+   "canal": "HNZ",
+   "grupo": "local",
+   "estado": "prueba",
+   "fuentes": [
+    "sgc"
+   ],
+   "motivo": "nueva en el inventario del SGC",
+   "lat": 2.40078,
+   "lon": -77.278028,
+   "elev": 2562.0,
+   "sitio": "Pasto, Narino, Colombia",
+   "unidades": "M/S**2",
+   "hz": 200.0,
+   "sensibilidad": 408000.0,
+   "sensor": "Titan, DC to 430 Hz, 20V differential full scale v",
+   "desde": "2020-09-07",
+   "km_medellin": 468
+  },
+  "CPAS6": {
+   "red": "CM",
+   "ubicacion": "10",
+   "canal": "HNZ",
+   "grupo": "local",
+   "estado": "prueba",
+   "fuentes": [
+    "sgc"
+   ],
+   "motivo": "nueva en el inventario del SGC",
+   "lat": 1.230753,
+   "lon": -77.288194,
+   "elev": 2504.0,
+   "sitio": "Pasto, Narino, Colombia",
+   "unidades": "M/S**2",
+   "hz": 200.0,
+   "sensibilidad": 408000.0,
+   "sensor": "Titan, DC to 430 Hz, 20V differential full scale v",
+   "desde": "2020-08-28",
+   "km_medellin": 590
+  },
+  "CPER4": {
+   "red": "CM",
+   "ubicacion": "10",
+   "canal": "HNZ",
+   "grupo": "local",
+   "estado": "prueba",
+   "fuentes": [
+    "sgc"
+   ],
+   "motivo": "nueva en el inventario del SGC",
+   "lat": 4.808364,
+   "lon": -75.723686,
+   "elev": 1331.0,
+   "sitio": "Parque del Cafe",
+   "unidades": "M/S**2",
+   "hz": 200.0,
+   "sensibilidad": 427554.0,
+   "sensor": "LK-307-115, DC to 200 Hz, 20Vp single-ended full s",
+   "desde": "2021-01-01",
+   "km_medellin": 161
+  },
+  "CPLA1": {
+   "red": "CM",
+   "ubicacion": "10",
+   "canal": "HNZ",
+   "grupo": "local",
+   "estado": "prueba",
+   "fuentes": [
+    "sgc"
+   ],
+   "motivo": "nueva en el inventario del SGC",
+   "lat": 6.2902,
+   "lon": -74.9391,
+   "elev": 1008.0,
+   "sitio": "San Carlos, Antioquia, Colombia",
+   "unidades": "M/S**2",
+   "hz": 200.0,
+   "sensibilidad": 320472.0,
+   "sensor": "CMG-5T, DC_100 s,  0.255 V/m/s**2, 4g clip level,",
+   "desde": "2022-09-19",
+   "km_medellin": 69
+  },
+  "CPLAT": {
+   "red": "CM",
+   "ubicacion": "10",
+   "canal": "HNZ",
+   "grupo": "local",
+   "estado": "prueba",
+   "fuentes": [
+    "sgc"
+   ],
+   "motivo": "nueva en el inventario del SGC",
+   "lat": 2.3849,
+   "lon": -75.9069,
+   "elev": 1094.0,
+   "sitio": "La Plata, Huila, Colombia",
+   "unidades": "M/S**2",
+   "hz": 200.0,
+   "sensibilidad": 855110.0,
+   "sensor": "LK-307-115, DC to 200 Hz, 20Vp single-ended full s",
+   "desde": "2025-09-30",
+   "km_medellin": 431
+  },
+  "CPMGU": {
+   "red": "CM",
+   "ubicacion": "10",
+   "canal": "HNZ",
+   "grupo": "local",
+   "estado": "prueba",
+   "fuentes": [
+    "sgc"
+   ],
+   "motivo": "nueva en el inventario del SGC",
+   "lat": 0.805,
+   "lon": -77.581,
+   "elev": 2722.0,
+   "sitio": "Buesaco, Narino, Colombia",
+   "unidades": "M/S**2",
+   "hz": 200.0,
+   "sensibilidad": 428400.0,
+   "sensor": "Episensor, DC to >200 Hz,  2.5V single-ended full",
+   "desde": "2001-11-30",
+   "km_medellin": 645
+  },
+  "CPOP2": {
+   "red": "CM",
+   "ubicacion": "10",
+   "canal": "HNZ",
+   "grupo": "local",
+   "estado": "prueba",
+   "fuentes": [
+    "sgc"
+   ],
+   "motivo": "nueva en el inventario del SGC",
+   "lat": 2.457279,
+   "lon": -76.591682,
+   "elev": 1772.0,
+   "sitio": "Popayan Invias, Cauca, Colombia",
+   "unidades": "M/S**2",
+   "hz": 200.0,
+   "sensibilidad": 855110.0,
+   "sensor": "LK-307-115, DC to 200 Hz, 20Vp single-ended full s",
+   "desde": "2025-09-25",
+   "km_medellin": 437
+  },
+  "CPOP3": {
+   "red": "CM",
+   "ubicacion": "10",
+   "canal": "HNZ",
+   "grupo": "local",
+   "estado": "prueba",
+   "fuentes": [
+    "sgc"
+   ],
+   "motivo": "nueva en el inventario del SGC",
+   "lat": 2.481364,
+   "lon": -76.560367,
+   "elev": 1880.0,
+   "sitio": "Popayan, Cauca, Colombia",
+   "unidades": "M/S**2",
+   "hz": 200.0,
+   "sensibilidad": 408000.0,
+   "sensor": "Titan, DC to 430 Hz, 20V differential full scale v",
+   "desde": "2019-02-04",
+   "km_medellin": 433
+  },
+  "CPOP6": {
+   "red": "CM",
+   "ubicacion": "10",
+   "canal": "HNZ",
+   "grupo": "local",
+   "estado": "prueba",
+   "fuentes": [
+    "sgc"
+   ],
+   "motivo": "nueva en el inventario del SGC",
+   "lat": 2.4403,
+   "lon": -76.61242,
+   "elev": 1773.0,
+   "sitio": "Popayan, Cauca, Colombia",
+   "unidades": "M/S**2",
+   "hz": 200.0,
+   "sensibilidad": 408000.0,
+   "sensor": "Titan, DC to 430 Hz, 20V differential full scale v",
+   "desde": "2020-02-26",
+   "km_medellin": 439
+  },
+  "CPOP7": {
+   "red": "CM",
+   "ubicacion": "10",
+   "canal": "HNZ",
+   "grupo": "local",
+   "estado": "prueba",
+   "fuentes": [
+    "sgc"
+   ],
+   "motivo": "nueva en el inventario del SGC",
+   "lat": 2.40078,
+   "lon": -76.62981,
+   "elev": 1832.0,
+   "sitio": "Popayan, Cauca, Colombia",
+   "unidades": "M/S**2",
+   "hz": 200.0,
+   "sensibilidad": 408000.0,
+   "sensor": "Titan, DC to 430 Hz, 20V differential full scale v",
+   "desde": "2020-02-26",
+   "km_medellin": 444
+  },
+  "CPRAD": {
+   "red": "CM",
+   "ubicacion": "10",
+   "canal": "HNZ",
+   "grupo": "local",
+   "estado": "prueba",
+   "fuentes": [
+    "sgc"
+   ],
+   "motivo": "nueva en el inventario del SGC",
+   "lat": 3.754564,
+   "lon": -74.890312,
+   "elev": 309.3,
+   "sitio": "Prado, Tolima, Colombia",
+   "unidades": "M/S**2",
+   "hz": 200.0,
+   "sensibilidad": 424778.0,
+   "sensor": "GEObit GEO-A200, DC-200 Hz, 2 clip level, 40Vp ful",
+   "desde": "2026-02-24",
+   "km_medellin": 287
+  },
+  "CPTEJ": {
+   "red": "CM",
+   "ubicacion": "10",
+   "canal": "HNZ",
+   "grupo": "local",
+   "estado": "prueba",
+   "fuentes": [
+    "sgc"
+   ],
+   "motivo": "nueva en el inventario del SGC",
+   "lat": 3.2283,
+   "lon": -76.4144,
+   "elev": 995.0,
+   "sitio": "Puerto Tejada, Cauca, Colombia",
+   "unidades": "M/S**2",
+   "hz": 200.0,
+   "sensibilidad": 455549.0,
+   "sensor": "SIGMA, DC to 418 Hz, 20V differential full scale v",
+   "desde": "2024-07-18",
+   "km_medellin": 349
+  },
+  "CQUET": {
+   "red": "CM",
+   "ubicacion": "10",
+   "canal": "HNZ",
+   "grupo": "local",
+   "estado": "prueba",
+   "fuentes": [
+    "sgc"
+   ],
+   "motivo": "nueva en el inventario del SGC",
+   "lat": 4.3284,
+   "lon": -73.86109,
+   "elev": 1486.0,
+   "sitio": "Quetame, Cundinamarca, Colombia",
+   "unidades": "M/S**2",
+   "hz": 200.0,
+   "sensibilidad": 408000.0,
+   "sensor": "Titan, DC to 430 Hz, 20V differential full scale v",
+   "desde": "2023-02-16",
+   "km_medellin": 285
+  },
+  "CRICA": {
+   "red": "CM",
+   "ubicacion": "10",
+   "canal": "HNZ",
+   "grupo": "local",
+   "estado": "prueba",
+   "fuentes": [
+    "sgc"
+   ],
+   "motivo": "nueva en el inventario del SGC",
+   "lat": 1.2156,
+   "lon": -77.9975,
+   "elev": 1200.0,
+   "sitio": "Ricaurte, Narino, Colombia",
+   "unidades": "M/S**2",
+   "hz": 200.0,
+   "sensibilidad": 428400.0,
+   "sensor": "Episensor, DC to >200 Hz,  2.5V single-ended full",
+   "desde": "2006-07-09",
+   "km_medellin": 621
+  },
+  "CRU": {
+   "red": "CM",
+   "ubicacion": "20",
+   "canal": "EHZ",
+   "grupo": "local",
+   "estado": "prueba",
+   "fuentes": [
+    "sgc"
+   ],
+   "motivo": "nueva en el inventario del SGC",
+   "lat": 1.568,
+   "lon": -76.951,
+   "elev": 2761.0,
+   "sitio": "La Cruz, Narino, Colombia",
+   "unidades": "M/S",
+   "hz": 100.0,
+   "sensibilidad": 747056000.0,
+   "sensor": "CMG-6T, 1s-100Hz, 2400 V/m/s-DM-24 Mk3 Fixed Gain,",
+   "desde": "2026-02-25",
+   "km_medellin": 543
+  },
+  "CSAGU": {
+   "red": "CM",
+   "ubicacion": "20",
+   "canal": "EHZ",
+   "grupo": "local",
+   "estado": "prueba",
+   "fuentes": [
+    "sgc"
+   ],
+   "motivo": "nueva en el inventario del SGC",
+   "lat": 1.8786,
+   "lon": -76.27589,
+   "elev": 1648.0,
+   "sitio": "San Agustin, Huila, Colombia",
+   "unidades": "M/S",
+   "hz": 100.0,
+   "sensibilidad": 153393000.0,
+   "sensor": "GS-1LF, 1 s, 365.3 V/m/s-Q330SR, gain 1, 100 sps,",
+   "desde": "2022-09-14",
+   "km_medellin": 492
+  },
+  "CSAL1": {
+   "red": "CM",
+   "ubicacion": "10",
+   "canal": "HNZ",
+   "grupo": "local",
+   "estado": "prueba",
+   "fuentes": [
+    "sgc"
+   ],
+   "motivo": "nueva en el inventario del SGC",
+   "lat": 2.94065,
+   "lon": -76.70527,
+   "elev": 1164.0,
+   "sitio": "Embalse Salvajina, Cauca, Colombia",
+   "unidades": "M/S**2",
+   "hz": 200.0,
+   "sensibilidad": 428400.0,
+   "sensor": "Episensor, DC to >200 Hz,  2.5V single-ended full",
+   "desde": "2022-03-08",
+   "km_medellin": 389
+  },
+  "CSAMA": {
+   "red": "CM",
+   "ubicacion": "10",
+   "canal": "HNZ",
+   "grupo": "local",
+   "estado": "prueba",
+   "fuentes": [
+    "sgc"
+   ],
+   "motivo": "nueva en el inventario del SGC",
+   "lat": 1.3352,
+   "lon": -77.5912,
+   "elev": 1560.0,
+   "sitio": "Samaniego, Narino, Colombia",
+   "unidades": "M/S**2",
+   "hz": 200.0,
+   "sensibilidad": 428400.0,
+   "sensor": "Episensor, DC to >200 Hz,  2.5V single-ended full",
+   "desde": "1996-09-16",
+   "km_medellin": 591
+  },
+  "CSAMU": {
+   "red": "CM",
+   "ubicacion": "10",
+   "canal": "HNZ",
+   "grupo": "local",
+   "estado": "prueba",
+   "fuentes": [
+    "sgc"
+   ],
+   "motivo": "nueva en el inventario del SGC",
+   "lat": 5.5647,
+   "lon": -76.6187,
+   "elev": 99.0,
+   "sitio": "Samurindo, Choco, Colombia",
+   "unidades": "M/S**2",
+   "hz": 200.0,
+   "sensibilidad": 502018.0,
+   "sensor": "SIGMA, DC to 418 Hz, 20V differential full scale v",
+   "desde": "2024-07-17",
+   "km_medellin": 139
+  },
+  "CSARD": {
+   "red": "CM",
+   "ubicacion": "10",
+   "canal": "HNZ",
+   "grupo": "local",
+   "estado": "prueba",
+   "fuentes": [
+    "sgc"
+   ],
+   "motivo": "nueva en el inventario del SGC",
+   "lat": 8.055833,
+   "lon": -72.79472,
+   "elev": 578.0,
+   "sitio": "Sardinata, Norte de Santander, Colombia",
+   "unidades": "M/S**2",
+   "hz": 200.0,
+   "sensibilidad": 425915.0,
+   "sensor": "0",
+   "desde": "2022-12-07",
+   "km_medellin": 366
+  },
+  "CSLUI": {
+   "red": "CM",
+   "ubicacion": "10",
+   "canal": "HNZ",
+   "grupo": "local",
+   "estado": "prueba",
+   "fuentes": [
+    "sgc"
+   ],
+   "motivo": "nueva en el inventario del SGC",
+   "lat": 5.9992,
+   "lon": -74.9389,
+   "elev": 419.0,
+   "sitio": "San Luis, Antioquia, Colombia",
+   "unidades": "M/S**2",
+   "hz": 200.0,
+   "sensibilidad": 428400.0,
+   "sensor": "Episensor, DC to >200 Hz,  2.5V single-ended full",
+   "desde": "1996-03-12",
+   "km_medellin": 75
+  },
+  "CTOCH": {
+   "red": "CM",
+   "ubicacion": "10",
+   "canal": "HNZ",
+   "grupo": "local",
+   "estado": "prueba",
+   "fuentes": [
+    "sgc"
+   ],
+   "motivo": "nueva en el inventario del SGC",
+   "lat": 3.624,
+   "lon": -76.091,
+   "elev": 1530.0,
+   "sitio": "El Toche, Valle del Cauca, Colombia",
+   "unidades": "M/S**2",
+   "hz": 200.0,
+   "sensibilidad": 428400.0,
+   "sensor": "Episensor, DC to >200 Hz,  2.5V single-ended full",
+   "desde": "1996-08-31",
+   "km_medellin": 297
+  },
+  "CTRUJ": {
+   "red": "CM",
+   "ubicacion": "10",
+   "canal": "HNZ",
+   "grupo": "local",
+   "estado": "prueba",
+   "fuentes": [
+    "sgc"
+   ],
+   "motivo": "nueva en el inventario del SGC",
+   "lat": 4.219,
+   "lon": -76.322,
+   "elev": 1388.0,
+   "sitio": "Trujillo, Valle del Cauca, Colombia",
+   "unidades": "M/S**2",
+   "hz": 200.0,
+   "sensibilidad": 428446.0,
+   "sensor": "Episensor, DC to >200 Hz,  20V differential full s",
+   "desde": "2024-07-21",
+   "km_medellin": 241
+  },
+  "CTUN3": {
+   "red": "CM",
+   "ubicacion": "10",
+   "canal": "HNZ",
+   "grupo": "local",
+   "estado": "prueba",
+   "fuentes": [
+    "sgc"
+   ],
+   "motivo": "nueva en el inventario del SGC",
+   "lat": 5.5543,
+   "lon": -73.3585,
+   "elev": 2740.0,
+   "sitio": "Tunja, Boyaca, Colombia",
+   "unidades": "M/S**2",
+   "hz": 200.0,
+   "sensibilidad": 425915.0,
+   "sensor": "0",
+   "desde": "2023-02-10",
+   "km_medellin": 256
+  },
+  "CUFI": {
+   "red": "CM",
+   "ubicacion": "10",
+   "canal": "HNZ",
+   "grupo": "local",
+   "estado": "prueba",
+   "fuentes": [
+    "sgc"
+   ],
+   "motivo": "nueva en el inventario del SGC",
+   "lat": 1.226,
+   "lon": -77.345,
+   "elev": 3653.0,
+   "sitio": "Cufino, Narino",
+   "unidades": "M/S**2",
+   "hz": 200.0,
+   "sensibilidad": 319569.0,
+   "sensor": "DC_100",
+   "desde": "2013-02-26",
+   "km_medellin": 592
+  },
+  "CUIBA": {
+   "red": "CM",
+   "ubicacion": "10",
+   "canal": "HNZ",
+   "grupo": "local",
+   "estado": "prueba",
+   "fuentes": [
+    "sgc"
+   ],
+   "motivo": "nueva en el inventario del SGC",
+   "lat": 4.4499,
+   "lon": -75.2002,
+   "elev": 1130.0,
+   "sitio": "Universidad de Ibague, Tolima, Colombia",
+   "unidades": "M/S**2",
+   "hz": 200.0,
+   "sensibilidad": 424778.0,
+   "sensor": "GEObit GEO-A200, DC-200 Hz, 2 clip level, 40Vp ful",
+   "desde": "2026-02-21",
+   "km_medellin": 204
+  },
+  "CUM": {
+   "red": "CM",
+   "ubicacion": "20",
+   "canal": "EHZ",
+   "grupo": "local",
+   "estado": "prueba",
+   "fuentes": [
+    "sgc"
+   ],
+   "motivo": "nueva en el inventario del SGC",
+   "lat": 0.941,
+   "lon": -77.825,
+   "elev": 3420.0,
+   "sitio": "Cumbal, Narino, Colombia",
+   "unidades": "M/S",
+   "hz": 100.0,
+   "sensibilidad": 754934000.0,
+   "sensor": "CMG-6T, 1s-100Hz, 2400 V/m/s-DM-24 Mk3 Fixed Gain,",
+   "desde": "2021-10-21",
+   "km_medellin": 641
+  },
+  "CVER": {
+   "red": "CM",
+   "ubicacion": "20",
+   "canal": "EHZ",
+   "grupo": "local",
+   "estado": "prueba",
+   "fuentes": [
+    "sgc"
+   ],
+   "motivo": "nueva en el inventario del SGC",
+   "lat": 4.5211,
+   "lon": -74.0738,
+   "elev": 3604.0,
+   "sitio": "Cerro Cruz Verde, Chipaque, Cundinamarca, Colombia",
+   "unidades": "M/S",
+   "hz": 100.0,
+   "sensibilidad": 250289000.0,
+   "sensor": "CMG-40T, 30 s, 800 V/m/s-DM-24 Mk3 Fixed Gain, gai",
+   "desde": "2025-11-29",
+   "km_medellin": 253
+  },
+  "CVHER": {
+   "red": "CM",
+   "ubicacion": "10",
+   "canal": "HNZ",
+   "grupo": "local",
+   "estado": "prueba",
+   "fuentes": [
+    "sgc"
+   ],
+   "motivo": "nueva en el inventario del SGC",
+   "lat": 5.0324,
+   "lon": -75.1198,
+   "elev": 2030.0,
+   "sitio": "Villahermosa, Tolima, Colombia",
+   "unidades": "M/S**2",
+   "hz": 200.0,
+   "sensibilidad": 424778.0,
+   "sensor": "GEObit GEO-A200, DC-200 Hz, 2 clip level, 40Vp ful",
+   "desde": "2026-03-12",
+   "km_medellin": 144
+  },
+  "CVIL1": {
+   "red": "CM",
+   "ubicacion": "10",
+   "canal": "HNZ",
+   "grupo": "local",
+   "estado": "prueba",
+   "fuentes": [
+    "sgc"
+   ],
+   "motivo": "nueva en el inventario del SGC",
+   "lat": 4.1743,
+   "lon": -73.6366,
+   "elev": 463.0,
+   "sitio": "Villavicencio, Meta, Colombia",
+   "unidades": "M/S**2",
+   "hz": 200.0,
+   "sensibilidad": 428446.0,
+   "sensor": "Episensor, DC to >200 Hz,  20V differential full s",
+   "desde": "2024-10-07",
+   "km_medellin": 314
+  },
+  "CYOPA": {
+   "red": "CM",
+   "ubicacion": "10",
+   "canal": "HNZ",
+   "grupo": "local",
+   "estado": "prueba",
+   "fuentes": [
+    "sgc"
+   ],
+   "motivo": "nueva en el inventario del SGC",
+   "lat": 5.3675,
+   "lon": -72.4125,
+   "elev": 407.0,
+   "sitio": "Yopal, Casanare, Colombia",
+   "unidades": "M/S**2",
+   "hz": 200.0,
+   "sensibilidad": 317555.0,
+   "sensor": "CMG-5T, DC_100 s,  0.255 V/m/s**2, 4g clip level,",
+   "desde": "2024-11-30",
+   "km_medellin": 362
+  },
+  "DANP": {
+   "red": "CM",
+   "ubicacion": "10",
+   "canal": "HNZ",
+   "grupo": "local",
+   "estado": "prueba",
+   "fuentes": [
+    "sgc"
+   ],
+   "motivo": "nueva en el inventario del SGC",
+   "lat": 1.180024,
+   "lon": -76.9813,
+   "elev": 2091.2,
+   "sitio": "Danta",
+   "unidades": "M/S**2",
+   "hz": 100.0,
+   "sensibilidad": 409831.0,
+   "sensor": "Guralp CMG-5T",
+   "desde": "2022-08-06",
+   "km_medellin": 585
+  },
+  "DBB": {
+   "red": "CM",
+   "ubicacion": "00",
+   "canal": "HHZ",
+   "grupo": "local",
+   "estado": "prueba",
+   "fuentes": [
+    "sgc"
+   ],
+   "motivo": "nueva en el inventario del SGC",
+   "lat": 7.018,
+   "lon": -76.21,
+   "elev": 756.0,
+   "sitio": "Dabeiba, Antioquia, Colombia",
+   "unidades": "M/S",
+   "hz": 100.0,
+   "sensibilidad": 836516000.0,
+   "sensor": "RT151B, 120 s, 2000 V/m/s-Q330SR, gain 1, 100 sps,",
+   "desde": "2017-11-22",
+   "km_medellin": 111
+  },
+  "DESM": {
+   "red": "CM",
+   "ubicacion": "",
+   "canal": "HHZ",
+   "grupo": "local",
+   "estado": "prueba",
+   "fuentes": [
+    "sgc"
+   ],
+   "motivo": "nueva en el inventario del SGC",
+   "lat": 4.983,
+   "lon": -75.557,
+   "elev": 1605.0,
+   "sitio": "El Destierro, Volcan Nevado del Ruiz, Colombia",
+   "unidades": "M/S",
+   "hz": 100.0,
+   "sensibilidad": 620348000.0,
+   "sensor": "CMG-6T, 60s-100Hz, 2000 V/m/s-DM-24 Mk3 Fixed Gain",
+   "desde": "2023-05-03",
+   "km_medellin": 141
+  },
+  "DIAM": {
+   "red": "CM",
+   "ubicacion": "",
+   "canal": "HHZ",
+   "grupo": "local",
+   "estado": "prueba",
+   "fuentes": [
+    "sgc"
+   ],
+   "motivo": "nueva en el inventario del SGC",
+   "lat": 4.9965,
+   "lon": -75.5591,
+   "elev": 1642.0,
+   "sitio": "El Diamante, Volcan Nevado del Ruiz, Colombia",
+   "unidades": "M/S",
+   "hz": 100.0,
+   "sensibilidad": 751174000.0,
+   "sensor": "CMG-6T, 1s-100Hz, 2400 V/m/s-DM-24 Mk3 Fixed Gain,",
+   "desde": "2023-04-28",
+   "km_medellin": 139
+  },
+  "DORAC": {
+   "red": "CM",
+   "ubicacion": "00",
+   "canal": "HHZ",
+   "grupo": "local",
+   "estado": "prueba",
+   "fuentes": [
+    "sgc"
+   ],
+   "motivo": "nueva en el inventario del SGC",
+   "lat": 3.7299,
+   "lon": -73.8528,
+   "elev": 824.0,
+   "sitio": "El Dorado, Meta, Colombia",
+   "unidades": "M/S",
+   "hz": 100.0,
+   "sensibilidad": 843769000.0,
+   "sensor": "RT151B, 120 s, 2000 V/m/s-Q8, gain 1, 100 sps, hig",
+   "desde": "2023-07-13",
+   "km_medellin": 338
+  },
+  "ELAM": {
+   "red": "CM",
+   "ubicacion": "",
+   "canal": "HHZ",
+   "grupo": "local",
+   "estado": "prueba",
+   "fuentes": [
+    "sgc"
+   ],
+   "motivo": "nueva en el inventario del SGC",
+   "lat": 4.861,
+   "lon": -75.401,
+   "elev": 4050.1,
+   "sitio": "El Aguila, Paramillo de Santa Rosa, Colombia",
+   "unidades": "M/S",
+   "hz": 100.0,
+   "sensibilidad": 721602000.0,
+   "sensor": "RT151A, 60 s, 2000 V/m/s-RT130, gain 1, 100 sps",
+   "desde": "2014-06-20",
+   "km_medellin": 155
+  },
+  "EZVI": {
+   "red": "CM",
+   "ubicacion": "00",
+   "canal": "HHZ",
+   "grupo": "local",
+   "estado": "prueba",
+   "fuentes": [
+    "sgc"
+   ],
+   "motivo": "nueva en el inventario del SGC",
+   "lat": 7.7054,
+   "lon": -73.3344,
+   "elev": 319.0,
+   "sitio": "Vereda Vijagual, La Esperanza, Norte de Santander",
+   "unidades": "M/S",
+   "hz": 100.0,
+   "sensibilidad": 473907000.0,
+   "sensor": "Trillium 120P, 120 s, 1201 V/m/s-Taurus Family, 40",
+   "desde": "2021-11-20",
+   "km_medellin": 295
+  },
+  "FLND": {
+   "red": "CM",
+   "ubicacion": "30",
+   "canal": "HHZ",
+   "grupo": "local",
+   "estado": "prueba",
+   "fuentes": [
+    "sgc"
+   ],
+   "motivo": "nueva en el inventario del SGC",
+   "lat": 4.68555,
+   "lon": -75.6186,
+   "elev": 2035.0,
+   "sitio": "Filandia, Quindio, Colombia",
+   "unidades": "M/S",
+   "hz": 100.0,
+   "sensibilidad": 301239000.0,
+   "sensor": "Trillium Compact, 20 s, 753 V/m/s-Taurus Family, 4",
+   "desde": "2026-07-18",
+   "km_medellin": 174
+  },
+  "FLO2": {
+   "red": "CM",
+   "ubicacion": "00",
+   "canal": "HHZ",
+   "grupo": "local",
+   "estado": "prueba",
+   "fuentes": [
+    "sgc"
+   ],
+   "motivo": "nueva en el inventario del SGC",
+   "lat": 1.582667,
+   "lon": -75.652667,
+   "elev": 365.0,
+   "sitio": "Florencia, Caqueta, Colombia",
+   "unidades": "M/S",
+   "hz": 100.0,
+   "sensibilidad": 626628000.0,
+   "sensor": "STS-2.5, 120s, 1500 V/m/s-Q330SR, gain 1, 100 sps,",
+   "desde": "2016-08-04",
+   "km_medellin": 519
+  },
+  "GARC": {
+   "red": "CM",
+   "ubicacion": "00",
+   "canal": "HHZ",
+   "grupo": "local",
+   "estado": "prueba",
+   "fuentes": [
+    "sgc"
+   ],
+   "motivo": "nueva en el inventario del SGC",
+   "lat": 2.186667,
+   "lon": -75.493167,
+   "elev": 1999.0,
+   "sitio": "Garzon, Huila, Colombia",
+   "unidades": "M/S",
+   "hz": 100.0,
+   "sensibilidad": 840352000.0,
+   "sensor": "RT151B, 120 s, 2000 V/m/s-Q330SR, gain 1, 100 sps,",
+   "desde": "2016-04-18",
+   "km_medellin": 452
+  },
+  "GRPC": {
+   "red": "CM",
+   "ubicacion": "00",
+   "canal": "HHZ",
+   "grupo": "local",
+   "estado": "prueba",
+   "fuentes": [
+    "sgc"
+   ],
+   "motivo": "nueva en el inventario del SGC",
+   "lat": 2.96743,
+   "lon": -78.17288,
+   "elev": 13.0,
+   "sitio": "Isla Gorgona, Cauca, Colombia",
+   "unidades": "M/S",
+   "hz": 100.0,
+   "sensibilidad": 834066000.0,
+   "sensor": "RTcolt, 120 s, 2000 V/m/s-Q330SR, gain 1, 100 sps,",
+   "desde": "2026-07-23",
+   "km_medellin": 465
+  },
+  "GUA": {
+   "red": "CM",
+   "ubicacion": "20",
+   "canal": "EHZ",
+   "grupo": "local",
+   "estado": "prueba",
+   "fuentes": [
+    "sgc"
+   ],
+   "motivo": "nueva en el inventario del SGC",
+   "lat": 2.545,
+   "lon": -72.627,
+   "elev": 217.0,
+   "sitio": "San Jose del Guaviare, Guaviare, Colombia",
+   "unidades": "M/S",
+   "hz": 100.0,
+   "sensibilidad": 754934000.0,
+   "sensor": "CMG-6T, 1s-100Hz, 2400 V/m/s-DM-24 Mk3 Fixed Gain,",
+   "desde": "2022-05-05",
+   "km_medellin": 525
+  },
+  "GUAP": {
+   "red": "CM",
+   "ubicacion": "00",
+   "canal": "HHZ",
+   "grupo": "local",
+   "estado": "prueba",
+   "fuentes": [
+    "sgc"
+   ],
+   "motivo": "nueva en el inventario del SGC",
+   "lat": 1.064481,
+   "lon": -77.128331,
+   "elev": 2863.0,
+   "sitio": "Guayapungo, Narino, Colombia",
+   "unidades": "M/S",
+   "hz": 100.0,
+   "sensibilidad": 979510000.0,
+   "sensor": "CMG-6T, 30s-100Hz, 2400 V/m/s-DM-24 Mk3 Fixed Gain",
+   "desde": "2024-09-23",
+   "km_medellin": 602
+  },
+  "GUY2C": {
+   "red": "CM",
+   "ubicacion": "00",
+   "canal": "HHZ",
+   "grupo": "local",
+   "estado": "prueba",
+   "fuentes": [
+    "sgc"
+   ],
+   "motivo": "nueva en el inventario del SGC",
+   "lat": 5.224167,
+   "lon": -75.364667,
+   "elev": 3605.0,
+   "sitio": "Villamaria, Caldas, Colombia",
+   "unidades": "M/S",
+   "hz": 100.0,
+   "sensibilidad": 811475000.0,
+   "sensor": "CMG-3T, 120s to 100Hz, 2000 V/m/s-Guralp Minimus",
+   "desde": "2026-02-26",
+   "km_medellin": 116
+  },
+  "HI5C": {
+   "red": "CM",
+   "ubicacion": "00",
+   "canal": "HHZ",
+   "grupo": "local",
+   "estado": "prueba",
+   "fuentes": [
+    "sgc"
+   ],
+   "motivo": "nueva en el inventario del SGC",
+   "lat": 7.15266,
+   "lon": -75.65836,
+   "elev": 840.0,
+   "sitio": "Hidroituango, Antioquia, Colombia",
+   "unidades": "M/S",
+   "hz": 100.0,
+   "sensibilidad": 835568000.0,
+   "sensor": "RT151B, 120 s, 2000 V/m/s-Q330SR, gain 1, 100 sps,",
+   "desde": "2018-05-29",
+   "km_medellin": 101
+  },
+  "HI8C": {
+   "red": "CM",
+   "ubicacion": "00",
+   "canal": "HHZ",
+   "grupo": "local",
+   "estado": "prueba",
+   "fuentes": [
+    "sgc"
+   ],
+   "motivo": "nueva en el inventario del SGC",
+   "lat": 7.12551,
+   "lon": -75.6802,
+   "elev": 902.0,
+   "sitio": "Hidroituango, Antioquia, Colombia",
+   "unidades": "M/S",
+   "hz": 100.0,
+   "sensibilidad": 726884000.0,
+   "sensor": "RT151A, 60 s, 2000 V/m/s-RT130S, gain 1, 100 sps",
+   "desde": "2020-03-06",
+   "km_medellin": 98
+  },
+  "IBA1C": {
+   "red": "CM",
+   "ubicacion": "10",
+   "canal": "HNZ",
+   "grupo": "local",
+   "estado": "prueba",
+   "fuentes": [
+    "sgc"
+   ],
+   "motivo": "nueva en el inventario del SGC",
+   "lat": 4.447,
+   "lon": -75.235,
+   "elev": 1289.0,
+   "sitio": "Ibague, Tolima, Colombia",
+   "unidades": "M/S**2",
+   "hz": 200.0,
+   "sensibilidad": 424778.0,
+   "sensor": "GEObit GEO-A200, DC-200 Hz, 2 clip level, 40Vp ful",
+   "desde": "2026-02-23",
+   "km_medellin": 204
+  },
+  "JAMC": {
+   "red": "CM",
+   "ubicacion": "00",
+   "canal": "HHZ",
+   "grupo": "local",
+   "estado": "prueba",
+   "fuentes": [
+    "sgc"
+   ],
+   "motivo": "nueva en el inventario del SGC",
+   "lat": 3.2148,
+   "lon": -76.67345,
+   "elev": 1760.0,
+   "sitio": "Jamundi, Valle del Cauca, Colombia",
+   "unidades": "M/S",
+   "hz": 100.0,
+   "sensibilidad": 622928000.0,
+   "sensor": "STS-2, 120 s, 1500 V/m/s, generation 3 electronics",
+   "desde": "2016-12-16",
+   "km_medellin": 359
+  },
+  "LCBC": {
+   "red": "CM",
+   "ubicacion": "00",
+   "canal": "HHZ",
+   "grupo": "local",
+   "estado": "prueba",
+   "fuentes": [
+    "sgc",
+    "earthscope"
+   ],
+   "motivo": "nueva en el inventario del SGC",
+   "lat": 8.857167,
+   "lon": -76.367667,
+   "elev": 75.0,
+   "sitio": "Los Cordobas, Cordoba, Colombia",
+   "unidades": "M/S",
+   "hz": 100.0,
+   "sensibilidad": 625853000.0,
+   "sensor": "STS-2, 120 s, 1500 V/m/s, generation 3 electronics",
+   "desde": "2017-07-22",
+   "km_medellin": 303
+  },
+  "LL8C": {
+   "red": "CM",
+   "ubicacion": "30",
+   "canal": "HHZ",
+   "grupo": "local",
+   "estado": "prueba",
+   "fuentes": [
+    "sgc"
+   ],
+   "motivo": "nueva en el inventario del SGC",
+   "lat": 9.339196,
+   "lon": -73.796899,
+   "elev": 58.0,
+   "sitio": "Chimichagua, Cesar, Colombia",
+   "unidades": "M/S",
+   "hz": 100.0,
+   "sensibilidad": 808298000.0,
+   "sensor": "CMG40T, 60 s, 2000 V/m/s-Guralp, Minimus",
+   "desde": "2023-09-28",
+   "km_medellin": 395
+  },
+  "MACC": {
+   "red": "CM",
+   "ubicacion": "00",
+   "canal": "HHZ",
+   "grupo": "local",
+   "estado": "prueba",
+   "fuentes": [
+    "sgc"
+   ],
+   "motivo": "nueva en el inventario del SGC",
+   "lat": 2.145167,
+   "lon": -73.847667,
+   "elev": 283.0,
+   "sitio": "La Macarena, Meta, Colombia",
+   "unidades": "M/S",
+   "hz": 100.0,
+   "sensibilidad": 837156000.0,
+   "sensor": "RT151, 120 s, 2000 V/m/s-Q330SR, gain 1, 100 sps,",
+   "desde": "2026-05-16",
+   "km_medellin": 494
+  },
+  "MAL": {
+   "red": "CM",
+   "ubicacion": "00",
+   "canal": "HHZ",
+   "grupo": "local",
+   "estado": "prueba",
+   "fuentes": [
+    "sgc"
+   ],
+   "motivo": "nueva en el inventario del SGC",
+   "lat": 4.01,
+   "lon": -77.3318,
+   "elev": 112.0,
+   "sitio": "Bahia Malaga, Valle del Cauca, Colombia",
+   "unidades": "M/S",
+   "hz": 100.0,
+   "sensibilidad": 840618000.0,
+   "sensor": "RTcolt, 120 s, 2000 V/m/s-Q330SR, gain 1, 100 sps,",
+   "desde": "2025-08-31",
+   "km_medellin": 316
+  },
+  "MAN1C": {
+   "red": "CM",
+   "ubicacion": "10",
+   "canal": "HNZ",
+   "grupo": "local",
+   "estado": "prueba",
+   "fuentes": [
+    "sgc"
+   ],
+   "motivo": "nueva en el inventario del SGC",
+   "lat": 5.071472,
+   "lon": -75.524397,
+   "elev": 2199.0,
+   "sitio": "Manizales, Caldas, Colombia",
+   "unidades": "M/S**2",
+   "hz": 200.0,
+   "sensibilidad": 425915.0,
+   "sensor": "0",
+   "desde": "2019-02-25",
+   "km_medellin": 131
+  },
+  "MARO": {
+   "red": "CM",
+   "ubicacion": "00",
+   "canal": "HHZ",
+   "grupo": "local",
+   "estado": "prueba",
+   "fuentes": [
+    "sgc"
+   ],
+   "motivo": "nueva en el inventario del SGC",
+   "lat": 2.8425,
+   "lon": -75.9545,
+   "elev": 2207.0,
+   "sitio": "Volcan Nevado del Huila, Cauca, Colombia",
+   "unidades": "M/S",
+   "hz": 100.0,
+   "sensibilidad": 714666000.0,
+   "sensor": "60",
+   "desde": "2013-10-26",
+   "km_medellin": 381
+  },
+  "MEDEC": {
+   "red": "CM",
+   "ubicacion": "10",
+   "canal": "HNZ",
+   "grupo": "local",
+   "estado": "prueba",
+   "fuentes": [
+    "sgc"
+   ],
+   "motivo": "nueva en el inventario del SGC",
+   "lat": 6.276,
+   "lon": -75.5893,
+   "elev": 1552.0,
+   "sitio": "Medellin, Antioquia, Colombia",
+   "unidades": "M/S**2",
+   "hz": 200.0,
+   "sensibilidad": 408000.0,
+   "sensor": "Titan, DC to 430 Hz, 20V differential full scale v",
+   "desde": "2016-11-27",
+   "km_medellin": 4
+  },
+  "MOCC": {
+   "red": "CM",
+   "ubicacion": "10",
+   "canal": "HNZ",
+   "grupo": "local",
+   "estado": "prueba",
+   "fuentes": [
+    "sgc"
+   ],
+   "motivo": "nueva en el inventario del SGC",
+   "lat": 1.14387,
+   "lon": -76.66575,
+   "elev": 720.0,
+   "sitio": "Mocoa, Putumayo, Colombia",
+   "unidades": "M/S**2",
+   "hz": 200.0,
+   "sensibilidad": 427819.0,
+   "sensor": "Episensor, DC to >200 Hz,  2.5V single-ended full",
+   "desde": "2023-02-20",
+   "km_medellin": 580
+  },
+  "MRND": {
+   "red": "CM",
+   "ubicacion": "10",
+   "canal": "HNZ",
+   "grupo": "local",
+   "estado": "prueba",
+   "fuentes": [
+    "sgc"
+   ],
+   "motivo": "nueva en el inventario del SGC",
+   "lat": 6.99236,
+   "lon": -76.77692,
+   "elev": 24.0,
+   "sitio": "Murindo, Antioquia, Colombia",
+   "unidades": "M/S**2",
+   "hz": 200.0,
+   "sensibilidad": 427819.0,
+   "sensor": "Episensor, DC to >200 Hz,  2.5V single-ended full",
+   "desde": "2022-09-03",
+   "km_medellin": 157
+  },
+  "MUAC": {
+   "red": "CM",
+   "ubicacion": "10",
+   "canal": "HNZ",
+   "grupo": "local",
+   "estado": "prueba",
+   "fuentes": [
+    "sgc"
+   ],
+   "motivo": "nueva en el inventario del SGC",
+   "lat": 6.98951,
+   "lon": -76.6971,
+   "elev": 67.0,
+   "sitio": "Murindo, Antioquia, Colombia",
+   "unidades": "M/S**2",
+   "hz": 200.0,
+   "sensibilidad": 427819.0,
+   "sensor": "Episensor, DC to >200 Hz,  2.5V single-ended full",
+   "desde": "2023-11-23",
+   "km_medellin": 150
+  },
+  "NIDM": {
+   "red": "CM",
+   "ubicacion": "",
+   "canal": "HHZ",
+   "grupo": "local",
+   "estado": "prueba",
+   "fuentes": [
+    "sgc"
+   ],
+   "motivo": "nueva en el inventario del SGC",
+   "lat": 4.661,
+   "lon": -75.321,
+   "elev": 4740.7,
+   "sitio": "Nido de Aguila, Nevado del Tolima, Colombia",
+   "unidades": "M/S",
+   "hz": 100.0,
+   "sensibilidad": 299444000.0,
+   "sensor": "Trillium Compact, 120 s, 754 V/m/s-Centaur, 40 vpp",
+   "desde": "2019-07-27",
+   "km_medellin": 178
+  },
+  "NIZA": {
+   "red": "CM",
+   "ubicacion": "10",
+   "canal": "HNZ",
+   "grupo": "local",
+   "estado": "prueba",
+   "fuentes": [
+    "sgc"
+   ],
+   "motivo": "nueva en el inventario del SGC",
+   "lat": 5.057778,
+   "lon": -75.47075,
+   "elev": 2240.0,
+   "sitio": "Barrio Niza, Manizales, Caldas",
+   "unidades": "M/S**2",
+   "hz": 200.0,
+   "sensibilidad": 424778.0,
+   "sensor": "GEObit GEO-A200, DC-200 Hz, 2 clip level, 40Vp ful",
+   "desde": "2026-02-22",
+   "km_medellin": 133
+  },
+  "NOR": {
+   "red": "CM",
+   "ubicacion": "00",
+   "canal": "HHZ",
+   "grupo": "local",
+   "estado": "prueba",
+   "fuentes": [
+    "sgc"
+   ],
+   "motivo": "nueva en el inventario del SGC",
+   "lat": 5.5635,
+   "lon": -74.869167,
+   "elev": 536.0,
+   "sitio": "Norcasia, Caldas, Colombia",
+   "unidades": "M/S",
+   "hz": 100.0,
+   "sensibilidad": 811475000.0,
+   "sensor": "CMG-3T, 120s to 100Hz, 2000 V/m/s-Guralp Minimus",
+   "desde": "2026-03-11",
+   "km_medellin": 108
+  },
+  "ORTC": {
+   "red": "CM",
+   "ubicacion": "00",
+   "canal": "HHZ",
+   "grupo": "local",
+   "estado": "prueba",
+   "fuentes": [
+    "sgc"
+   ],
+   "motivo": "nueva en el inventario del SGC",
+   "lat": 3.909,
+   "lon": -75.246,
+   "elev": 446.0,
+   "sitio": "Ortega, Tolima, Colombia",
+   "unidades": "M/S",
+   "hz": 100.0,
+   "sensibilidad": 497561000.0,
+   "sensor": "Trillium 240, generation 2, 240 s, 1189 V/m/s-Q330",
+   "desde": "2017-04-04",
+   "km_medellin": 262
+  },
+  "PAL": {
+   "red": "CM",
+   "ubicacion": "00",
+   "canal": "HHZ",
+   "grupo": "local",
+   "estado": "prueba",
+   "fuentes": [
+    "sgc"
+   ],
+   "motivo": "nueva en el inventario del SGC",
+   "lat": 4.905,
+   "lon": -76.283,
+   "elev": 675.0,
+   "sitio": "San Jose del Palmar, Choco, Colombia",
+   "unidades": "M/S",
+   "hz": 100.0,
+   "sensibilidad": 3377140000.0,
+   "sensor": "RTcolt, 120 s, 2000 V/m/s-Q330HR, gain 1, 100 sps,",
+   "desde": "2026-02-25",
+   "km_medellin": 169
+  },
+  "PALO": {
+   "red": "CM",
+   "ubicacion": "00",
+   "canal": "HHZ",
+   "grupo": "local",
+   "estado": "prueba",
+   "fuentes": [
+    "sgc"
+   ],
+   "motivo": "nueva en el inventario del SGC",
+   "lat": 2.62375,
+   "lon": -75.958658,
+   "elev": 2230.0,
+   "sitio": "Palma, volcan Nevado del Huila Colombia",
+   "unidades": "M/S",
+   "hz": 512000.0,
+   "sensibilidad": 116187000.0,
+   "sensor": "Trillium Compact, 120 s, 749 V/m/s-DM-24 Mk3 Fixed",
+   "desde": "2014-05-02",
+   "km_medellin": 405
+  },
+  "PAM": {
+   "red": "CM",
+   "ubicacion": "20",
+   "canal": "EHZ",
+   "grupo": "local",
+   "estado": "prueba",
+   "fuentes": [
+    "sgc"
+   ],
+   "motivo": "nueva en el inventario del SGC",
+   "lat": 7.3395,
+   "lon": -72.6995,
+   "elev": 3676.0,
+   "sitio": "Pamplona, Norte de Santander, Colombia",
+   "unidades": "M/S",
+   "hz": 100.0,
+   "sensibilidad": 1082550000.0,
+   "sensor": "CMG-6T, 1s-100Hz, 2400 V/m/s-Q330SR, gain 1, 100 s",
+   "desde": "2021-12-04",
+   "km_medellin": 339
+  },
+  "PAS1": {
+   "red": "CM",
+   "ubicacion": "10",
+   "canal": "HNZ",
+   "grupo": "local",
+   "estado": "prueba",
+   "fuentes": [
+    "sgc"
+   ],
+   "motivo": "nueva en el inventario del SGC",
+   "lat": 1.189,
+   "lon": -77.332,
+   "elev": 3227.0,
+   "sitio": "Pasto Obonuco, Narino",
+   "unidades": "M/S**2",
+   "hz": 200.0,
+   "sensibilidad": 318078.0,
+   "sensor": "DC_100",
+   "desde": "2011-07-22",
+   "km_medellin": 596
+  },
+  "PAS2": {
+   "red": "CM",
+   "ubicacion": "10",
+   "canal": "HNZ",
+   "grupo": "local",
+   "estado": "prueba",
+   "fuentes": [
+    "sgc"
+   ],
+   "motivo": "nueva en el inventario del SGC",
+   "lat": 1.221,
+   "lon": -77.251,
+   "elev": 2641.0,
+   "sitio": "Pasto Corponarino, Narino",
+   "unidades": "M/S**2",
+   "hz": 200.0,
+   "sensibilidad": 315818.0,
+   "sensor": "DC_100",
+   "desde": "2008-10-15",
+   "km_medellin": 589
+  },
+  "PDSC": {
+   "red": "CM",
+   "ubicacion": "10",
+   "canal": "HNZ",
+   "grupo": "local",
+   "estado": "prueba",
+   "fuentes": [
+    "sgc"
+   ],
+   "motivo": "nueva en el inventario del SGC",
+   "lat": 6.992156,
+   "lon": -73.064184,
+   "elev": 958.0,
+   "sitio": "Piedecuesta, Santander, Colombia",
+   "unidades": "M/S**2",
+   "hz": 200.0,
+   "sensibilidad": 417913.0,
+   "sensor": "65535",
+   "desde": "2023-04-14",
+   "km_medellin": 288
+  },
+  "PGA1B": {
+   "red": "CM",
+   "ubicacion": "00",
+   "canal": "HHZ",
+   "grupo": "local",
+   "estado": "prueba",
+   "fuentes": [
+    "sgc"
+   ],
+   "motivo": "nueva en el inventario del SGC",
+   "lat": 3.76811,
+   "lon": -71.57322,
+   "elev": 218.0,
+   "sitio": "Finca Malabares, Puerto Gaitan, Meta, Colombia",
+   "unidades": "M/S",
+   "hz": 100.0,
+   "sensibilidad": 296799000.0,
+   "sensor": "Trillium Compact, 120 s, 754 V/m/s-Taurus, 40 Vpp",
+   "desde": "2023-09-19",
+   "km_medellin": 521
+  },
+  "PGA3": {
+   "red": "CM",
+   "ubicacion": "00",
+   "canal": "HHZ",
+   "grupo": "local",
+   "estado": "prueba",
+   "fuentes": [
+    "sgc"
+   ],
+   "motivo": "nueva en el inventario del SGC",
+   "lat": 3.8984,
+   "lon": -71.56566,
+   "elev": 191.0,
+   "sitio": "Puerto Gaitan, Meta, Colombia",
+   "unidades": "M/S",
+   "hz": 100.0,
+   "sensibilidad": 301719000.0,
+   "sensor": "Trillium Compact, 120 s, 754 V/m/s-Taurus, 40 Vpp",
+   "desde": "2023-09-20",
+   "km_medellin": 514
+  },
+  "PGA4": {
+   "red": "CM",
+   "ubicacion": "30",
+   "canal": "HHZ",
+   "grupo": "local",
+   "estado": "prueba",
+   "fuentes": [
+    "sgc"
+   ],
+   "motivo": "nueva en el inventario del SGC",
+   "lat": 3.86362,
+   "lon": -71.42125,
+   "elev": 189.0,
+   "sitio": "Puerto Gaitan, Meta, Colombia",
+   "unidades": "M/S",
+   "hz": 100.0,
+   "sensibilidad": 807076000.0,
+   "sensor": "CMG40T, 60 s, 2000 V/m/s-Guralp, Minimus",
+   "desde": "2023-09-20",
+   "km_medellin": 530
+  },
+  "PGA5B": {
+   "red": "CM",
+   "ubicacion": "00",
+   "canal": "HHZ",
+   "grupo": "local",
+   "estado": "prueba",
+   "fuentes": [
+    "sgc"
+   ],
+   "motivo": "nueva en el inventario del SGC",
+   "lat": 3.77526,
+   "lon": -71.33064,
+   "elev": 177.0,
+   "sitio": "Finca Laureles, Puerto Gaitan, Meta, Colombia",
+   "unidades": "M/S",
+   "hz": 100.0,
+   "sensibilidad": 301719000.0,
+   "sensor": "Trillium Compact, 120 s, 754 V/m/s-Taurus, 40 Vpp",
+   "desde": "2022-11-08",
+   "km_medellin": 544
+  },
+  "PGA6": {
+   "red": "CM",
+   "ubicacion": "30",
+   "canal": "HHZ",
+   "grupo": "local",
+   "estado": "prueba",
+   "fuentes": [
+    "sgc"
+   ],
+   "motivo": "nueva en el inventario del SGC",
+   "lat": 3.77526,
+   "lon": -71.33064,
+   "elev": 177.0,
+   "sitio": "Puerto Gaitan, Meta, Colombia",
+   "unidades": "M/S",
+   "hz": 100.0,
+   "sensibilidad": 819552000.0,
+   "sensor": "Guralp 40T, 60 s, 2000 V/m/s-Minimus, 40 Vpp",
+   "desde": "2025-10-22",
+   "km_medellin": 544
+  },
+  "PIRM": {
+   "red": "CM",
+   "ubicacion": "00",
+   "canal": "HHZ",
+   "grupo": "local",
+   "estado": "prueba",
+   "fuentes": [
+    "sgc"
+   ],
+   "motivo": "nueva en el inventario del SGC",
+   "lat": 4.903,
+   "lon": -75.283,
+   "elev": 4473.6,
+   "sitio": "Pirana, Nevado del Ruiz, Colombia",
+   "unidades": "M/S",
+   "hz": 100.0,
+   "sensibilidad": 931209000.0,
+   "sensor": "CMG-3ESP, 120 s, 2000 V/m/s-DM-24 Mk3 Fixed Gain,",
+   "desde": "2018-08-10",
+   "km_medellin": 153
+  },
+  "PIZC": {
+   "red": "CM",
+   "ubicacion": "00",
+   "canal": "HHZ",
+   "grupo": "local",
+   "estado": "prueba",
+   "fuentes": [
+    "sgc"
+   ],
+   "motivo": "nueva en el inventario del SGC",
+   "lat": 4.965333,
+   "lon": -77.359667,
+   "elev": 38.0,
+   "sitio": "Pizarro, Choco, Colombia",
+   "unidades": "M/S",
+   "hz": 100.0,
+   "sensibilidad": 833562000.0,
+   "sensor": "RTcolt, 120 s, 2000 V/m/s-Q330SR, gain 1, 100 sps,",
+   "desde": "2023-02-24",
+   "km_medellin": 244
+  },
+  "PLNC": {
+   "red": "CM",
+   "ubicacion": "10",
+   "canal": "HNZ",
+   "grupo": "local",
+   "estado": "prueba",
+   "fuentes": [
+    "sgc"
+   ],
+   "motivo": "nueva en el inventario del SGC",
+   "lat": 3.194433,
+   "lon": -75.645607,
+   "elev": 1229.0,
+   "sitio": "Planadas, Tolima, Colombia",
+   "unidades": "M/S**2",
+   "hz": 200.0,
+   "sensibilidad": 424778.0,
+   "sensor": "GEObit GEO-A200, DC-200 Hz, 2 clip level, 40Vp ful",
+   "desde": "2026-02-19",
+   "km_medellin": 340
+  },
+  "PMCC": {
+   "red": "CM",
+   "ubicacion": "30",
+   "canal": "HHZ",
+   "grupo": "local",
+   "estado": "prueba",
+   "fuentes": [
+    "sgc"
+   ],
+   "motivo": "nueva en el inventario del SGC",
+   "lat": 1.048714,
+   "lon": -76.420255,
+   "elev": 357.0,
+   "sitio": "Piamonte, Cauca, Colombia",
+   "unidades": "M/S",
+   "hz": 100.0,
+   "sensibilidad": 808298000.0,
+   "sensor": "CMG40T, 60 s, 2000 V/m/s-Guralp, Minimus",
+   "desde": "2023-08-19",
+   "km_medellin": 586
+  },
+  "POP2": {
+   "red": "CM",
+   "ubicacion": "00",
+   "canal": "HHZ",
+   "grupo": "local",
+   "estado": "prueba",
+   "fuentes": [
+    "sgc"
+   ],
+   "motivo": "nueva en el inventario del SGC",
+   "lat": 2.540167,
+   "lon": -76.675833,
+   "elev": 1869.0,
+   "sitio": "Popayan, Cauca, Colombia",
+   "unidades": "M/S",
+   "hz": 100.0,
+   "sensibilidad": 3353770000.0,
+   "sensor": "RT151A, 120 s, 2000 V/m/s-Q330HRS, gain 1, 100 sps",
+   "desde": "2020-02-25",
+   "km_medellin": 430
+  },
+  "PRA": {
+   "red": "CM",
+   "ubicacion": "00",
+   "canal": "HHZ",
+   "grupo": "local",
+   "estado": "prueba",
+   "fuentes": [
+    "sgc"
+   ],
+   "motivo": "nueva en el inventario del SGC",
+   "lat": 3.713833,
+   "lon": -74.886167,
+   "elev": 457.0,
+   "sitio": "Prado, Tolima, Colombia",
+   "unidades": "M/S",
+   "hz": 100.0,
+   "sensibilidad": 625853000.0,
+   "sensor": "STS-2, 120 s, 1500 V/m/s, generation 3 electronics",
+   "desde": "2008-07-11",
+   "km_medellin": 292
+  },
+  "PTA": {
+   "red": "CM",
+   "ubicacion": "40",
+   "canal": "HLZ",
+   "grupo": "local",
+   "estado": "prueba",
+   "fuentes": [
+    "sgc"
+   ],
+   "motivo": "nueva en el inventario del SGC",
+   "lat": 7.147167,
+   "lon": -77.808333,
+   "elev": 78.0,
+   "sitio": "Punta Ardita, Choco, Colombia",
+   "unidades": "M/S",
+   "hz": 200.0,
+   "sensibilidad": 2480270.0,
+   "sensor": "Strong Motion TSM1  036, Unity Gain-Q330SR, gain 1",
+   "desde": "2026-07-28",
+   "km_medellin": 267
+  },
+  "PTB1": {
+   "red": "CM",
+   "ubicacion": "30",
+   "canal": "HHZ",
+   "grupo": "local",
+   "estado": "prueba",
+   "fuentes": [
+    "sgc"
+   ],
+   "motivo": "nueva en el inventario del SGC",
+   "lat": 6.53321,
+   "lon": -74.45888,
+   "elev": 141.0,
+   "sitio": "Puerto Berrio 1, Antioquia",
+   "unidades": "M/S",
+   "hz": 100.0,
+   "sensibilidad": 301239000.0,
+   "sensor": "Trillium Compact, 20 s, 753 V/m/s-Taurus Family, 4",
+   "desde": "2026-06-24",
+   "km_medellin": 126
+  },
+  "PTGC": {
+   "red": "CM",
+   "ubicacion": "30",
+   "canal": "HHZ",
+   "grupo": "local",
+   "estado": "prueba",
+   "fuentes": [
+    "sgc"
+   ],
+   "motivo": "nueva en el inventario del SGC",
+   "lat": 4.199,
+   "lon": -72.133833,
+   "elev": 170.0,
+   "sitio": "Puerto Gaitan, Meta, Colombia",
+   "unidades": "M/S",
+   "hz": 100.0,
+   "sensibilidad": 833790000.0,
+   "sensor": "CMG40T, 60 s, 2000 V/m/s-Q330SR, gain 1, 100 sps,",
+   "desde": "2025-10-17",
+   "km_medellin": 443
+  },
+  "PTLC": {
+   "red": "CM",
+   "ubicacion": "00",
+   "canal": "HHZ",
+   "grupo": "local",
+   "estado": "prueba",
+   "fuentes": [
+    "sgc"
+   ],
+   "motivo": "nueva en el inventario del SGC",
+   "lat": 0.1705,
+   "lon": -74.796667,
+   "elev": 240.0,
+   "sitio": "Puerto Leguizamo, Putumayo, Colombia",
+   "unidades": "M/S",
+   "hz": 100.0,
+   "sensibilidad": 475599000.0,
+   "sensor": "Trillium 240, generation 2, 240 s, 1189 V/m/s-Taur",
+   "desde": "2026-06-09",
+   "km_medellin": 681
+  },
+  "QUBC": {
+   "red": "CM",
+   "ubicacion": "00",
+   "canal": "HHZ",
+   "grupo": "local",
+   "estado": "prueba",
+   "fuentes": [
+    "sgc"
+   ],
+   "motivo": "nueva en el inventario del SGC",
+   "lat": 5.748754,
+   "lon": -76.519086,
+   "elev": 92.0,
+   "sitio": "Quibdo, Choco, Colombia",
+   "unidades": "M/S",
+   "hz": 100.0,
+   "sensibilidad": 835068000.0,
+   "sensor": "RTcolt, 120 s, 2000 V/m/s-Q330SR, gain 1, 100 sps,",
+   "desde": "2021-11-20",
+   "km_medellin": 119
+  },
+  "RAC2C": {
+   "red": "CM",
+   "ubicacion": "10",
+   "canal": "HNZ",
+   "grupo": "local",
+   "estado": "prueba",
+   "fuentes": [
+    "sgc"
+   ],
+   "motivo": "nueva en el inventario del SGC",
+   "lat": 3.3723,
+   "lon": -76.5295,
+   "elev": 988.0,
+   "sitio": "Cali SGC, Valle",
+   "unidades": "M/S**2",
+   "hz": 200.0,
+   "sensibilidad": 319144.0,
+   "sensor": "DC_100",
+   "desde": "2012-10-27",
+   "km_medellin": 337
+  },
+  "RCVC": {
+   "red": "CM",
+   "ubicacion": "00",
+   "canal": "HHZ",
+   "grupo": "local",
+   "estado": "prueba",
+   "fuentes": [
+    "sgc"
+   ],
+   "motivo": "nueva en el inventario del SGC",
+   "lat": 3.999,
+   "lon": -75.617,
+   "elev": 2751.0,
+   "sitio": "Roncesvalles, Tolima, Colombia",
+   "unidades": "M/S",
+   "hz": 100.0,
+   "sensibilidad": 474883000.0,
+   "sensor": "Trillium 120P, 120 s, 1201 V/m/s-Taurus Family, 40",
+   "desde": "2026-10-08",
+   "km_medellin": 250
+  },
+  "RECRC": {
+   "red": "CM",
+   "ubicacion": "10",
+   "canal": "HNZ",
+   "grupo": "local",
+   "estado": "prueba",
+   "fuentes": [
+    "sgc"
+   ],
+   "motivo": "nueva en el inventario del SGC",
+   "lat": 4.962391,
+   "lon": -75.35357,
+   "elev": 4057.0,
+   "sitio": "Villamaria, Caldas, Colombia",
+   "unidades": "M/S**2",
+   "hz": 200.0,
+   "sensibilidad": 424778.0,
+   "sensor": "GEObit GEO-A200, DC-200 Hz, 2 clip level, 40Vp ful",
+   "desde": "2026-02-27",
+   "km_medellin": 145
+  },
+  "RIO2C": {
+   "red": "CM",
+   "ubicacion": "00",
+   "canal": "HHZ",
+   "grupo": "local",
+   "estado": "prueba",
+   "fuentes": [
+    "sgc"
+   ],
+   "motivo": "nueva en el inventario del SGC",
+   "lat": 5.4211,
+   "lon": -75.7104,
+   "elev": 1958.0,
+   "sitio": "Riosucio, Caldas, Colombia",
+   "unidades": "M/S",
+   "hz": 100.0,
+   "sensibilidad": 733625000.0,
+   "sensor": "CMG-3ESP, 120 s, 2000 V/m/s-DM-24 Mk3 Fixed Gain,",
+   "desde": "2022-05-20",
+   "km_medellin": 93
+  },
+  "RNCC": {
+   "red": "CM",
+   "ubicacion": "00",
+   "canal": "HHZ",
+   "grupo": "local",
+   "estado": "prueba",
+   "fuentes": [
+    "sgc"
+   ],
+   "motivo": "nueva en el inventario del SGC",
+   "lat": 13.57363,
+   "lon": -80.09181,
+   "elev": 3.0,
+   "sitio": "Cayo Roncador, San Andres y Providencia, Colombia",
+   "unidades": "M/S",
+   "hz": 100.0,
+   "sensibilidad": 836428000.0,
+   "sensor": "RT151A, 120 s, 2000 V/m/s-Q330SR, gain 1, 100 sps,",
+   "desde": "2026-08-08",
+   "km_medellin": 953
+  },
+  "ROSC": {
+   "red": "CM",
+   "ubicacion": "",
+   "canal": "BHZ",
+   "grupo": "local",
+   "estado": "prueba",
+   "fuentes": [
+    "sgc"
+   ],
+   "motivo": "nueva en el inventario del SGC",
+   "lat": 4.844869,
+   "lon": -74.321203,
+   "elev": 2987.0,
+   "sitio": "El Rosal, Cundinamarca, Colombia",
+   "unidades": "M/S",
+   "hz": 40.0,
+   "sensibilidad": 2084330000.0,
+   "sensor": "CMG-3T, 120s to 50Hz, 1500 V/m/s-DM-24 Mk3 Variabl",
+   "desde": "2025-04-09",
+   "km_medellin": 208
+  },
+  "SAIC": {
+   "red": "CM",
+   "ubicacion": "00",
+   "canal": "HHZ",
+   "grupo": "local",
+   "estado": "prueba",
+   "fuentes": [
+    "sgc"
+   ],
+   "motivo": "nueva en el inventario del SGC",
+   "lat": 12.53718,
+   "lon": -81.71198,
+   "elev": 31.0,
+   "sitio": "Isla de San Andres, Colombia",
+   "unidades": "M/S",
+   "hz": 100.0,
+   "sensibilidad": 987908000.0,
+   "sensor": "CMG-3ESP, 120 s, 2000 V/m/s-Q330SR, gain 1, 100 sp",
+   "desde": "2018-11-16",
+   "km_medellin": 971
+  },
+  "SALM": {
+   "red": "CM",
+   "ubicacion": "",
+   "canal": "ELZ",
+   "grupo": "local",
+   "estado": "prueba",
+   "fuentes": [
+    "sgc"
+   ],
+   "motivo": "nueva en el inventario del SGC",
+   "lat": 4.46,
+   "lon": -75.399,
+   "elev": 2208.3,
+   "sitio": "San Lorenzo, Volcan Cerro Machin, Colombia",
+   "unidades": "M/S",
+   "hz": 100.0,
+   "sensibilidad": 871107000.0,
+   "sensor": "CMG-6T, 1s-100Hz, 2400 V/m/s-RT130S, gain 1, 100 s",
+   "desde": "2016-05-03",
+   "km_medellin": 200
+  },
+  "SCLC": {
+   "red": "CM",
+   "ubicacion": "00",
+   "canal": "HHZ",
+   "grupo": "local",
+   "estado": "prueba",
+   "fuentes": [
+    "sgc"
+   ],
+   "motivo": "nueva en el inventario del SGC",
+   "lat": 8.769639,
+   "lon": -75.690444,
+   "elev": 56.0,
+   "sitio": "San Carlos, Cordoba, Colombia",
+   "unidades": "M/S",
+   "hz": 100.0,
+   "sensibilidad": 838596000.0,
+   "sensor": "RTcolt, 120 s, 2000 V/m/s-Q330SR, gain 1, 100 sps,",
+   "desde": "2025-02-18",
+   "km_medellin": 281
+  },
+  "SERC": {
+   "red": "CM",
+   "ubicacion": "00",
+   "canal": "HHZ",
+   "grupo": "local",
+   "estado": "prueba",
+   "fuentes": [
+    "sgc"
+   ],
+   "motivo": "nueva en el inventario del SGC",
+   "lat": 14.28628,
+   "lon": -80.36491,
+   "elev": 0.0,
+   "sitio": "Banco Serrana, San Andres y Providencia, Colombia",
+   "unidades": "M/S",
+   "hz": 100.0,
+   "sensibilidad": 620012000.0,
+   "sensor": "STS-2, 120 s, 1500 V/m/s, generation 3 electronics",
+   "desde": "2019-07-06",
+   "km_medellin": 1036
+  },
+  "SJC": {
+   "red": "CM",
+   "ubicacion": "00",
+   "canal": "HHZ",
+   "grupo": "local",
+   "estado": "prueba",
+   "fuentes": [
+    "sgc"
+   ],
+   "motivo": "nueva en el inventario del SGC",
+   "lat": 9.896667,
+   "lon": -75.1795,
+   "elev": 596.0,
+   "sitio": "San Jacinto, Bolivar, Colombia",
+   "unidades": "M/S",
+   "hz": 100.0,
+   "sensibilidad": 836659000.0,
+   "sensor": "RT151, 120 s, 2000 V/m/s-Q330SR, gain 1, 100 sps,",
+   "desde": "2013-03-20",
+   "km_medellin": 408
+  },
+  "SJUM": {
+   "red": "CM",
+   "ubicacion": "",
+   "canal": "HHZ",
+   "grupo": "local",
+   "estado": "prueba",
+   "fuentes": [
+    "sgc"
+   ],
+   "motivo": "nueva en el inventario del SGC",
+   "lat": 4.95,
+   "lon": -75.569,
+   "elev": 2147.5,
+   "sitio": "San Julian, Villamaria, Caldas",
+   "unidades": "M/S",
+   "hz": 100.0,
+   "sensibilidad": 235058000.0,
+   "sensor": "Trillium Compact, 120 s, 754 V/m/s-DM-24 Mk3 Fixed",
+   "desde": "2015-09-22",
+   "km_medellin": 144
+  },
+  "SLNT": {
+   "red": "CM",
+   "ubicacion": "10",
+   "canal": "HNZ",
+   "grupo": "local",
+   "estado": "prueba",
+   "fuentes": [
+    "sgc"
+   ],
+   "motivo": "nueva en el inventario del SGC",
+   "lat": 4.636944,
+   "lon": -75.570278,
+   "elev": 1990.0,
+   "sitio": "Salento, Quindio, Colombia",
+   "unidades": "M/S**2",
+   "hz": 200.0,
+   "sensibilidad": 424778.0,
+   "sensor": "GEObit GEO-A200, DC-200 Hz, 2 clip level, 40Vp ful",
+   "desde": "2026-07-22",
+   "km_medellin": 179
+  },
+  "SOL": {
+   "red": "CM",
+   "ubicacion": "20",
+   "canal": "EHZ",
+   "grupo": "local",
+   "estado": "prueba",
+   "fuentes": [
+    "sgc"
+   ],
+   "motivo": "nueva en el inventario del SGC",
+   "lat": 6.2265,
+   "lon": -77.408667,
+   "elev": 38.0,
+   "sitio": "Bahia Solano, Choco, Colombia",
+   "unidades": "M/S",
+   "hz": 100.0,
+   "sensibilidad": 999082000.0,
+   "sensor": "CMG-6T, 1s-100Hz, 2400 V/m/s-Q330SR, gain 1, 100 s",
+   "desde": "2021-11-09",
+   "km_medellin": 204
+  },
+  "SOTO": {
+   "red": "CM",
+   "ubicacion": "00",
+   "canal": "HHZ",
+   "grupo": "local",
+   "estado": "prueba",
+   "fuentes": [
+    "sgc"
+   ],
+   "motivo": "nueva en el inventario del SGC",
+   "lat": 2.135,
+   "lon": -76.608,
+   "elev": 3795.0,
+   "sitio": "Volcan Sotara, Cauca, Colombia",
+   "unidades": "M/S",
+   "hz": 100.0,
+   "sensibilidad": 1840120000.0,
+   "sensor": "120",
+   "desde": "2018-02-07",
+   "km_medellin": 472
+  },
+  "SPBC": {
+   "red": "CM",
+   "ubicacion": "00",
+   "canal": "HHZ",
+   "grupo": "local",
+   "estado": "prueba",
+   "fuentes": [
+    "sgc"
+   ],
+   "motivo": "nueva en el inventario del SGC",
+   "lat": 5.652167,
+   "lon": -74.072333,
+   "elev": 783.0,
+   "sitio": "San Pablo de Borbur, Boyaca, Colombia",
+   "unidades": "M/S",
+   "hz": 100.0,
+   "sensibilidad": 497561000.0,
+   "sensor": "Trillium 240, generation 2, 240 s, 1189 V/m/s-Q330",
+   "desde": "2026-06-03",
+   "km_medellin": 178
+  },
+  "TABC": {
+   "red": "CM",
+   "ubicacion": "20",
+   "canal": "EHZ",
+   "grupo": "local",
+   "estado": "prueba",
+   "fuentes": [
+    "sgc"
+   ],
+   "motivo": "nueva en el inventario del SGC",
+   "lat": 5.0114,
+   "lon": -74.2043,
+   "elev": 3500.0,
+   "sitio": "Cerro Tablazo, Cundinamarca, Colombia",
+   "unidades": "M/S",
+   "hz": 100.0,
+   "sensibilidad": 63118900.0,
+   "sensor": "L-4C, 1 Hz, 171 V/m/s, Rc=5500 Ohms, Rs=8905 Ohms-",
+   "desde": "2015-09-16",
+   "km_medellin": 204
+  },
+  "TAM": {
+   "red": "CM",
+   "ubicacion": "00",
+   "canal": "HHZ",
+   "grupo": "local",
+   "estado": "prueba",
+   "fuentes": [
+    "sgc"
+   ],
+   "motivo": "nueva en el inventario del SGC",
+   "lat": 6.435441,
+   "lon": -71.791355,
+   "elev": 462.1,
+   "sitio": "Tame, Arauca, Colombia",
+   "unidades": "M/S",
+   "hz": 100.0,
+   "sensibilidad": 838596000.0,
+   "sensor": "RTcolt, 120 s, 2000 V/m/s-Q330SR, gain 1, 100 sps,",
+   "desde": "2022-04-01",
+   "km_medellin": 418
+  },
+  "TAPM": {
+   "red": "CM",
+   "ubicacion": "00",
+   "canal": "HHZ",
+   "grupo": "local",
+   "estado": "prueba",
+   "fuentes": [
+    "sgc"
+   ],
+   "motivo": "nueva en el inventario del SGC",
+   "lat": 4.45306,
+   "lon": -75.334839,
+   "elev": 2229.0,
+   "sitio": "Tapias, Volcan Machin, Colombia",
+   "unidades": "M/S",
+   "hz": 100.0,
+   "sensibilidad": 233171000.0,
+   "sensor": "Trillium Compact, 120 s, 754 V/m/s-DM-24 Mk3 Fixed",
+   "desde": "2014-02-20",
+   "km_medellin": 201
+  },
+  "TOCM": {
+   "red": "CM",
+   "ubicacion": "",
+   "canal": "HHZ",
+   "grupo": "local",
+   "estado": "prueba",
+   "fuentes": [
+    "sgc"
+   ],
+   "motivo": "nueva en el inventario del SGC",
+   "lat": 4.535,
+   "lon": -75.422,
+   "elev": 2517.1,
+   "sitio": "Toche, Volcan Cerro Machin, Colombia",
+   "unidades": "M/S",
+   "hz": 100.0,
+   "sensibilidad": 612944000.0,
+   "sensor": "CMG-3ESP, 120 s, 2000 V/m/s-DM-24 Mk3 Fixed Gain,",
+   "desde": "2017-02-08",
+   "km_medellin": 191
+  },
+  "TOL": {
+   "red": "CM",
+   "ubicacion": "00",
+   "canal": "HHZ",
+   "grupo": "local",
+   "estado": "prueba",
+   "fuentes": [
+    "sgc"
+   ],
+   "motivo": "nueva en el inventario del SGC",
+   "lat": 4.585333,
+   "lon": -75.320333,
+   "elev": 2577.0,
+   "sitio": "Ibague, Tolima, Colombia",
+   "unidades": "M/S",
+   "hz": 100.0,
+   "sensibilidad": 811475000.0,
+   "sensor": "CMG-3T, 120s to 100Hz, 2000 V/m/s-Guralp Minimus",
+   "desde": "2026-07-15",
+   "km_medellin": 187
+  },
+  "TOLM": {
+   "red": "CM",
+   "ubicacion": "",
+   "canal": "ELZ",
+   "grupo": "local",
+   "estado": "prueba",
+   "fuentes": [
+    "sgc"
+   ],
+   "motivo": "nueva en el inventario del SGC",
+   "lat": 4.94,
+   "lon": -75.398,
+   "elev": 3793.1,
+   "sitio": "Tolda Fria, Nevado del Ruiz, Colombia",
+   "unidades": "M/S",
+   "hz": 100.0,
+   "sensibilidad": 745111000.0,
+   "sensor": "CMG-6T, 1s-100Hz, 2400 V/m/s-DM-24 Mk3 Fixed Gain,",
+   "desde": "2016-05-03",
+   "km_medellin": 147
+  },
+  "TUM3C": {
+   "red": "CM",
+   "ubicacion": "10",
+   "canal": "HNZ",
+   "grupo": "local",
+   "estado": "prueba",
+   "fuentes": [
+    "sgc"
+   ],
+   "motivo": "nueva en el inventario del SGC",
+   "lat": 1.824,
+   "lon": -78.745,
+   "elev": 14.0,
+   "sitio": "Tumaco Armada, Narino, Colombia",
+   "unidades": "M/S**2",
+   "hz": 200.0,
+   "sensibilidad": 316600.0,
+   "sensor": "CMG-5T, DC_100 s,  0.255 V/m/s**2, 4g clip level,",
+   "desde": "2024-05-11",
+   "km_medellin": 605
+  },
+  "URE": {
+   "red": "CM",
+   "ubicacion": "00",
+   "canal": "HHZ",
+   "grupo": "local",
+   "estado": "prueba",
+   "fuentes": [
+    "sgc"
+   ],
+   "motivo": "nueva en el inventario del SGC",
+   "lat": 7.751667,
+   "lon": -75.532667,
+   "elev": 251.0,
+   "sitio": "San Jose de Ure, Cordoba, Colombia",
+   "unidades": "M/S",
+   "hz": 100.0,
+   "sensibilidad": 838336000.0,
+   "sensor": "RTcolt, 120 s, 2000 V/m/s-Q330SR, gain 1, 100 sps,",
+   "desde": "2024-10-06",
+   "km_medellin": 167
+  },
+  "URMC": {
+   "red": "CM",
+   "ubicacion": "00",
+   "canal": "HHZ",
+   "grupo": "local",
+   "estado": "prueba",
+   "fuentes": [
+    "sgc"
+   ],
+   "motivo": "nueva en el inventario del SGC",
+   "lat": 3.24719,
+   "lon": -74.37879,
+   "elev": 725.0,
+   "sitio": "Uribe, Meta, Colombia",
+   "unidades": "M/S",
+   "hz": 100.0,
+   "sensibilidad": 834523000.0,
+   "sensor": "RTcolt, 120 s, 2000 V/m/s-Q330SR, gain 1, 100 sps,",
+   "desde": "2022-09-27",
+   "km_medellin": 359
+  },
+  "VALLC": {
+   "red": "CM",
+   "ubicacion": "10",
+   "canal": "HNZ",
+   "grupo": "local",
+   "estado": "prueba",
+   "fuentes": [
+    "sgc"
+   ],
+   "motivo": "nueva en el inventario del SGC",
+   "lat": 10.5086,
+   "lon": -73.2581,
+   "elev": 354.0,
+   "sitio": "Valledupar, Cesar",
+   "unidades": "M/S**2",
+   "hz": 200.0,
+   "sensibilidad": 319895.0,
+   "sensor": "CMG-5T, DC_100 s,  0.255 V/m/s**2, 4g clip level,",
+   "desde": "2022-03-01",
+   "km_medellin": 537
+  },
+  "VIEP": {
+   "red": "CM",
+   "ubicacion": "00",
+   "canal": "HHZ",
+   "grupo": "local",
+   "estado": "prueba",
+   "fuentes": [
+    "sgc"
+   ],
+   "motivo": "nueva en el inventario del SGC",
+   "lat": 0.9565,
+   "lon": -77.8788,
+   "elev": 4519.0,
+   "sitio": "CMG-6TD, 30s, 2394 V/m/s, CD24 MK3",
+   "unidades": "M/S",
+   "hz": 100.0,
+   "sensibilidad": 2417500000.0,
+   "sensor": "CMG-6TD, 30s, 2396 V/m/s, CD24 MK3",
+   "desde": "2012-11-29",
+   "km_medellin": 642
+  },
+  "VIL": {
+   "red": "CM",
+   "ubicacion": "20",
+   "canal": "EHZ",
+   "grupo": "local",
+   "estado": "prueba",
+   "fuentes": [
+    "sgc"
+   ],
+   "motivo": "nueva en el inventario del SGC",
+   "lat": 4.112,
+   "lon": -73.6935,
+   "elev": 1109.0,
+   "sitio": "Villavicencio, Meta, Colombia",
+   "unidades": "M/S",
+   "hz": 100.0,
+   "sensibilidad": 1035990000.0,
+   "sensor": "CMG-6T, 1s-100Hz, 2400 V/m/s-Q330SR, gain 1, 100 s",
+   "desde": "2021-12-02",
+   "km_medellin": 315
+  },
+  "VMM07": {
+   "red": "CM",
+   "ubicacion": "00",
+   "canal": "HHZ",
+   "grupo": "local",
+   "estado": "prueba",
+   "fuentes": [
+    "sgc"
+   ],
+   "motivo": "nueva en el inventario del SGC",
+   "lat": 7.3601,
+   "lon": -73.8519,
+   "elev": 91.0,
+   "sitio": "Puerto Wilches, Santander, Colombia",
+   "unidades": "M/S",
+   "hz": 100.0,
+   "sensibilidad": 301719000.0,
+   "sensor": "Trillium Compact, 120 s, 754 V/m/s-Taurus, 40 Vpp",
+   "desde": "2025-05-22",
+   "km_medellin": 226
+  },
+  "VMM10": {
+   "red": "CM",
+   "ubicacion": "00",
+   "canal": "HHZ",
+   "grupo": "local",
+   "estado": "prueba",
+   "fuentes": [
+    "sgc"
+   ],
+   "motivo": "nueva en el inventario del SGC",
+   "lat": 6.767,
+   "lon": -73.725,
+   "elev": 165.0,
+   "sitio": "El Carmen de Chucuri, Santander, Colombia",
+   "unidades": "M/S",
+   "hz": 100.0,
+   "sensibilidad": 301239000.0,
+   "sensor": "Trillium Compact, 20 s, 753 V/m/s-Taurus Family, 4",
+   "desde": "2023-06-10",
+   "km_medellin": 211
+  },
+  "VMM11": {
+   "red": "CM",
+   "ubicacion": "00",
+   "canal": "HHZ",
+   "grupo": "local",
+   "estado": "prueba",
+   "fuentes": [
+    "sgc"
+   ],
+   "motivo": "nueva en el inventario del SGC",
+   "lat": 7.43796,
+   "lon": -73.57067,
+   "elev": 84.0,
+   "sitio": "Sabana de Torres, Santander",
+   "unidades": "M/S",
+   "hz": 100.0,
+   "sensibilidad": 301719000.0,
+   "sensor": "Trillium Compact, 120 s, 754 V/m/s-Taurus, 40 Vpp",
+   "desde": "2016-06-09",
+   "km_medellin": 257
+  },
+  "VMM12": {
+   "red": "CM",
+   "ubicacion": "30",
+   "canal": "HHZ",
+   "grupo": "local",
+   "estado": "prueba",
+   "fuentes": [
+    "sgc"
+   ],
+   "motivo": "nueva en el inventario del SGC",
+   "lat": 8.08644,
+   "lon": -73.88861,
+   "elev": 66.0,
+   "sitio": "Simiti, Bolivar, Colombia",
+   "unidades": "M/S",
+   "hz": 100.0,
+   "sensibilidad": 301239000.0,
+   "sensor": "Trillium Compact, 20 s, 753 V/m/s-Taurus Family, 4",
+   "desde": "2026-03-19",
+   "km_medellin": 276
+  },
+  "VMM13": {
+   "red": "CM",
+   "ubicacion": "00",
+   "canal": "HHZ",
+   "grupo": "local",
+   "estado": "prueba",
+   "fuentes": [
+    "sgc"
+   ],
+   "motivo": "nueva en el inventario del SGC",
+   "lat": 7.56398,
+   "lon": -73.9831,
+   "elev": 102.0,
+   "sitio": "San Pablo, Bolivar",
+   "unidades": "M/S",
+   "hz": 100.0,
+   "sensibilidad": 474539000.0,
+   "sensor": "Trillium 120P, 120 s, 1201 V/m/s-Taurus Family, 40",
+   "desde": "2019-12-05",
+   "km_medellin": 228
+  },
+  "VMM14": {
+   "red": "CM",
+   "ubicacion": "00",
+   "canal": "HHZ",
+   "grupo": "local",
+   "estado": "prueba",
+   "fuentes": [
+    "sgc"
+   ],
+   "motivo": "nueva en el inventario del SGC",
+   "lat": 7.2901,
+   "lon": -73.747,
+   "elev": 111.0,
+   "sitio": "Puerto Wilches, Santander, Colombia",
+   "unidades": "M/S",
+   "hz": 100.0,
+   "sensibilidad": 480399000.0,
+   "sensor": "Trillium 120P, 120 s, 1201 V/m/s-Taurus Family, 40",
+   "desde": "2022-04-08",
+   "km_medellin": 232
+  },
+  "VMM15": {
+   "red": "CM",
+   "ubicacion": "00",
+   "canal": "HHZ",
+   "grupo": "local",
+   "estado": "prueba",
+   "fuentes": [
+    "sgc"
+   ],
+   "motivo": "nueva en el inventario del SGC",
+   "lat": 7.2297,
+   "lon": -73.8324,
+   "elev": 83.0,
+   "sitio": "Puerto Wilches, Santander, Colombia",
+   "unidades": "M/S",
+   "hz": 100.0,
+   "sensibilidad": 301239000.0,
+   "sensor": "Trillium Compact, 20 s, 753 V/m/s-Taurus Family, 4",
+   "desde": "2022-04-06",
+   "km_medellin": 220
+  },
+  "VMM16": {
+   "red": "CM",
+   "ubicacion": "00",
+   "canal": "HHZ",
+   "grupo": "local",
+   "estado": "prueba",
+   "fuentes": [
+    "sgc"
+   ],
+   "motivo": "nueva en el inventario del SGC",
+   "lat": 7.3171,
+   "lon": -73.9492,
+   "elev": 77.0,
+   "sitio": "Cantagallo, Bolivar, Colombia",
+   "unidades": "M/S",
+   "hz": 100.0,
+   "sensibilidad": 480399000.0,
+   "sensor": "Trillium 120P, 120 s, 1201 V/m/s-Taurus Family, 40",
+   "desde": "2022-04-07",
+   "km_medellin": 214
+  },
+  "VMM17": {
+   "red": "CM",
+   "ubicacion": "00",
+   "canal": "HHZ",
+   "grupo": "local",
+   "estado": "prueba",
+   "fuentes": [
+    "sgc"
+   ],
+   "motivo": "nueva en el inventario del SGC",
+   "lat": 7.1231,
+   "lon": -73.9803,
+   "elev": 100.0,
+   "sitio": "Yondo, Antioquia, Colombia",
+   "unidades": "M/S",
+   "hz": 100.0,
+   "sensibilidad": 480399000.0,
+   "sensor": "Trillium 120P, 120 s, 1201 V/m/s-Taurus Family, 40",
+   "desde": "2022-04-09",
+   "km_medellin": 200
+  },
+  "YPLC": {
+   "red": "CM",
+   "ubicacion": "00",
+   "canal": "HHZ",
+   "grupo": "local",
+   "estado": "prueba",
+   "fuentes": [
+    "sgc"
+   ],
+   "motivo": "nueva en el inventario del SGC",
+   "lat": 5.3969,
+   "lon": -72.3802,
+   "elev": 696.0,
+   "sitio": "Yopal, Casanare, Colombia",
+   "unidades": "M/S",
+   "hz": 100.0,
+   "sensibilidad": 624329000.0,
+   "sensor": "CMG40T, 60 s, 2000 V/m/s-DM-24 Mk3 Fixed Gain, gai",
+   "desde": "2021-04-22",
+   "km_medellin": 365
+  },
+  "ZAR": {
+   "red": "CM",
+   "ubicacion": "00",
+   "canal": "HHZ",
+   "grupo": "local",
+   "estado": "prueba",
+   "fuentes": [
+    "sgc"
+   ],
+   "motivo": "nueva en el inventario del SGC",
+   "lat": 7.492333,
+   "lon": -74.858,
+   "elev": 205.0,
+   "sitio": "Zaragoza, Antioquia, Colombia",
+   "unidades": "M/S",
+   "hz": 100.0,
+   "sensibilidad": 629145000.0,
+   "sensor": "STS-2.5, 120s, 1500 V/m/s-Q330SR, gain 1, 100 sps,",
+   "desde": "2014-08-04",
+   "km_medellin": 159
+  }
+ },
+ "actualizado": "2026-12-06"
+}

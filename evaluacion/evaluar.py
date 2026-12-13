@@ -273,13 +273,13 @@ def main():
           f"intensidad medida; {start.date} a {end.date}")
     for u in UMBRALES:
         n = sum(1 for e in universo if (observado.de_sitio(obs, e, MEDELLIN) or {}).get("mmi", 0) >= u)
-        print(f"  sismos que llegaron a MMI {u:g} en Medellín (HEL): {n}")
+        print(f"  sismos que llegaron a MMI {u:g} en {observado.NOMBRE} ({MEDELLIN}): {n}")
 
     ev_.falsas_detecciones(lineas)
     filas = []
     for lat in latencias:
-        print(f"\n===== Latencia {lat:.0f} s — Medellín (HEL) =====")
-        ev_.tabla(lat, [MEDELLIN], filas, "Medellín")
+        print(f"\n===== Latencia {lat:.0f} s — {observado.NOMBRE} ({MEDELLIN}) =====")
+        ev_.tabla(lat, [MEDELLIN], filas, observado.NOMBRE)
         print(f"\n===== Latencia {lat:.0f} s — todos los sitios ({len(ev_.sitios)} estaciones) =====")
         ev_.tabla(lat, list(ev_.sitios), filas, "todos")
     ev_.error_prediccion(latencias[-1])
