@@ -1,14 +1,15 @@
 {
- "sismos": 929,
+ "sismos": 960,
  "mag_min": 3.0,
  "periodo": [
   "2026-03-01",
-  "2026-11-14"
+  "2026-12-01"
  ],
  "estaciones": {
   "actual": 11,
   "sgc_telemetria": 75,
-  "sgc_completa": 180
+  "sgc_completa": 180,
+  "sgc_sismometros": 109
  },
  "supuestos": {
   "latencia_directa_s": 2.0,
@@ -24,32 +25,32 @@
    "escenarios": {
     "actual_publico": {
      "alertados": 2,
-     "aviso_p_mediana_s": -39.9,
-     "aviso_s_mediana_s": -16.1,
+     "aviso_p_mediana_s": -40.6,
+     "aviso_s_mediana_s": -16.8,
      "alerta_antes_de_p": 0,
      "alerta_antes_de_s": 0,
-     "prob_aviso_s_media": 0.04
+     "prob_aviso_s_media": 0.06
     },
     "actual_directo": {
      "alertados": 2,
-     "aviso_p_mediana_s": -26.7,
-     "aviso_s_mediana_s": -2.9,
+     "aviso_p_mediana_s": -27.0,
+     "aviso_s_mediana_s": -3.2,
      "alerta_antes_de_p": 0,
      "alerta_antes_de_s": 1,
-     "prob_aviso_s_media": 0.5
+     "prob_aviso_s_media": 0.44
     },
     "sgc_telemetria_publico": {
      "alertados": 2,
-     "aviso_p_mediana_s": -6.3,
-     "aviso_s_mediana_s": 17.5,
+     "aviso_p_mediana_s": -6.7,
+     "aviso_s_mediana_s": 17.1,
      "alerta_antes_de_p": 0,
      "alerta_antes_de_s": 2,
      "prob_aviso_s_media": 1.0
     },
     "sgc_telemetria_directo": {
      "alertados": 2,
-     "aviso_p_mediana_s": 4.2,
-     "aviso_s_mediana_s": 28.0,
+     "aviso_p_mediana_s": 4.0,
+     "aviso_s_mediana_s": 27.8,
      "alerta_antes_de_p": 1,
      "alerta_antes_de_s": 2,
      "prob_aviso_s_media": 1.0
@@ -64,116 +65,164 @@
     },
     "sgc_completa_directo": {
      "alertados": 2,
-     "aviso_p_mediana_s": 6.5,
-     "aviso_s_mediana_s": 30.3,
+     "aviso_p_mediana_s": 6.4,
+     "aviso_s_mediana_s": 30.2,
      "alerta_antes_de_p": 2,
+     "alerta_antes_de_s": 2,
+     "prob_aviso_s_media": 1.0
+    },
+    "sgc_sismometros_publico": {
+     "alertados": 2,
+     "aviso_p_mediana_s": -6.3,
+     "aviso_s_mediana_s": 17.5,
+     "alerta_antes_de_p": 0,
+     "alerta_antes_de_s": 2,
+     "prob_aviso_s_media": 1.0
+    },
+    "sgc_sismometros_directo": {
+     "alertados": 2,
+     "aviso_p_mediana_s": 3.9,
+     "aviso_s_mediana_s": 27.6,
+     "alerta_antes_de_p": 1,
      "alerta_antes_de_s": 2,
      "prob_aviso_s_media": 1.0
     }
    }
   },
   "M>=4": {
-   "sismos": 102,
+   "sismos": 103,
    "escenarios": {
     "actual_publico": {
-     "alertados": 102,
-     "aviso_p_mediana_s": -34.8,
-     "aviso_s_mediana_s": -6.0,
+     "alertados": 103,
+     "aviso_p_mediana_s": -35.8,
+     "aviso_s_mediana_s": -6.9,
      "alerta_antes_de_p": 2,
      "alerta_antes_de_s": 26,
-     "prob_aviso_s_media": 0.27
+     "prob_aviso_s_media": 0.26
     },
     "actual_directo": {
-     "alertados": 102,
-     "aviso_p_mediana_s": -21.1,
-     "aviso_s_mediana_s": 7.8,
+     "alertados": 103,
+     "aviso_p_mediana_s": -21.5,
+     "aviso_s_mediana_s": 7.4,
      "alerta_antes_de_p": 2,
-     "alerta_antes_de_s": 66,
-     "prob_aviso_s_media": 0.67
+     "alerta_antes_de_s": 65,
+     "prob_aviso_s_media": 0.62
     },
     "sgc_telemetria_publico": {
-     "alertados": 102,
-     "aviso_p_mediana_s": -4.3,
-     "aviso_s_mediana_s": 26.0,
+     "alertados": 103,
+     "aviso_p_mediana_s": -4.7,
+     "aviso_s_mediana_s": 25.6,
      "alerta_antes_de_p": 36,
-     "alerta_antes_de_s": 101,
+     "alerta_antes_de_s": 102,
      "prob_aviso_s_media": 0.99
     },
     "sgc_telemetria_directo": {
-     "alertados": 102,
-     "aviso_p_mediana_s": 8.1,
-     "aviso_s_mediana_s": 38.3,
+     "alertados": 103,
+     "aviso_p_mediana_s": 7.6,
+     "aviso_s_mediana_s": 37.9,
      "alerta_antes_de_p": 91,
-     "alerta_antes_de_s": 102,
+     "alerta_antes_de_s": 103,
      "prob_aviso_s_media": 1.0
     },
     "sgc_completa_publico": {
-     "alertados": 102,
-     "aviso_p_mediana_s": -0.1,
+     "alertados": 103,
+     "aviso_p_mediana_s": -0.2,
      "aviso_s_mediana_s": 30.2,
-     "alerta_antes_de_p": 49,
-     "alerta_antes_de_s": 101,
+     "alerta_antes_de_p": 44,
+     "alerta_antes_de_s": 102,
      "prob_aviso_s_media": 0.99
     },
     "sgc_completa_directo": {
-     "alertados": 102,
-     "aviso_p_mediana_s": 10.4,
-     "aviso_s_mediana_s": 40.6,
+     "alertados": 103,
+     "aviso_p_mediana_s": 10.3,
+     "aviso_s_mediana_s": 40.5,
      "alerta_antes_de_p": 98,
+     "alerta_antes_de_s": 103,
+     "prob_aviso_s_media": 1.0
+    },
+    "sgc_sismometros_publico": {
+     "alertados": 103,
+     "aviso_p_mediana_s": -0.6,
+     "aviso_s_mediana_s": 29.9,
+     "alerta_antes_de_p": 45,
      "alerta_antes_de_s": 102,
+     "prob_aviso_s_media": 0.99
+    },
+    "sgc_sismometros_directo": {
+     "alertados": 103,
+     "aviso_p_mediana_s": 9.9,
+     "aviso_s_mediana_s": 40.2,
+     "alerta_antes_de_p": 97,
+     "alerta_antes_de_s": 103,
      "prob_aviso_s_media": 1.0
     }
    }
   },
   "todos": {
-   "sismos": 929,
+   "sismos": 960,
    "escenarios": {
     "actual_publico": {
-     "alertados": 914,
-     "aviso_p_mediana_s": -36.4,
-     "aviso_s_mediana_s": -7.4,
+     "alertados": 934,
+     "aviso_p_mediana_s": -37.0,
+     "aviso_s_mediana_s": -7.9,
      "alerta_antes_de_p": 27,
-     "alerta_antes_de_s": 294,
-     "prob_aviso_s_media": 0.26
+     "alerta_antes_de_s": 296,
+     "prob_aviso_s_media": 0.25
     },
     "actual_directo": {
-     "alertados": 914,
-     "aviso_p_mediana_s": -22.0,
-     "aviso_s_mediana_s": 7.0,
+     "alertados": 934,
+     "aviso_p_mediana_s": -22.4,
+     "aviso_s_mediana_s": 6.7,
      "alerta_antes_de_p": 30,
-     "alerta_antes_de_s": 663,
-     "prob_aviso_s_media": 0.59
+     "alerta_antes_de_s": 666,
+     "prob_aviso_s_media": 0.54
     },
     "sgc_telemetria_publico": {
-     "alertados": 929,
-     "aviso_p_mediana_s": -4.1,
-     "aviso_s_mediana_s": 26.7,
-     "alerta_antes_de_p": 394,
-     "alerta_antes_de_s": 897,
-     "prob_aviso_s_media": 0.97
+     "alertados": 960,
+     "aviso_p_mediana_s": -4.5,
+     "aviso_s_mediana_s": 26.3,
+     "alerta_antes_de_p": 403,
+     "alerta_antes_de_s": 924,
+     "prob_aviso_s_media": 0.96
     },
     "sgc_telemetria_directo": {
-     "alertados": 929,
-     "aviso_p_mediana_s": 8.4,
-     "aviso_s_mediana_s": 39.2,
-     "alerta_antes_de_p": 839,
-     "alerta_antes_de_s": 928,
+     "alertados": 960,
+     "aviso_p_mediana_s": 8.1,
+     "aviso_s_mediana_s": 38.8,
+     "alerta_antes_de_p": 864,
+     "alerta_antes_de_s": 959,
      "prob_aviso_s_media": 1.0
     },
     "sgc_completa_publico": {
-     "alertados": 929,
-     "aviso_p_mediana_s": 0.3,
-     "aviso_s_mediana_s": 31.0,
-     "alerta_antes_de_p": 527,
-     "alerta_antes_de_s": 905,
-     "prob_aviso_s_media": 0.98
+     "alertados": 960,
+     "aviso_p_mediana_s": 0.1,
+     "aviso_s_mediana_s": 30.8,
+     "alerta_antes_de_p": 487,
+     "alerta_antes_de_s": 932,
+     "prob_aviso_s_media": 0.97
     },
     "sgc_completa_directo": {
-     "alertados": 929,
-     "aviso_p_mediana_s": 10.6,
-     "aviso_s_mediana_s": 41.3,
-     "alerta_antes_de_p": 889,
-     "alerta_antes_de_s": 929,
+     "alertados": 960,
+     "aviso_p_mediana_s": 10.5,
+     "aviso_s_mediana_s": 41.2,
+     "alerta_antes_de_p": 916,
+     "alerta_antes_de_s": 960,
+     "prob_aviso_s_media": 1.0
+    },
+    "sgc_sismometros_publico": {
+     "alertados": 960,
+     "aviso_p_mediana_s": 0.1,
+     "aviso_s_mediana_s": 30.8,
+     "alerta_antes_de_p": 488,
+     "alerta_antes_de_s": 931,
+     "prob_aviso_s_media": 0.97
+    },
+    "sgc_sismometros_directo": {
+     "alertados": 960,
+     "aviso_p_mediana_s": 10.4,
+     "aviso_s_mediana_s": 41.2,
+     "alerta_antes_de_p": 915,
+     "alerta_antes_de_s": 960,
      "prob_aviso_s_media": 1.0
     }
    }
