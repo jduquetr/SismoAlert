@@ -4,7 +4,7 @@ Con unos segundos de señal tras el disparo (VENTANA_S, en las tres componentes)
 aleatorio entrenado con los repasos (tools/clasificador_disparos.py) da la probabilidad de que
 el disparo sea de un sismo. El detector la guarda en las amplitudes del disparo ("p_sismo");
 con config.CLASIFICADOR_MODO = "filtro" el asociador no usa los disparos que ya se sabe que
-son ruido (p_sismo < CLASIFICADOR_UMBRAL). Con "sombra" solo se registra.
+son ruido (p_sismo < umbral del modelo). Con "sombra" solo se registra.
 
 Si falta el modelo (config.CLASIFICADOR_MODELO) o scikit-learn, queda apagado: probabilidad()
 devuelve None y todo sigue como antes.
@@ -172,9 +172,17 @@ def probabilidad(z, horizontales, onset, sens, acc, ratio):
     return evaluar(z, horizontales, onset, sens, acc, ratio)
 
 
+def umbral():
+    """Umbral del modelo cargado: el de su ficha (cada modelo se compara y se promueve con
+    el suyo) o, si no trae, config.CLASIFICADOR_UMBRAL."""
+    m = _cargar()
+    u = ((m or {}).get("ficha") or {}).get("umbral")
+    return float(u) if u is not None else config.CLASIFICADOR_UMBRAL
+
+
 def es_ruido(pick):
     """¿El clasificador ya dijo que este disparo es ruido? (solo en modo "filtro")."""
     if config.CLASIFICADOR_MODO != "filtro":
         return False
     p = (pick.get("amps") or {}).get("p_sismo")
-    return p is not None and p < config.CLASIFICADOR_UMBRAL
+    return p is not None and p < umbral()

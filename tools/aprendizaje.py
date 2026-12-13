@@ -60,6 +60,8 @@ from evaluacion import catalogo  # noqa: E402
 RES_MAX_S = 3.0          # como en tools/clasificador_disparos.py
 ESPERA_CRUCE_S = 24 * 3600
 UMBRALES = (0.3, 0.4, 0.5, 0.6, 0.7)
+UMBRAL_MIN, UMBRAL_MAX = 0.2, 0.8  # el candidato puede llevar su propio umbral, dentro de esto
+MEJORA_MIN = 0.01                  # sismos conservados de más, con el mismo ruido, para promover
 RAIZ = os.path.join(os.path.dirname(__file__), "..")
 RED = os.path.join(RAIZ, "red.json")
 MODELO_ACTUAL = config.CLASIFICADOR_MODELO
@@ -645,6 +647,25 @@ def entrenar(args):
 
 
 # ---------------------------------------------------------------- comparar / promover
+def _umbral_de(m):
+    u = (m.get("ficha") or {}).get("umbral")
+    return float(u) if u is not None else config.CLASIFICADOR_UMBRAL
+
+
+def _igualar(pa, pc, y, ua):
+    """Compara dos modelos con el MISMO ruido descartado, no con el mismo umbral: el actual
+    con su umbral ua; el candidato con el umbral más bajo que descarta al menos ese ruido.
+    Devuelve (sa, ra, uc, sc, rc) = sismos conservados y ruido descartado de cada uno."""
+    pa, pc, y = np.asarray(pa, float), np.asarray(pc, float), np.asarray(y, int)
+    sa, ra = float(np.mean(pa[y == 1] >= ua)), float(np.mean(pa[y == 0] < ua))
+    uc = UMBRAL_MAX
+    for u in np.round(np.arange(UMBRAL_MIN, UMBRAL_MAX + 1e-9, 0.01), 2):
+        if np.mean(pc[y == 0] < u) >= ra:
+            uc = float(u)
+            break
+    return sa, ra, uc, float(np.mean(pc[y == 1] >= uc)), float(np.mean(pc[y == 0] < uc))
+
+
 def _grupos_entrenamiento(m, ruta_npz):
     f = m.get("ficha") or {}
     if f.get("grupos"):
@@ -678,36 +699,42 @@ def comparar(args):
           f"(el candidato, por validación cruzada o porque tampoco los vio)")
     _tabla(pa[ok], yf[ok], f"Actual ({_version(act)})")
     _tabla(pc[ok], yf[ok], f"Candidato ({_version(cand)})")
-    u = config.CLASIFICADOR_UMBRAL
-    sa, ra = np.mean(pa[ok][yf[ok] == 1] >= u), np.mean(pa[ok][yf[ok] == 0] < u)
-    sc, rc = np.mean(pc[ok][yf[ok] == 1] >= u), np.mean(pc[ok][yf[ok] == 0] < u)
-    mejor = sc >= sa - 0.01 and rc >= ra - 0.01 and (sc + rc) > (sa + ra)
-    print(f"\nCon umbral {u}: actual {sa:.1%} / {ra:.1%}, candidato {sc:.1%} / {rc:.1%} "
+    ua = _umbral_de(act)
+    sa, ra, uc, sc, rc = _igualar(pa[ok], pc[ok], yf[ok], ua)
+    mejor = sc >= sa + MEJORA_MIN and rc >= ra
+    print(f"\nCon el mismo ruido descartado: actual (umbral {ua:.2f}) {sa:.1%} / {ra:.1%}, "
+          f"candidato (umbral {uc:.2f}) {sc:.1%} / {rc:.1%} "
           f"(sismos conservados / ruido descartado) -> {'MEJOR' if mejor else 'no es mejor'}")
-    return mejor
+    return mejor, uc
 
 
 def promover(args):
-    if not args.forzar and not comparar(args):
+    import joblib
+    mejor, uc = comparar(args) if not args.forzar else (True, None)
+    if not mejor:
         sys.exit("No se promueve: el candidato no es mejor (use --forzar para hacerlo igual)")
     cand = _cargar_modelo(args.candidato)
+    if uc is not None:
+        cand.setdefault("ficha", {})["umbral"] = uc
     carpeta = os.path.join(os.path.dirname(args.actual), "modelos")
     os.makedirs(carpeta, exist_ok=True)
     if os.path.exists(args.actual):
         act = _cargar_modelo(args.actual)
         shutil.copy2(args.actual, os.path.join(carpeta, _version(act) + ".joblib"))
-    shutil.copy2(args.candidato, args.actual)
+    tmp = args.actual + ".tmp"
+    joblib.dump(cand, tmp)
+    os.replace(tmp, args.actual)  # el servicio lo nota y lo carga
     f = dict(cand.get("ficha") or {})
     f.pop("grupos", None)
     f["promovido"] = dt.datetime.now(dt.timezone.utc).isoformat(timespec="seconds")
     with open(os.path.join(carpeta, "registro.jsonl"), "a", encoding="utf-8") as r:
         r.write(json.dumps(f, ensure_ascii=False) + "\n")
-    print(f"{f.get('version')} -> {args.actual}. Reinicie el servicio para que lo cargue.")
+    print(f"{f.get('version')} (umbral {f.get('umbral')}) -> {args.actual}. El servicio lo carga solo.")
 
 
 # ---------------------------------------------------------------- ciclo
 PESO_VIVO = 3          # cada disparo en vivo pesa como tres del repaso: es el ruido de verdad
-PRUEBA_FRACCION = 0.3  # los disparos en vivo más recientes se guardan para comparar
+PRUEBA_FRACCION = 0.3  # de cada clase, los disparos en vivo más recientes se guardan para comparar
 MIN_PRUEBA = (5, 100)  # mínimo de disparos de sismo y de ruido para decidir
 
 
@@ -722,10 +749,22 @@ def ciclo(args):
     if vivo_todos(a) is None:
         reg["resultado"] = "sin ejemplos en vivo"
         return _anotar_ciclo(args, reg)
-    v = np.load(a.salida, allow_pickle=True)
-    orden = np.argsort(v["hora"])
-    corte = int(len(orden) * (1 - PRUEBA_FRACCION))
-    ent, pru = orden[:corte], orden[corte:]
+    v = dict(np.load(a.salida, allow_pickle=True))
+    if args.historia and os.path.exists(args.historia):
+        # los disparos en vivo de antes del registro de medidas (paso "historia"): mismo trato
+        h = np.load(args.historia, allow_pickle=True)
+        nuevos = v["hora"] > h["hora"].max()
+        v = {k: np.concatenate([h[k], v[k][nuevos]]) for k in ("X", "y", "hora")}
+        reg["historia"] = int(len(h["y"]))
+    # prueba: el 30 % más reciente de CADA clase (los sismos llegan a rachas; si se corta por
+    # fecha sin más, una semana tranquila deja la prueba sin sismos)
+    ent, pru = [], []
+    for c in (0, 1):
+        i = np.flatnonzero(v["y"] == c)
+        i = i[np.argsort(v["hora"][i])]
+        corte = int(len(i) * (1 - PRUEBA_FRACCION))
+        ent.append(i[:corte]); pru.append(i[corte:])
+    ent, pru = np.concatenate(ent), np.concatenate(pru)
     yp = v["y"][pru]
     reg.update(vivo_sismo=int((v["y"] == 1).sum()), vivo_ruido=int((v["y"] == 0).sum()),
                prueba_sismo=int((yp == 1).sum()), prueba_ruido=int((yp == 0).sum()))
@@ -739,24 +778,24 @@ def ciclo(args):
     act = _cargar_modelo(args.actual)
     pa = act["modelo"].predict_proba(v["X"][pru])[:, 1]
     pc = modelo.predict_proba(v["X"][pru])[:, 1]
-    u = config.CLASIFICADOR_UMBRAL
-
-    def med(p):
-        return (float(np.mean(p[yp == 1] >= u)) if (yp == 1).any() else float("nan"),
-                float(np.mean(p[yp == 0] < u)) if (yp == 0).any() else float("nan"))
-    (sa, ra), (sc, rc) = med(pa), med(pc)
+    ua = _umbral_de(act)
+    suficientes = (yp == 1).sum() >= MIN_PRUEBA[0] and (yp == 0).sum() >= MIN_PRUEBA[1]
+    if (yp == 1).any() and (yp == 0).any():
+        sa, ra, uc, sc, rc = _igualar(pa, pc, yp, ua)
+    else:
+        sa = ra = sc = rc = float("nan"); uc = ua
     _tabla(pa, yp, f"Actual ({_version(act)}) en los {len(pru)} disparos en vivo más recientes")
     _tabla(pc, yp, "Candidato en los mismos disparos (no los vio al entrenar)")
     version = "clf-" + ahora.strftime("%Y%m%d-%H%M")
     reg.update(version_actual=_version(act), candidato=version,
-               actual={"sismos_conservados": round(sa, 4), "ruido_descartado": round(ra, 4)},
-               nuevo={"sismos_conservados": round(sc, 4), "ruido_descartado": round(rc, 4)})
-    suficientes = (yp == 1).sum() >= MIN_PRUEBA[0] and (yp == 0).sum() >= MIN_PRUEBA[1]
-    mejor = suficientes and sc >= sa - 0.01 and rc >= ra - 0.01 and (sc + rc) > (sa + ra) + 0.01
+               actual={"umbral": ua, "sismos_conservados": round(sa, 4), "ruido_descartado": round(ra, 4)},
+               nuevo={"umbral": uc, "sismos_conservados": round(sc, 4), "ruido_descartado": round(rc, 4)})
+    mejor = bool(suficientes and sc >= sa + MEJORA_MIN and rc >= ra)
     reg["resultado"] = ("promovido" if mejor and not args.solo_comparar else
                         "mejor (no se promueve: --solo-comparar)" if mejor else
                         "faltan datos para decidir" if not suficientes else "no es mejor")
-    print(f"\nCon umbral {u}: actual {sa:.1%} / {ra:.1%}, candidato {sc:.1%} / {rc:.1%} "
+    print(f"\nCon el mismo ruido descartado: actual (umbral {ua:.2f}) {sa:.1%} / {ra:.1%}, "
+          f"candidato (umbral {uc:.2f}) {sc:.1%} / {rc:.1%} "
           f"(sismos conservados / ruido descartado) -> {reg['resultado']}")
     if mejor and not args.solo_comparar:
         # el candidato definitivo se entrena con todo lo que hay, también los de prueba
@@ -767,7 +806,7 @@ def ciclo(args):
         final.fit(Xt, yt, randomforestclassifier__sample_weight=wt)
         final[-1].n_jobs = 1
         ficha = {"version": version, "fecha": reg["fecha"], "n": int(len(yt)), "sismo": int(yt.sum()),
-                 "vivo": int(len(v["y"])), "peso_vivo": PESO_VIVO, "umbral": u,
+                 "vivo": int(len(v["y"])), "peso_vivo": PESO_VIVO, "umbral": uc,
                  "comparacion": {k: reg[k] for k in ("actual", "nuevo", "prueba_sismo", "prueba_ruido")}}
         cand = os.path.join(args.trabajo, version + ".joblib")
         joblib.dump({"modelo": final, "nombres": NOMBRES, "ventana_s": VENTANA_S, "ficha": ficha}, cand)
@@ -838,6 +877,8 @@ def main():
     a.add_argument("--base", nargs="+", required=True, help="ejemplos del repaso (.npz)")
     a.add_argument("--actual", default=MODELO_ACTUAL)
     a.add_argument("--trabajo", default=os.path.join(RAIZ, "datos", "aprendizaje"))
+    a.add_argument("--historia", default=os.path.join(RAIZ, "datos", "aprendizaje", "historia.npz"),
+                   help="disparos en vivo de antes del registro de medidas (paso historia)")
     a.add_argument("--solo-comparar", action="store_true", help="no promover aunque sea mejor")
     args = ap.parse_args()
     {"historia": historia, "ciclo": ciclo, "sombra": sombra, "pequenos": pequenos, "vivo": vivo, "entrenar": entrenar,
