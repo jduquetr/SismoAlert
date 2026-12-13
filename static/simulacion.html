@@ -1232,7 +1232,7 @@ function informe() {
   }
   informeFilas = { cols, filas, ev: e };
   $("#informe-sub").textContent = `M${num(e.m)} · ${e.lugar} · ${fmtFecha(e.t)} · prof. ${Math.round(e.z)} km · sitio: ${nom}` +
-    (ds ? "" : conSistema.has(e.id) ? " · cargando las pasadas del sistema…" : " · sin pasadas del sistema (solo sismos M≥4): solo con el catálogo");
+    (ds ? "" : conSistema.has(e.id) ? (ds === undefined ? " · cargando las pasadas del sistema…" : " · no se pudieron cargar las pasadas del sistema: solo con el catálogo") : " · sin pasadas del sistema (solo sismos M≥4): solo con el catálogo");
   $("#n-pasadas-inf").textContent = ds ? ds.sorteos : 30;
   $("#informe").innerHTML = `<tr><th></th>${cols.map((c) => `<th>${nomCol(c)}</th>`).join("")}</tr>` +
     filas.map((f) => f.length === 1 ? `<tr><th class="etapa" colspan="${cols.length + 1}">${esc(f[0])}</th></tr>`
