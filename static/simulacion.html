@@ -101,6 +101,16 @@
   th { font-weight: 600; color: var(--muted); font-size: 12px; }
   tr.sel td { font-weight: 700; }
   .table-wrap { overflow-x: auto; }
+  .informe th.etapa { text-align: left; background: var(--line); font-weight: 600; }
+  .informe td:first-child { text-align: left; }
+  .informe-botones { margin-top: 8px; gap: 8px; }
+  @media print {
+    body * { visibility: hidden; }
+    #informe-titulo, #informe-titulo *, .informe, .informe * { visibility: visible; }
+    #informe-titulo { position: absolute; top: 0; left: 0; }
+    .informe { position: absolute; top: 40px; left: 0; width: 100%; border: 0; }
+    .informe-botones, .informe details { display: none; }
+  }
   .pos { color: var(--ok); } .neg { color: var(--alta); }
   .rango { white-space: nowrap; } .rango .q { color: var(--muted); font-size: 13px; }
   .barra { display: inline-block; width: 46px; height: 6px; border-radius: 3px; background: var(--line); vertical-align: middle; margin-right: 6px; overflow: hidden; }
@@ -244,6 +254,7 @@
         <button data-v="actual">Actual (11)</button>
         <button data-v="tel">SGC en tiempo real (<span id="n-tel"></span>)</button>
         <button data-v="completa">SGC completa (<span id="n-comp"></span>)</button>
+        <button data-v="sism" title="La red completa del SGC sin las estaciones que solo tienen acelerógrafo">SGC sin acelerógrafos (<span id="n-sism"></span>)</button>
       </div>
       <span class="k">Retraso de los datos</span>
       <div class="seg" id="retraso">
@@ -346,11 +357,30 @@
     <span>La forma de onda es ilustrativa: su tamaño sale de la intensidad prevista, no de un registro.</span>
   </div>
 
-  <h2>Las 6 combinaciones para este sismo en <span class="nom-sitio"></span></h2>
+  <h2>Las 8 combinaciones para este sismo en <span class="nom-sitio"></span></h2>
   <div class="card table-wrap">
     <table id="comparar"></table>
     <div class="muted" style="margin-top:6px">Aviso = llegada de la onda al sitio − hora de la alerta. Negativo: la alerta sale después de la onda.
       Alerta y aviso antes de la P: medianas de <span class="n-sorteos"></span> sorteos. Las estaciones que confirman son las del escenario típico.</div>
+  </div>
+
+  <h2 id="informe-titulo">Informe de funcionamiento de este sismo</h2>
+  <div class="card table-wrap informe">
+    <div class="muted" id="informe-sub"></div>
+    <table id="informe"></table>
+    <div class="row informe-botones">
+      <button id="informe-csv">⬇ Descargar informe (CSV)</button>
+      <button id="informe-imprimir">🖨 Imprimir</button>
+    </div>
+    <details class="bloque"><summary>Cómo se arma este informe</summary>
+    <div class="muted" style="margin-top:6px">Cada columna es una condición: la red completa del SGC o la misma red sin las estaciones que solo tienen acelerógrafo,
+      con el retraso de los datos de hoy o con conexión directa. Las filas siguen el proceso de SismoAlert de principio a fin.
+      <b>Con el catálogo</b>: el sistema conoce desde el primer instante el epicentro y la magnitud revisados; son <span class="n-sorteos"></span> sorteos.
+      <b>Como las vería el sistema</b>: <span id="n-pasadas-inf"></span> pasadas con el ubicador y la magnitud reales de SismoAlert, el clasificador sismo/ruido
+      (cada disparo de sismo pasa con probabilidad <span id="inf-conserva"></span>) y el filtro de coherencia (no declara el sismo mientras, en el epicentro que estima,
+      se quede callada más de la mitad de las estaciones que debieron registrarlo). Las medianas de ubicación y magnitud son de las pasadas en que el sistema declaró el sismo.
+      Ciudades: las 29 principales; “con aviso” cuenta las que sacuden y reciben la alerta antes de la onda S en al menos la mitad de las repeticiones.</div>
+    </details>
   </div>
 
   <h2>Estaciones en el orden en que llega su señal</h2>
@@ -503,7 +533,11 @@ const nombreCal = (c) => c === M.intensidad.medellin ? "HEL" : c.codigo;
 
 // -------------------------------------------------------------- el modelo (modelo/simular.py)
 // Sin sorteo: dispara la estación cuya probabilidad llega al 50 %, con el retardo medio.
-const enRed = (e, red) => red === "actual" ? e.act : !e.otra_red && (red === "completa" || e.tel);
+const enRed = (e, red) => red === "actual" ? e.act
+  : !e.otra_red && (red === "completa" || (red === "sism" ? e.sis : e.tel));
+const REDES = [["actual", "Actual"], ["tel", "SGC en tiempo real"], ["completa", "SGC completa"], ["sism", "SGC sin acelerógrafos"]];
+// Disparos de sismo que conserva el clasificador sismo/ruido (modelo/simular.py)
+const CONSERVA = (M.supuestos && M.supuestos.clasificador_conserva) || 1;
 const latencia = (e, ret) => ret === "directo" ? SUP.latencia_directa_s : e.lat_s;
 
 // Lo que pasa en las estaciones no depende del sitio: se calcula una vez por sismo y escenario
@@ -513,8 +547,8 @@ function estaciones(ev, red, ret) {
     const d = distKm([ev.lat, ev.lon], [e.lat, e.lon]), r = Math.hypot(d, ev.z);
     const tP = pTime(d, ev.z), tS = sTime(d, ev.z);
     const mmi = mmiAww12(ev.m, Math.max(r, 1));
-    const prob = e.sis ? 1 / (1 + Math.exp(-(det.a + det.b_mag * ev.m + det.c_log10_r * Math.log10(Math.max(r, 1)))))
-                       : (mmi >= SUP.mmi_acelerografo ? 1 : 0);
+    const prob = CONSERVA * (e.sis ? 1 / (1 + Math.exp(-(det.a + det.b_mag * ev.m + det.c_log10_r * Math.log10(Math.max(r, 1)))))
+                                   : (mmi >= SUP.mmi_acelerografo ? 1 : 0));
     const dispara = prob >= 0.5;
     const tDisp = tP + CAL.retardo_disparo_s;
     return { ...e, d, r, tP, tS, mmi, prob, dispara, tDisp, tServ: dispara ? tDisp + latencia(e, ret) : Infinity };
@@ -577,8 +611,8 @@ function sorteos(ev, red, ret) {
     let a = Infinity, b = Infinity, c = Infinity;   // las tres primeras en llegar
     for (let i = 0; i < n; i++) {
       const s = sts[i];
-      const p = s.sis ? 1 / (1 + Math.exp(-(det.a + det.b_mag * m + det.c_log10_r * lr[i])))
-                      : (mmiAww12(m, Math.max(s.r, 1)) >= SUP.mmi_acelerografo ? 1 : 0);
+      const p = CONSERVA * (s.sis ? 1 / (1 + Math.exp(-(det.a + det.b_mag * m + det.c_log10_r * lr[i])))
+                                  : (mmiAww12(m, Math.max(s.r, 1)) >= SUP.mmi_acelerografo ? 1 : 0));
       const x = rnd() < p ? s.tP + CAL.retardo_disparo_s + CAL.sigma_disparo_s * normal(rnd) + latenciaSorteo(s, ret, rnd) : Infinity;
       t[i] = x;
       if (x < a) { c = b; b = a; a = x; } else if (x < b) { c = b; b = x; } else if (x < c) c = x;
@@ -648,8 +682,8 @@ function alertaPasada(pas, sitio, locales, med, hasta = Infinity) {
   return Infinity;
 }
 // Horas de alerta en cada sorteo (catálogo) o pasada (sistema)
-function alertasSitio(ev, red, ret, sitio, hasta) {
-  const ds = pasadasDe(ev);
+function alertasSitio(ev, red, ret, sitio, hasta, vista = op.vista) {
+  const ds = vista === "sistema" ? datosSistema.get(ev.id) : null;
   if (ds) {
     const loc = localesDe(sitio, red), med = calDe(sitio);
     return Float64Array.from(ds.esc[`${red}|${ret}`], (p) => alertaPasada(p, sitio, loc, med, hasta));
@@ -658,10 +692,10 @@ function alertasSitio(ev, red, ret, sitio, hasta) {
   return alertaCatalogo(ev, sitio) ? alertasMC(mc, sitio) : new Float64Array(mc.lista.length).fill(Infinity);
 }
 // Resultado en un sitio: rango de aviso, probabilidad de aviso a tiempo (si sacude) o de alerta falsa
-function resultado(ev, red, ret, sitio) {
+function resultado(ev, red, ret, sitio, vista = op.vista) {
   const d = distKm([ev.lat, ev.lon], [sitio.lat, sitio.lon]), r = Math.max(Math.hypot(d, ev.z), 1);
   const tP = pTime(d, ev.z), tS = sTime(d, ev.z), mmiReal = mmiSitio(ev, sitio, r);
-  const alertas = alertasSitio(ev, red, ret, sitio);
+  const alertas = alertasSitio(ev, red, ret, sitio, Infinity, vista);
   const N = alertas.length, orden = Float64Array.from(alertas).sort();
   const avisoS = orden.map((a) => tS - a).sort(), avisoP = orden.map((a) => tP - a).sort();
   let aTiempo = 0, conAlerta = 0;
@@ -700,7 +734,7 @@ const ENLACE = (() => {
     if (isFinite(la) && isFinite(lo)) op.sitio = { nombre: nom ? decodeURIComponent(nom) : "Sitio compartido", lat: la, lon: lo };
   }
   const [r, rt, v] = (opc || "").split(".");
-  if (["actual", "tel", "completa"].includes(r)) op.red = r;
+  if (["actual", "tel", "completa", "sism"].includes(r)) op.red = r;
   if (["publico", "directo"].includes(rt)) op.ret = rt;
   if (["catalogo", "sistema"].includes(v)) op.vista = v;
   return { id };
@@ -1093,7 +1127,7 @@ function ficha() {
 
 function comparar() {
   const filas = [];
-  for (const [red, nombre] of [["actual", "Actual"], ["tel", "SGC en tiempo real"], ["completa", "SGC completa"]]) {
+  for (const [red, nombre] of REDES) {
     for (const [ret, rn] of [["publico", "el de hoy"], ["directo", "directo"]]) {
       const r = simular(sim.ev, red, ret, op.sitio), mc = resultado(sim.ev, red, ret, op.sitio);
       const a = isFinite(r.alerta);
@@ -1104,6 +1138,120 @@ function comparar() {
     }
   }
   $("#comparar").innerHTML = `<tr><th>Red</th><th>Retraso</th><th>Alerta (desde el origen)</th><th>Aviso antes de la P</th><th>Aviso antes de la S<br>P10 · mediana · P90</th><th>Aviso a tiempo</th><th>Confirman</th></tr>${filas.join("")}`;
+}
+
+// ------------------------------------------------- informe de funcionamiento (un sismo)
+// Condiciones: red completa y red sin acelerógrafos, con el retraso de hoy y directo
+const COND_INFORME = [["completa", "publico"], ["completa", "directo"], ["sism", "publico"], ["sism", "directo"]];
+const mediana = (xs) => { const v = xs.filter(isFinite).sort((a, b) => a - b); return v.length ? cuantil(v, 0.5) : NaN; };
+let informeFilas = [];
+
+function datosInforme(ev, red, ret, ds) {
+  const base = estaciones(ev, red, ret), sts = base.sts;
+  const r = { red, ret };
+  r.n = sts.length; r.nSis = sts.filter((s) => s.sis).length; r.nAcel = r.n - r.nSis;
+  r.n100 = sts.filter((s) => s.d <= 100).length;
+  r.disparan = base.llegan.length;
+  const primera = sts.filter((s) => s.dispara).sort((a, b) => a.tDisp - b.tDisp)[0];
+  r.primera = primera ? `${primera.c} (${Math.round(primera.d)} km)` : "—";
+  r.tDisp = primera ? primera.tDisp : NaN;
+  r.tLlega = base.llegan.length ? base.llegan[0].tServ : NaN;
+  // Sitio elegido y ciudades, con el catálogo y como las vería el sistema
+  const vistas = ds ? ["catalogo", "sistema"] : ["catalogo"];
+  for (const v of vistas) {
+    const mc = resultado(ev, red, ret, op.sitio, v);
+    const cs = CIUDADES.map((c) => resultado(ev, red, ret, c, v));
+    r[v] = { mc, sacuden: cs.filter((c) => c.sacude).length,
+             conAviso: cs.filter((c) => c.sacude && c.probAviso >= 0.5).length,
+             sinAviso: cs.filter((c) => c.sacude && c.probAviso < 0.5).length,
+             falsas: cs.filter((c) => !c.sacude && c.probAlerta >= 0.5).length };
+  }
+  if (ds) {
+    const ps = ds.esc[`${red}|${ret}`] || [];
+    const decl = ps.filter((p) => p.u && p.u.length);
+    r.pasadas = ps.length;
+    r.sinDeclarar = ps.length ? 1 - decl.length / ps.length : NaN;
+    r.clasif = ps.length ? ps.reduce((a, p) => a + (p.cl || 0), 0) / ps.length : NaN;
+    r.cohEspero = decl.length ? decl.filter((p) => p.co > 0).length / decl.length : NaN;
+    r.cohMedia = decl.length ? decl.reduce((a, p) => a + (p.co || 0), 0) / decl.length : NaN;
+    r.tDecl = mediana(decl.map((p) => p.u[0][0]));
+    r.kDecl = mediana(decl.map((p) => p.u[0][6]));
+    const errEn = (p, dt) => { const u = vigente(p, p.u[0][0] + dt); return distKm([u[1], u[2]], [ev.lat, ev.lon]); };
+    const magEn = (p, dt) => vigente(p, p.u[0][0] + dt)[4];
+    r.err0 = mediana(decl.map((p) => errEn(p, 0))); r.err10 = mediana(decl.map((p) => errEn(p, 10)));
+    r.mag0 = mediana(decl.map((p) => magEn(p, 0))); r.mag20 = mediana(decl.map((p) => magEn(p, 20)));
+  }
+  return r;
+}
+
+function informe() {
+  const e = sim.ev, ds = datosSistema.get(e.id);
+  if (ds === undefined && conSistema.has(e.id)) {   // aún no cargado: se carga y se vuelve a pintar
+    cargarSistema(e.id).then(() => { if (sim && sim.ev === e) informe(); });
+  }
+  const cols = COND_INFORME.map(([red, ret]) => datosInforme(e, red, ret, ds || null));
+  const nomCol = (c) => `${REDES.find(([k]) => k === c.red)[1]}<br><span class="muted">${c.ret === "publico" ? "retraso de hoy" : "conexión directa"}</span>`;
+  const s = (x) => isFinite(x) ? `${sgn(x)} s` : "—";
+  const km = (x) => isFinite(x) ? `${Math.round(x)} km` : "—";
+  const pct = (x) => isFinite(x) ? `${Math.round(x * 100)} %` : "—";
+  const n1 = (x) => isFinite(x) ? num(x) : "—";
+  const avisoMc = (mc) => mc.sacude ? `${fmtRango(mc)}` : `<span class="muted">no sacude</span>`;
+  const atiempo = (mc) => mc.sacude ? `${Math.round(mc.probAviso * 100)} % a tiempo` : `alerta falsa en ${Math.round(mc.probAlerta * 100)} %`;
+  const nom = op.sitio.nombre;
+  // [etapa] o [fila, (columna) => html, (columna) => texto para el CSV]
+  const filas = [
+    ["Red"],
+    ["Estaciones (sismómetros + acelerógrafos)", (c) => `${c.n} (${c.nSis} + ${c.nAcel})`],
+    ["Estaciones a 100 km o menos del epicentro", (c) => `${c.n100}`],
+    ["Detección (escenario típico, con el catálogo)"],
+    ["Estaciones que disparan", (c) => `${c.disparan}`],
+    ["Primera en disparar", (c) => c.primera],
+    ["Hora de ese disparo (desde el origen)", (c) => s(c.tDisp)],
+    ["Su señal llega a SismoAlert", (c) => s(c.tLlega)],
+  ];
+  if (ds) filas.push(
+    ["Filtros y declaración (pasadas del sistema)"],
+    ["Disparos de sismo que descarta el clasificador (media por pasada)", (c) => n1(c.clasif)],
+    ["Pasadas en que la coherencia hizo esperar más estaciones", (c) => `${pct(c.cohEspero)}${c.cohEspero > 0 ? ` <span class="muted">(${n1(c.cohMedia)} en promedio)</span>` : ""}`],
+    ["Pasadas en que el sistema no declara el sismo", (c) => pct(c.sinDeclarar)],
+    ["Declara el sismo (mediana, desde el origen)", (c) => `${s(c.tDecl)} <span class="muted">con ${isFinite(c.kDecl) ? Math.round(c.kDecl) : "—"} estaciones</span>`],
+    ["Error del epicentro al declarar · 10 s después", (c) => `${km(c.err0)} · ${km(c.err10)}`],
+    [`Magnitud al declarar · 20 s después (catálogo M${num(e.m)})`, (c) => `${n1(c.mag0)} · ${n1(c.mag20)}`],
+  );
+  for (const [v, nv] of ds ? [["catalogo", "con el catálogo"], ["sistema", "como las vería el sistema"]] : [["catalogo", "con el catálogo"]]) {
+    filas.push(
+      [`Aviso en ${nom}, ${nv}`],
+      ["Alerta (mediana, desde el origen)", (c) => isFinite(c[v].mc.alerta50) ? s(c[v].mc.alerta50) : "sin alerta"],
+      ["Aviso antes de la onda S (P10 · mediana · P90)", (c) => avisoMc(c[v].mc)],
+      ["Resultado", (c) => atiempo(c[v].mc)],
+      [`Ciudades principales, ${nv}`],
+      ["Sacuden (MMI ≥ " + num(UMBRAL, 0) + ")", (c) => `${c[v].sacuden}`],
+      ["… con aviso a tiempo · sin aviso", (c) => `${c[v].conAviso} · ${c[v].sinAviso}`],
+      ["Alertas donde no se siente", (c) => `${c[v].falsas}`],
+    );
+  }
+  informeFilas = { cols, filas, ev: e };
+  $("#informe-sub").textContent = `M${num(e.m)} · ${e.lugar} · ${fmtFecha(e.t)} · prof. ${Math.round(e.z)} km · sitio: ${nom}` +
+    (ds ? "" : conSistema.has(e.id) ? " · cargando las pasadas del sistema…" : " · sin pasadas del sistema (solo sismos M≥4): solo con el catálogo");
+  $("#n-pasadas-inf").textContent = ds ? ds.sorteos : 30;
+  $("#informe").innerHTML = `<tr><th></th>${cols.map((c) => `<th>${nomCol(c)}</th>`).join("")}</tr>` +
+    filas.map((f) => f.length === 1 ? `<tr><th class="etapa" colspan="${cols.length + 1}">${esc(f[0])}</th></tr>`
+      : `<tr><td>${esc(f[0])}</td>${cols.map((c) => `<td>${f[1](c)}</td>`).join("")}</tr>`).join("");
+}
+
+function descargarInforme() {
+  const { cols, filas, ev: e } = informeFilas;
+  const limpio = (h) => { const d = document.createElement("div"); d.innerHTML = String(h).replace(/<br>/g, " "); return d.textContent.replace(/\s+/g, " ").trim(); };
+  const celda = (x) => `"${String(x).replace(/"/g, '""')}"`;
+  const lineas = [[`Informe de funcionamiento · M${e.m} · ${e.lugar} · ${e.t} · sitio ${op.sitio.nombre}`],
+    ["", ...cols.map((c) => `${c.red === "sism" ? "SGC sin acelerógrafos" : "SGC completa"} · ${c.ret === "publico" ? "retraso de hoy" : "directo"}`)]];
+  for (const f of filas) lineas.push(f.length === 1 ? [f[0]] : [f[0], ...cols.map((c) => limpio(f[1](c)))]);
+  const csv = "\ufeff" + lineas.map((l) => l.map(celda).join(";")).join("\r\n");
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(new Blob([csv], { type: "text/csv;charset=utf-8" }));
+  a.download = `informe-${e.id}-${op.sitio.nombre.replace(/[^\p{L}\p{N}]+/gu, "_")}.csv`;
+  a.click();
+  setTimeout(() => URL.revokeObjectURL(a.href), 1000);
 }
 
 function tablaCiudades() {
@@ -1278,10 +1426,12 @@ function recalcular(desdeCero, soloSitio) {
   $("#tiempo").max = fin;
   if (desdeCero) t = 0; else t = Math.min(t, fin);
   dibujarSismo(desdeCero && !soloSitio); ficha(); comparar(); tablaCiudades(); prepararTrazas(); pintar(); resumen();
+  informe();
 }
 
 // El resultado en una frase, arriba de todo
-const NOM_RED = { actual: "la red actual de SismoAlert", tel: "las estaciones del SGC en tiempo real", completa: "toda la red del SGC" };
+const NOM_RED = { actual: "la red actual de SismoAlert", tel: "las estaciones del SGC en tiempo real", completa: "toda la red del SGC",
+  sism: "toda la red del SGC sin acelerógrafos" };
 const NOM_RET = { publico: "el retraso de datos de hoy", directo: "conexión directa a la red" };
 function resumen() {
   const mc = sim.mc, e = sim.ev, nom = op.sitio.nombre, box = $("#resumen");
@@ -1333,6 +1483,7 @@ function pausar() { jugando = false; $("#play").textContent = t > 0 && t < fin ?
 // ---------------------------------------------------------------------------------- inicio
 $("#n-tel").textContent = M.estaciones.filter((e) => enRed(e, "tel")).length;
 $("#n-comp").textContent = M.estaciones.filter((e) => enRed(e, "completa")).length;
+$("#n-sism").textContent = M.estaciones.filter((e) => enRed(e, "sism")).length;
 $("#lat-pub").textContent = Math.round(CAL.latencia_cm_mediana_s);
 $("#lat-dir").textContent = num(SUP.latencia_directa_s, 0);
 $("#cal-pares").textContent = CAL.deteccion.pares.toLocaleString("es-CO");
@@ -1386,6 +1537,9 @@ $("#copiar").onclick = async () => {
 };
 if (innerWidth > 900) $("#leyenda").open = true;
 $("#reiniciar").onclick = () => { pausar(); t = 0; pintar(); pausar(); };
+$("#informe-csv").onclick = descargarInforme;
+$("#informe-imprimir").onclick = () => window.print();
+$("#inf-conserva").textContent = `${Math.round(CONSERVA * 100)} %`;
 $("#tiempo").oninput = () => { t = Number($("#tiempo").value); pintar(); if (!jugando) pausar(); };
 window.addEventListener("resize", () => sim && trazas());
 

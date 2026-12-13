@@ -11,6 +11,8 @@ Redes:
 - sgc_telemetria: estaciones del SGC con señal en el archivo al día siguiente (las que parecen
                   transmitir en tiempo real; estaciones_sgc.json, sonda más reciente).
 - sgc_completa:  las 180 estaciones abiertas de la red CM.
+- sgc_sismometros: la red completa sin las estaciones que solo tienen acelerógrafo (las que
+                  tienen sismómetro; si tienen los dos, se usa el sismómetro).
 Retraso de los datos:
 - publico: el medido hoy por la ruta SGC -> EarthScope -> servidor (por estación; las que no
            se han medido, la mediana de la red CM).
@@ -21,7 +23,8 @@ Medellín (HEL), más VENTANA_S de señal para medir la magnitud y PROCESO_S de 
 
 Cada sismo se repite SORTEOS veces (Monte Carlo) sorteando:
 - el error de la magnitud (normal, SIGMA_MAG), que cambia la probabilidad de disparo;
-- qué estaciones disparan (cada una con su probabilidad de detección);
+- qué estaciones disparan (cada una con su probabilidad de detección, por
+  CLASIFICADOR_CONSERVA: el clasificador sismo/ruido descarta algunos disparos de sismo);
 - el error del instante del disparo (calibracion.json);
 - el retraso de los datos de cada estación (latencia()).
 Se reportan la mediana y los percentiles 10 y 90 del aviso, y la probabilidad de aviso positivo.
@@ -49,7 +52,10 @@ PROCESO_S = 1.0            # config.REFRESCO_S
 MMI_ACELEROGRAFO = 2.5     # un acelerógrafo solo dispara si la sacudida prevista llega a esto
 SORTEOS = 400
 SIGMA_MAG = 0.2            # supuesto: incertidumbre de la magnitud del catálogo
-REDES = ("actual", "sgc_telemetria", "sgc_completa")
+# Disparos de sismo que conserva el clasificador sismo/ruido (clasificador.py, umbral 0,5):
+# validación cruzada agrupada por sismo, 4.321 disparos de sismo (diciembre de 2026)
+CLASIFICADOR_CONSERVA = 0.93
+REDES = ("actual", "sgc_telemetria", "sgc_completa", "sgc_sismometros")
 RETRASOS = ("publico", "directo")
 
 
@@ -63,11 +69,13 @@ def redes(cal):
     paq, paq_cm = cal.get("latencia_paquete", {}), cal.get("latencia_paquete_cm")
     out = {"actual": [(s, v[3], v[4], True, medida.get(s, lat_cm), paq.get(s, paq_cm))
                       for s, v in config.STATIONS.items()],
-           "sgc_telemetria": [], "sgc_completa": []}
+           "sgc_telemetria": [], "sgc_completa": [], "sgc_sismometros": []}
     for s, v in inv.items():
         fila = (s, v["lat"], v["lon"], bool(v.get("velocidad")), medida.get(s, lat_cm),
                 paq.get(s, paq_cm))
         out["sgc_completa"].append(fila)
+        if v.get("velocidad"):
+            out["sgc_sismometros"].append(fila)
         if v["archivo"].get(reciente) or v["hoy"]:
             out["sgc_telemetria"].append(fila)
     return out
@@ -125,6 +133,7 @@ def simular_sismo(ev, red, cal, rng):
     mag = ev["mag"] + rng.normal(0, SIGMA_MAG, (SORTEOS, 1))
     p = 1 / (1 + np.exp(-(det["a"] + det["b_mag"] * mag + det["c_log10_r"] * np.log10(r))))
     p = np.where(red.sismometro, p, (_mmi(mag, r) >= MMI_ACELEROGRAFO).astype(float))
+    p = p * CLASIFICADOR_CONSERVA
     n = len(d)
     dispara = rng.random((SORTEOS, n)) < p
     t = tp + cal["retardo_disparo_s"] + rng.normal(0, cal["sigma_disparo_s"], (SORTEOS, n))

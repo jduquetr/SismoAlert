@@ -26,7 +26,17 @@ red y retraso, SORTEOS veces:
      media ruptura: lo visible en w s es 2·(log10 w + 2,6), 6,2 con 3 s, 6,6 con 5 s y 8,2
      con 30 s (los métodos de amplitud de los primeros 3-4 s se saturan hacia M6,5). En
      magnitud.json los 4 sismos M6+ salen 0,67 por debajo con 5 s.
-4. Cada actualización queda como (hora, lat, lon, prof, M, incertidumbre, n.º de estaciones).
+4. Filtros de red-escalable (con --sin-filtros se omiten, como antes de diciembre de 2026):
+   - clasificador sismo/ruido (clasificador.py, modo "filtro"): cada disparo de sismo pasa con
+     probabilidad CLASIFICADOR_CONSERVA, la que midió la validación cruzada agrupada por sismo
+     del modelo (93 % de 4.321 disparos de sismo con umbral 0,5). En los M 3,5-4,5 de EMSC del
+     último año pasó el 98 % (tools/aprendizaje.py pequenos): 0,93 es el caso prudente.
+   - coherencia (asociador.coherente con ubicador._coherencia): no se declara el sismo mientras,
+     en el epicentro que estima el sistema, se haya quedado callada más de la mitad de las
+     estaciones que debieron registrarlo (pesadas por 1 − su piso de "callada"); una estación
+     cuenta como callada solo si sus datos ya llegaron hasta su P + UBICADOR_NYAD_MARGEN_S.
+     Una vez declarado no se vuelve a juzgar, como en vivo.
+5. Cada actualización queda como (hora, lat, lon, prof, M, incertidumbre, n.º de estaciones).
    La página decide con eso, en cada sitio, si alerta (la regla de prevision.py: probabilidad
    de MMI >= ALERTA_MMI de al menos ALERTA_PROB_MAGNITUD) y cuándo.
 
@@ -61,6 +71,7 @@ MAX_ESTACIONES = 10        # se reubica con cada estación nueva hasta esta
 PASO_S = 5.0               # actualización de la magnitud (y de la previsión) cada tantos s
 HORIZONTE_S = 40.0         # ... hasta tantos s después de la primera
 VENTANAS = (5, 30)         # config.MAGNITUD_VENTANAS_S
+FILTROS = True             # coherencia y clasificador; --sin-filtros los quita
 
 
 def m_saturacion(w):
@@ -143,7 +154,30 @@ class UbicadorCaja:
         exceso = np.maximum(0, self.D[self.row[primera]] - self.dmin)
         g = config.UBICADOR_PISO_VORONOI
         lp += np.log((1 - g) * np.exp(-exceso / config.UBICADOR_C1_KM) + g)
-        return int(np.argmax(lp))
+        mejor = int(np.argmax(lp))
+        self.ultimo = (ref, float(t0[mejor]), float(alcance[mejor]))
+        return mejor
+
+    def coherente(self, picks, now, nodo, hasta):
+        """asociador.coherente para la última ubicación (ubicador._coherencia, mismas reglas):
+        hasta(estación) = hasta qué hora (s desde el origen) llegaron sus datos."""
+        ref, t0b, alcance = self.ultimo
+        m = self.malla
+        esperadas = calladas = 0.0
+        for i in np.flatnonzero(self.D[:, nodo] < alcance):
+            s = self.vivas[i]
+            p = 1.0 - config.UBICADOR_PISO_CALLADA.get(s, config.UBICADOR_PISO_CALLADA_OTRA)
+            if s in picks:
+                esperadas += p
+                continue
+            tp = ref + t0b + float(m.tt(s)[nodo])
+            if min(hasta(s), now) - tp < config.UBICADOR_NYAD_MARGEN_S:
+                continue
+            esperadas += p
+            calladas += p
+        if esperadas < config.COHERENCIA_MIN_ESPERADAS:
+            return True
+        return calladas <= config.COHERENCIA_MAX_CALLADAS * esperadas
 
 
 def _distancia(lat, lon, lats, lons):
@@ -151,8 +185,8 @@ def _distancia(lat, lon, lats, lons):
 
 
 def sortear(ev, red, ret, cal, rng):
-    """Una pasada: [(estación, s del disparo, s de llegada a SismoAlert)] de las que dispararon,
-    en orden de llegada."""
+    """Una pasada: [(estación, s del disparo, s de llegada a SismoAlert)] de las que dispararon
+    (y conservó el clasificador), en orden de llegada, y {estación: retraso de sus datos, s}."""
     d = simular._dist(ev["lat"], ev["lon"], red.lat, red.lon)
     r = np.maximum(np.hypot(d, ev["z"]), 1)
     det = cal["deteccion"]
@@ -161,13 +195,22 @@ def sortear(ev, red, ret, cal, rng):
     p = np.where(red.sismometro, p, (simular._mmi(np.array([[m]]), r)[0] >= simular.MMI_ACELEROGRAFO))
     dispara = rng.random(len(d)) < p
     disparo = ondas.P(d, ev["z"]) + cal["retardo_disparo_s"] + rng.normal(0, cal["sigma_disparo_s"], len(d))
-    llegada = disparo + simular.latencia(red, ret, rng, 1)[0]
-    orden = [i for i in np.argsort(llegada) if dispara[i]]
-    return [(red.codigos[i], float(disparo[i]), float(llegada[i])) for i in orden]
+    retraso = simular.latencia(red, ret, rng, 1)[0]
+    llegada = disparo + retraso
+    descartada = np.zeros(len(d), bool)
+    if FILTROS:
+        descartada = dispara & (rng.random(len(d)) >= simular.CLASIFICADOR_CONSERVA)
+    orden = [i for i in np.argsort(llegada) if dispara[i] and not descartada[i]]
+    # Descartadas por el clasificador que habrían llegado antes que la MAX_ESTACIONES-ésima
+    tope = llegada[orden[MAX_ESTACIONES - 1]] if len(orden) >= MAX_ESTACIONES else np.inf
+    sortear.descartadas = int((descartada & (llegada <= tope)).sum())
+    return ([(red.codigos[i], float(disparo[i]), float(llegada[i])) for i in orden],
+            dict(zip(red.codigos, map(float, retraso))))
 
 
-def pasada(ev, llegadas, ubic, mags, rng, coords):
-    """Las actualizaciones del sistema en una pasada: [[hora, lat, lon, prof, M, sM, n], ...]."""
+def pasada(ev, llegadas, ubic, mags, rng, coords, retraso=None):
+    """Las actualizaciones del sistema en una pasada: [[hora, lat, lon, prof, M, sM, n], ...].
+    retraso: {estación: s}, para la coherencia (None: sin coherencia)."""
     espera = simular.VENTANA_S + simular.PROCESO_S
     n_max = min(len(llegadas), MAX_ESTACIONES)
     if n_max < 2:
@@ -175,10 +218,18 @@ def pasada(ev, llegadas, ubic, mags, rng, coords):
     error = {(s, w): rng.normal(0, mags.coef[w]["sigma"]) for s, _, _ in llegadas[:n_max] for w in VENTANAS}
     # Ubicación con cada estación nueva
     ubicaciones = []
+    pasada.espera_coherencia = 0
     for k in range(2, n_max + 1):
         t = round(llegadas[k - 1][2] + espera, 2)
-        nodo = ubic.ubicar({s: tp for s, tp, _ in llegadas[:k]}, t)
+        picks = {s: tp for s, tp, _ in llegadas[:k]}
+        nodo = ubic.ubicar(picks, t)
+        if (not ubicaciones and retraso is not None
+                and not ubic.coherente(picks, t, nodo, lambda s: t - retraso[s])):
+            pasada.espera_coherencia += 1
+            continue
         ubicaciones.append((t, k, nodo))
+    if not ubicaciones:
+        return []
     t1 = ubicaciones[0][0]
     horas = sorted({u[0] for u in ubicaciones}
                    | {round(t1 + j * PASO_S, 2) for j in range(1, int(HORIZONTE_S / PASO_S) + 1)})
@@ -220,7 +271,8 @@ _ESTADO = {}
 def _iniciar():
     cal = json.loads((Path(__file__).parent / "calibracion.json").read_text(encoding="utf-8"))
     filas = simular.redes(cal)
-    redes = {"actual": filas["actual"], "tel": filas["sgc_telemetria"], "completa": filas["sgc_completa"]}
+    redes = {"actual": filas["actual"], "tel": filas["sgc_telemetria"], "completa": filas["sgc_completa"],
+             "sism": filas["sgc_sismometros"]}
     todas = {f[0]: (f[1], f[2]) for v in redes.values() for f in v}
     _ESTADO.update(
         cal=cal, mags=Magnitudes(), coords=todas,
@@ -235,15 +287,16 @@ def procesar(ev):
     E = _ESTADO
     t0 = time.time()
     rng = np.random.default_rng(simular_semilla(ev["id"]))
-    salida = {"id": ev["id"], "sorteos": SORTEOS, "esc": {}}
+    salida = {"id": ev["id"], "sorteos": SORTEOS, "filtros": FILTROS, "esc": {}}
     cajas = {}
     for red_n, red in E["redes"].items():
         for ret in simular.RETRASOS:
             pasadas = []
             for _ in range(SORTEOS):
-                llegadas = sortear(ev, red, ret, E["cal"], rng)
+                llegadas, retraso = sortear(ev, red, ret, E["cal"], rng)
+                cl = sortear.descartadas
                 if len(llegadas) < 2:
-                    pasadas.append({})
+                    pasadas.append({"cl": cl} if cl else {})
                     continue
                 lat0, lon0 = E["coords"][llegadas[0][0]]
                 caja = next((c for c in cajas.setdefault(red_n, [])
@@ -252,9 +305,12 @@ def procesar(ev):
                 if caja is None:
                     caja = UbicadorCaja(E["malla"], E["estaciones"][red_n], lat0, lon0)
                     cajas[red_n].append(caja)
-                act = pasada(ev, llegadas, caja, E["mags"], rng, E["coords"])
+                act = pasada(ev, llegadas, caja, E["mags"], rng, E["coords"],
+                             retraso if FILTROS else None)
+                # cl: disparos de sismo que descartó el clasificador; co: estaciones de más que
+                # esperó la coherencia antes de declarar el sismo (si no declaró, todas las que vio)
                 pasadas.append({"o": [[s, round(tl, 1)] for s, _, tl in llegadas[:MAX_ESTACIONES]],
-                                "u": act})
+                                "u": act, "cl": cl, "co": pasada.espera_coherencia})
             salida["esc"][f"{red_n}|{ret}"] = pasadas
         cajas.pop(red_n, None)   # libera memoria: cada red tiene sus propias mallas
     (SALIDA / f"{ev['id']}.json").write_text(json.dumps(salida, separators=(",", ":")), encoding="utf-8")
@@ -268,28 +324,36 @@ def simular_semilla(texto):
     return h
 
 
-def probar_ubicador(n=5):
-    """La copia rápida debe dar el mismo nodo que ubicador.ubicar."""
+def probar_ubicador(n=8):
+    """La copia rápida debe dar el mismo nodo y la misma coherencia que ubicador.ubicar."""
     _iniciar()
     E = _ESTADO
     rng = np.random.default_rng(1)
     evs = [e for e in exportar_web.lista_sismos() if e["m"] >= MAG_MIN][:n]
+    import asociador
+    from obspy import UTCDateTime
+    origen = UTCDateTime(2026, 1, 1)
     for ev in evs:
-        red = E["redes"]["completa"]
-        ll = sortear(ev, red, "directo", E["cal"], rng)
-        if len(ll) < 4:
-            continue
-        caja = UbicadorCaja(E["malla"], E["estaciones"]["completa"], *E["coords"][ll[0][0]])
-        for k in (2, 3, 6):
-            picks = {s: tp for s, tp, _ in ll[:k]}
-            now = ll[k - 1][2] + 4
-            rapido = caja.ubicar(picks, now)
-            real = ubicador.ubicar(caja.malla, picks, now, alive=caja.vivas)
-            ok = (caja.malla.lat[rapido], caja.malla.lon[rapido], caja.malla.depth[rapido]) == \
-                 (real.lat, real.lon, real.depth)
-            err = float(_distancia(ev["lat"], ev["lon"], [real.lat], [real.lon])[0])
-            print(f"{ev['id']} M{ev['m']} k={k}: {'igual' if ok else 'DISTINTO'} (error {err:.0f} km)")
-            assert ok
+        for red_n in ("tel", "completa"):
+            red = E["redes"][red_n]
+            ll, ret = sortear(ev, red, "publico", E["cal"], rng)
+            if len(ll) < 4:
+                continue
+            caja = UbicadorCaja(E["malla"], E["estaciones"][red_n], *E["coords"][ll[0][0]])
+            for k in (2, 3, 6):
+                picks = {s: tp for s, tp, _ in ll[:k]}
+                now = ll[k - 1][2] + 4
+                rapido = caja.ubicar(picks, now)
+                coh = caja.coherente(picks, now, rapido, lambda s: now - ret[s])
+                real = ubicador.ubicar(caja.malla, {s: origen + v for s, v in picks.items()}, origen + now,
+                                       alive=caja.vivas, hasta=lambda s: origen + now - ret[s])
+                ok = (caja.malla.lat[rapido], caja.malla.lon[rapido], caja.malla.depth[rapido]) == \
+                     (real.lat, real.lon, real.depth)
+                coh_real = asociador.coherente(real)
+                err = float(_distancia(ev["lat"], ev["lon"], [real.lat], [real.lon])[0])
+                print(f"{ev['id']} M{ev['m']} {red_n} k={k}: {'igual' if ok else 'DISTINTO'} (error {err:.0f} km),"
+                      f" coherente {coh}/{coh_real} {real.coherencia['esperadas']}/{real.coherencia['calladas']}")
+                assert ok and coh == coh_real
 
 
 # ------------------------------------------------------------------------------- resumen
@@ -360,7 +424,8 @@ def resumen(evs):
         out[esc] = o
         print(f"{esc:18s} {t['sacude']:7d}  {t['cat_a_tiempo']:17.1f}  {t['sis_a_tiempo']:7.1f}  | "
               f"{t['sis_sin_alerta']:18.1f} | {t['no_sacude']:9d}  {t['cat_falsas']:16.1f}  {t['sis_falsas']:7.1f}")
-    RESUMEN.write_text(json.dumps({"sorteos": SORTEOS, "mag_min": MAG_MIN, "escenarios": out},
+    RESUMEN.write_text(json.dumps({"sorteos": SORTEOS, "mag_min": MAG_MIN, "filtros": FILTROS,
+                                   "escenarios": out},
                                   indent=1, ensure_ascii=False), encoding="utf-8")
 
 
@@ -370,12 +435,19 @@ def main():
     ap.add_argument("--solo", default=None)
     ap.add_argument("--probar", action="store_true")
     ap.add_argument("--rehacer", action="store_true", help="recalcular también los que ya están")
+    ap.add_argument("--sin-filtros", action="store_true", help="sin coherencia ni clasificador")
+    ap.add_argument("--solo-resumen", action="store_true", help="solo el resumen de Medellín")
     a = ap.parse_args()
+    global FILTROS
+    FILTROS = not a.sin_filtros
     if a.probar:
         probar_ubicador()
         return
     SALIDA.mkdir(exist_ok=True)
     todos = [e for e in exportar_web.lista_sismos() if e["m"] >= MAG_MIN and (not a.solo or e["id"] == a.solo)]
+    if a.solo_resumen:
+        resumen(todos)
+        return
     evs = [e for e in todos if a.rehacer or a.solo or not (SALIDA / f"{e['id']}.json").exists()]
     print(f"{len(todos) - len(evs)} ya calculados")
     print(f"{len(evs)} sismos M>={MAG_MIN}, {SORTEOS} pasadas por red y retraso")
