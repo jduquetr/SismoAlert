@@ -186,3 +186,19 @@ def es_ruido(pick):
         return False
     p = (pick.get("amps") or {}).get("p_sismo")
     return p is not None and p < umbral()
+
+
+def juicio_deteccion(picks):
+    """Juicio de una detección completa con las p_sismo de sus disparos.
+
+    Suma las evidencias de cada disparo, log(p / (1 - p)), recortando p a [0,01; 0,99] para que
+    un solo disparo no decida todo. Devuelve {"suma", "con_p", "disparos", "pasa"}; "pasa" es
+    None si menos de 2 disparos tienen ya su p_sismo (se calcula VENTANA_S después del disparo).
+    """
+    ps = [p["amps"]["p_sismo"] for p in picks.values() if (p.get("amps") or {}).get("p_sismo") is not None]
+    if len(ps) < 2:
+        return {"suma": None, "con_p": len(ps), "disparos": len(picks), "pasa": None}
+    q = np.clip(np.array(ps, float), 0.01, 0.99)
+    suma = float(np.sum(np.log(q / (1 - q))))
+    return {"suma": round(suma, 2), "con_p": len(ps), "disparos": len(picks),
+            "pasa": suma >= config.CLASIFICADOR_DETECCION_SUMA}

@@ -161,6 +161,24 @@ check("sin modelo no hay probabilidad", _p is None)
 check("pero las medidas del disparo quedan registradas",
       len(_lineas) == 1 and _r.get("station") == "HEL" and len(_r.get("medidas", [])) == len(clasificador.NOMBRES))
 
+# Juicio de la detección completa: suma de evidencias de los disparos con p_sismo
+_j = clasificador.juicio_deteccion({"A": {"amps": {"p_sismo": 0.9}}, "B": {"amps": {"p_sismo": 0.4}}, "C": {}})
+check("juicio de la detección: un disparo claro y otro dudoso pasan juntos",
+      _j["pasa"] is True and _j["con_p"] == 2 and _j["disparos"] == 3)
+_j = clasificador.juicio_deteccion({"A": {"amps": {"p_sismo": 0.2}}, "B": {"amps": {"p_sismo": 0.3}}})
+check("juicio de la detección: dos disparos de ruido no pasan", _j["pasa"] is False)
+_j = clasificador.juicio_deteccion({"A": {"amps": {"p_sismo": 0.99}}, "B": {}})
+check("juicio de la detección: con un solo disparo con p no se juzga", _j["pasa"] is None)
+from asociador import BayesAssociator as _BA
+import decisiones as _decs
+_det = {"id": "DETX"}
+_BA._anotar_juicio(_det, {"suma": -1.0, "con_p": 2, "disparos": 2, "pasa": False}, _UTC(2026, 1, 1))
+_BA._anotar_juicio(_det, {"suma": 2.0, "con_p": 3, "disparos": 3, "pasa": True}, _UTC(2026, 1, 1, 0, 0, 2))
+_jd = _decs.linea(_det, "x", _UTC(2026, 1, 1)).get("juicio_deteccion") or {}
+check("juicio de la detección: se anota al declarar, el último y desde cuándo pasa",
+      _jd.get("al_declarar", {}).get("pasa") is False and _jd.get("ultimo", {}).get("pasa") is True
+      and _jd.get("pasa_desde", {}).get("disparos") == 3)
+
 print()
 if failures:
     print(f"{len(failures)} prueba(s) fallaron: {', '.join(failures)}")

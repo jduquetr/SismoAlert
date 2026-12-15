@@ -199,6 +199,14 @@ CLASIFICADOR_MODO = os.environ.get("SISMOALERT_CLASIFICADOR", "sombra")
 CLASIFICADOR_UMBRAL = 0.5
 CLASIFICADOR_MODELO = os.environ.get("SISMOALERT_CLASIFICADOR_MODELO",
                                      os.path.join(os.path.dirname(__file__), "datos", "clasificador.joblib"))
+# Juicio de la detección completa (clasificador.juicio_deteccion): en vez de botar cada disparo
+# con p_sismo bajo, se suman las evidencias (log-odds) de los disparos de la detección y se
+# declara si la suma llega a CLASIFICADOR_DETECCION_SUMA. "apagado", "sombra" (solo se anota en
+# la detección qué habría decidido; no cambia ninguna alerta) o "filtro" (no se declara hasta que
+# la suma alcance). Con la historia en vivo oct-dic 2026 (102 sismos, 699 detecciones falsas):
+# suma >= 0 declara el 75 % de los sismos con el 10 % de falsas; por disparo con 0,5, 68 % y 10 %.
+CLASIFICADOR_DETECCION = os.environ.get("SISMOALERT_CLASIFICADOR_DETECCION", "sombra")
+CLASIFICADOR_DETECCION_SUMA = 0.0
 # Cada cuánto se recalculan magnitud e intensidad prevista de los sismos en curso (s)
 REFRESCO_S = 1
 

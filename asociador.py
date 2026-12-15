@@ -247,6 +247,17 @@ class BayesAssociator:
         amps = {s: (p["onset"], p["amps"]) for s, p in ev.picks.items() if p.get("amps")}
         return self.magnitud.nodos(amps, ev.loc, self.clock())
 
+    @staticmethod
+    def _anotar_juicio(det, juicio, ahora):
+        """Anota en la detección el juicio de la detección completa (config.CLASIFICADOR_DETECCION):
+        el de cuando se declaró, el último y desde cuándo pasa la suma. Solo registro."""
+        j = det.setdefault("juicio_deteccion", {"modo": config.CLASIFICADOR_DETECCION,
+                                                 "umbral": config.CLASIFICADOR_DETECCION_SUMA,
+                                                 "al_declarar": dict(juicio)})
+        j["ultimo"] = dict(juicio)
+        if juicio["pasa"] and "pasa_desde" not in j:
+            j["pasa_desde"] = {"hora": str(ahora), "disparos": juicio["disparos"], "con_p": juicio["con_p"]}
+
     def _decide(self, ev, quiet=False):
         """Declara la detección cuando sus disparos propios cumplen las reglas de siempre."""
         strong = [s for s, p in ev.picks.items()
@@ -260,6 +271,11 @@ class BayesAssociator:
             return
         if ev.det is None and not coherente(ev.loc):
             return
+        juicio = None
+        if config.CLASIFICADOR_DETECCION in ("sombra", "filtro"):
+            juicio = clasificador.juicio_deteccion(ev.picks)
+            if config.CLASIFICADOR_DETECCION == "filtro" and ev.det is None and not juicio["pasa"]:
+                return
         anchors = strong or [config.LOCAL_STATION]
         first = min(ev.picks[s]["onset"] for s in anchors if s in ev.picks)
         new = ev.det is None
@@ -273,6 +289,8 @@ class BayesAssociator:
                                   if (p.get("amps") or {}).get("p_sismo") is not None else {})}
                            for s, p in sorted(ev.picks.items(), key=lambda x: x[1]["onset"])}
         det["ubicacion"] = ev.loc.to_dict()
+        if juicio is not None:
+            self._anotar_juicio(det, juicio, self.clock())
         Associator._set_level(det)
         mag = self._magnitude(ev)
         if mag:
