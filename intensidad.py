@@ -121,11 +121,40 @@ def mmi_observada(pga, pgv=None):
     return mmi_de_movimiento(pga, "pga")
 
 
+_SITIOS = {}  # calibraciones de intensidad_sitios/ ya leídas (None: no hay)
+
+
 def mmi_sitio(sitio, mag, rhyp_km, prof_km, sigma_mag=0.0):
     """MMI prevista en una estación de la red: la de Medellín (HEL) con la corrección calibrada
-    (mmi_medellin, sin el término de sitio de la ciudad, que no aplica a HEL) y las demás con
+    (mmi_medellin, sin el término de sitio de la ciudad, que no aplica a HEL), las que tienen
+    calibración propia (intensidad_sitios/<estación>.json, p. ej. BOG) con ella y las demás con
     AWW12 sin corregir."""
     if sitio == config.LOCAL_STATION:
         mmi, sigma = mmi_medellin(mag, rhyp_km, prof_km, sigma_mag)
         return mmi - config.INTENSIDAD_SITIO_MEDELLIN, sigma
-    return mmi_prevista(mag, rhyp_km, sigma_mag)
+    cal = _SITIOS.get(sitio)
+    if cal is None and sitio not in _SITIOS:
+        cal = _SITIOS[sitio] = cargar_sitio(sitio)
+    return mmi_ciudad(cal, mag, rhyp_km, prof_km, sigma_mag)
+
+
+def cargar_sitio(codigo):
+    """Corrección de AWW12 calibrada con la MMI medida en una estación
+    (intensidad_sitios/<codigo>.json, tools/calibrar_intensidad.py --estacion), o None."""
+    path = Path(__file__).parent / "intensidad_sitios" / f"{codigo}.json"
+    if not codigo or not path.exists():
+        return None
+    return json.loads(path.read_text(encoding="utf-8"))
+
+
+def mmi_ciudad(cal, mag, rhyp_km, prof_km, sigma_mag=0.0):
+    """MMI media prevista y su desviación en una ciudad: AWW12 con la corrección calibrada
+    `cal` (cargar_sitio; MMI = AWW12 + a + b·ln(R/100), según la profundidad), o AWW12 sin
+    corregir si no hay calibración."""
+    if not cal:
+        return mmi_prevista(mag, rhyp_km, sigma_mag)
+
+    def f(m, r):
+        zona = cal["intermedio" if prof_km >= config.INTENSIDAD_PROF_INTERMEDIA_KM else "somero"]
+        return mmi_aww12(m, r) + zona["a"] + zona["b"] * math.log(max(r, 1.0) / 100)
+    return f(mag, rhyp_km), _con_magnitud(f, mag, rhyp_km, cal["sigma"], sigma_mag)

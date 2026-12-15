@@ -1,0 +1,179 @@
+{
+ "descripcion": "Ciudades con previsión de intensidad (prevision.ciudades, en modo sombra: no avisan). intensidad: estación cuya MMI medida corrige la ecuación para esa ciudad (intensidad_sitios/<estación>.json, tools/calibrar_intensidad.py); sin ella, AWW12 sin corregir. Medellín se calcula aparte (prevision.medellin, la alerta de siempre).",
+ "ciudades": [
+  {
+   "nombre": "Bogotá",
+   "lat": 4.711,
+   "lon": -74.0721,
+   "intensidad": "BOG"
+  },
+  {
+   "nombre": "Medellín",
+   "lat": 6.2476,
+   "lon": -75.5658,
+   "intensidad": null
+  },
+  {
+   "nombre": "Cali",
+   "lat": 3.4516,
+   "lon": -76.532,
+   "intensidad": null
+  },
+  {
+   "nombre": "Barranquilla",
+   "lat": 10.9685,
+   "lon": -74.7813,
+   "intensidad": null
+  },
+  {
+   "nombre": "Cartagena",
+   "lat": 10.391,
+   "lon": -75.4794,
+   "intensidad": null
+  },
+  {
+   "nombre": "Cúcuta",
+   "lat": 7.8939,
+   "lon": -72.5078,
+   "intensidad": null
+  },
+  {
+   "nombre": "Bucaramanga",
+   "lat": 7.1193,
+   "lon": -73.1227,
+   "intensidad": null
+  },
+  {
+   "nombre": "Pereira",
+   "lat": 4.8133,
+   "lon": -75.6961,
+   "intensidad": "CIRS"
+  },
+  {
+   "nombre": "Manizales",
+   "lat": 5.0703,
+   "lon": -75.5138,
+   "intensidad": "MAN1C"
+  },
+  {
+   "nombre": "Armenia",
+   "lat": 4.5339,
+   "lon": -75.6811,
+   "intensidad": "CIRS"
+  },
+  {
+   "nombre": "Ibagué",
+   "lat": 4.4389,
+   "lon": -75.2322,
+   "intensidad": null
+  },
+  {
+   "nombre": "Santa Marta",
+   "lat": 11.2408,
+   "lon": -74.199,
+   "intensidad": null
+  },
+  {
+   "nombre": "Villavicencio",
+   "lat": 4.142,
+   "lon": -73.6266,
+   "intensidad": null
+  },
+  {
+   "nombre": "Pasto",
+   "lat": 1.2136,
+   "lon": -77.2811,
+   "intensidad": null
+  },
+  {
+   "nombre": "Popayán",
+   "lat": 2.4448,
+   "lon": -76.6147,
+   "intensidad": null
+  },
+  {
+   "nombre": "Neiva",
+   "lat": 2.9273,
+   "lon": -75.2819,
+   "intensidad": null
+  },
+  {
+   "nombre": "Montería",
+   "lat": 8.7479,
+   "lon": -75.8814,
+   "intensidad": null
+  },
+  {
+   "nombre": "Valledupar",
+   "lat": 10.4631,
+   "lon": -73.2532,
+   "intensidad": null
+  },
+  {
+   "nombre": "Sincelejo",
+   "lat": 9.3047,
+   "lon": -75.3978,
+   "intensidad": null
+  },
+  {
+   "nombre": "Tunja",
+   "lat": 5.5353,
+   "lon": -73.3678,
+   "intensidad": null
+  },
+  {
+   "nombre": "Quibdó",
+   "lat": 5.6947,
+   "lon": -76.6611,
+   "intensidad": null
+  },
+  {
+   "nombre": "Riohacha",
+   "lat": 11.5444,
+   "lon": -72.9072,
+   "intensidad": null
+  },
+  {
+   "nombre": "Florencia",
+   "lat": 1.6144,
+   "lon": -75.6062,
+   "intensidad": null
+  },
+  {
+   "nombre": "Yopal",
+   "lat": 5.3378,
+   "lon": -72.3959,
+   "intensidad": null
+  },
+  {
+   "nombre": "Buenaventura",
+   "lat": 3.8801,
+   "lon": -77.0312,
+   "intensidad": null
+  },
+  {
+   "nombre": "Tumaco",
+   "lat": 1.7986,
+   "lon": -78.7647,
+   "intensidad": null
+  },
+  {
+   "nombre": "Arauca",
+   "lat": 7.0847,
+   "lon": -70.7591,
+   "intensidad": null
+  },
+  {
+   "nombre": "Mocoa",
+   "lat": 1.1528,
+   "lon": -76.6466,
+   "intensidad": null
+  },
+  {
+   "nombre": "San Andrés",
+   "lat": 12.5847,
+   "lon": -81.7006,
+   "intensidad": null
+  }
+ ]
+}

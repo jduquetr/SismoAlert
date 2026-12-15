@@ -41,12 +41,14 @@ def _json(o):
 
 def linea(det, evento, hora, origen="vivo", asociador=None):
     """La decisión como diccionario del formato (sin escribirla)."""
-    return {"v": VERSION, "origen": origen, "emitida": str(hora), "evento": evento,
+    extra = {"juicio_deteccion": det["juicio_deteccion"]} if det.get("juicio_deteccion") else {}
+    return {**extra, "v": VERSION, "origen": origen, "emitida": str(hora), "evento": evento,
             "id": det["id"], "nivel": det.get("level"),
             "primer_disparo": str(det.get("first_onset")),
             "estaciones": det.get("stations", {}), "ubicacion": det.get("ubicacion"),
             "magnitud": det.get("magnitud"), "descartada": det.get("discarded"),
-            "asociador": asociador or config.ASOCIADOR, "medellin": det.get("medellin")}
+            "asociador": asociador or config.ASOCIADOR, "medellin": det.get("medellin"),
+            "ciudades": det.get("ciudades")}
 
 
 def registrar(det, evento, hora=None, archivo=ARCHIVO):
