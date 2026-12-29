@@ -26,6 +26,7 @@ import latencia
 import lejanos
 import magnitud
 import sources
+import sim_vivos
 import store
 import traveltime
 import version
@@ -875,6 +876,8 @@ class Handler(BaseHTTPRequestHandler):
                 self._send(502, json.dumps({"error": f"No se pudo consultar el SGC: {e}"}))
                 return
             self._send(200, json.dumps(data, default=to_json, ensure_ascii=False))
+        elif path == "/simulacion/vivos.json":
+            self._send(200, json.dumps(sim_vivos.leer(), ensure_ascii=False))
         elif path == "/state":
             snap = hub.snapshot()
             snap["stations"] = station_info()
@@ -925,6 +928,23 @@ class Handler(BaseHTTPRequestHandler):
             Associator._set_level(det)
             on_detection(det)
             self._send(200, json.dumps({"ok": True, "id": det["id"]}))
+        elif url.path == "/simulacion/guardar":
+            # Botón "Ver en la simulación": guarda el sismo para la lista de la simulación.
+            # Solo detecciones de este servidor con alerta para Medellín (la página manda el id).
+            did = (parse_qs(url.query).get("id") or [""])[0]
+            with hub.lock:
+                d = hub.detections.get(did)
+            if d is None:
+                d = next((x for x in store.load_recent(200) if x.get("id") == did), None)
+            if d is None or not (d.get("medellin") or {}).get("alerta"):
+                self._send(404, '{"error": "no es una alerta para Medellín de este servidor"}')
+                return
+            c = sim_vivos.guardar(json.loads(json.dumps(d, default=to_json)))
+            if c is None:
+                self._send(409, '{"error": "la detección aún no tiene origen ni magnitud"}')
+                return
+            log.info("Sismo %s guardado para la simulación", did)
+            self._send(200, json.dumps({"ok": True, "caso": c}, ensure_ascii=False))
         else:
             self._send(404, '{"error": "no encontrado"}')
 

@@ -977,7 +977,7 @@ function simLink(d) {
   if (!isFinite(o.lat) || !isFinite(o.lon) || !isFinite(m) || isNaN(t)) return "";
   const caso = ["vivo", d.id, t.toISOString().slice(0, 19) + "Z", o.lat.toFixed(3), o.lon.toFixed(3),
     Math.round(o.depth), m.toFixed(1), encodeURIComponent(o.lugar || "")].join(",");
-  return `<a class="simbtn" href="${SIM_URL}#${caso}|6.2476,-75.5658|Medell%C3%ADn" target="_blank" rel="noopener"
+  return `<a class="simbtn" data-id="${esc(d.id)}" href="${SIM_URL}#${caso}|6.2476,-75.5658|Medell%C3%ADn" target="_blank" rel="noopener"
     title="Simular este sismo: cuándo llega la sacudida a Medellín y cuánto aviso habría">▶ Ver en la simulación</a>`;
 }
 
@@ -1043,6 +1043,12 @@ function renderDets() {
   }).join("");
   document.querySelectorAll(".det").forEach((el) => {
     el.onclick = (ev) => { if (ev.target.closest("a")) return; selectDet(el.dataset.id); };
+  });
+  // Al mandar un sismo a la simulación queda guardado en su lista (sim_vivos.py)
+  document.querySelectorAll(".simbtn").forEach((a) => {
+    a.addEventListener("click", () => {
+      try { navigator.sendBeacon(`/simulacion/guardar?id=${encodeURIComponent(a.dataset.id)}`); } catch (e) { /* sin servidor */ }
+    });
   });
   mapQuakes(list);
 }
