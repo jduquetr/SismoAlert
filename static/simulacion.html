@@ -743,6 +743,14 @@ const guardar = () => { try { localStorage.setItem(LS, JSON.stringify(op)); } ca
 let ev = null, sim = null, ciudades = [], t = 0, fin = 60, jugando = false, ultimo = 0, alertado = false;
 
 const porId = Object.fromEntries(M.sismos.map((s) => [s.id, s]));
+// Sismo en vivo enviado desde SismoAlert: #vivo,<detección>,<hora>,<lat>,<lon>,<prof>,<M>,<lugar>|…
+// No está entre los sismos calculados: se simula con el origen y la magnitud que trae el enlace.
+if (ENLACE.id && ENLACE.id.startsWith("vivo,")) {
+  const [, did, tt, la, lo, zz, mm, lu] = ENLACE.id.split(",");
+  const s = { id: ENLACE.id, t: tt, lat: Number(la), lon: Number(lo), z: Number(zz), m: Number(mm),
+              lugar: lu ? decodeURIComponent(lu) : `Detección ${did} de SismoAlert`, fuente: "SismoAlert en vivo" };
+  if ([s.lat, s.lon, s.z, s.m].every(isFinite) && !isNaN(Date.parse(tt))) porId[s.id] = s;
+}
 const fmtFecha = (iso) => new Date(iso).toLocaleString("es-CO", { timeZone: "America/Bogota", hour12: false,
   year: "numeric", month: "short", day: "numeric", hour: "2-digit", minute: "2-digit" });
 const kmSitio = (s) => Math.round(distKm([s.lat, s.lon], [op.sitio.lat, op.sitio.lon]));
@@ -768,7 +776,7 @@ function destacados() {
   $("#chips-panama").innerHTML = panama.map(chip).join("");
   document.querySelectorAll("#chips button, #chips-panama button").forEach((b) => { b.onclick = () => elegir(b.dataset.id); });
 }
-const fuente = (s) => s.fuente === "USGS" ? `USGS${s.tipo_mag ? ` (${s.tipo_mag})` : ""}` : "SGC";
+const fuente = (s) => s.fuente === "USGS" ? `USGS${s.tipo_mag ? ` (${s.tipo_mag})` : ""}` : (s.fuente || "SGC");
 
 function marcarSeg(id, v) {
   document.querySelectorAll(`#${id} button`).forEach((b) => b.classList.toggle("on", b.dataset.v === String(v)));
