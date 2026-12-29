@@ -66,6 +66,8 @@
   .det .top { display: flex; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
   .tag { font-size: 12px; font-weight: 600; padding: 2px 8px; border-radius: 99px; color: #fff; background: var(--off); }
   .tag.alerta, .tag.crítica { background: var(--alta); }
+  .simbtn { display: inline-block; margin-top: 8px; padding: 5px 12px; border-radius: 6px; background: var(--alta); color: #fff; font-weight: 600; text-decoration: none; }
+  .simbtn:hover { filter: brightness(1.1); }
   .tag.alta, .tag.media, .tag.informativa { background: var(--media); }
   .tag.baja { background: var(--baja); } .tag.catálogo { background: var(--informativa); } .tag.silenciosa { background: var(--silenciosa); }
   .muted { color: var(--muted); font-size: 13px; }
@@ -963,6 +965,22 @@ function lejanoLine(d) {
 
 // Otras ciudades (det.ciudades, prevision.ciudades; en prueba: no avisan): las que superan el
 // umbral de alerta y las de mayor probabilidad, con cuándo les llega la sacudida fuerte (S)
+// Botón a la simulación pública con este sismo (solo en las alertas para Medellín): lleva el
+// origen y la magnitud del catálogo si ya los hay, si no los del propio sistema
+const SIM_URL = "https://simulacion.jduquetr.com/simulacion";
+function simLink(d) {
+  const e = epicenter(d), u = d.ubicacion || d.ubicacion_lejana;
+  const o = e ? { lat: e.ev.lat, lon: e.ev.lon, depth: e.ev.depth ?? 30, t: e.ev.time, m: e.ev.mag, lugar: e.ev.place }
+    : u ? { lat: u.lat, lon: u.lon, depth: u.depth ?? 30, t: u.origin, m: (d.magnitud || {}).valor, lugar: "" } : null;
+  if (!o) return "";
+  const t = new Date(o.t), m = Number(o.m);
+  if (!isFinite(o.lat) || !isFinite(o.lon) || !isFinite(m) || isNaN(t)) return "";
+  const caso = ["vivo", d.id, t.toISOString().slice(0, 19) + "Z", o.lat.toFixed(3), o.lon.toFixed(3),
+    Math.round(o.depth), m.toFixed(1), encodeURIComponent(o.lugar || "")].join(",");
+  return `<a class="simbtn" href="${SIM_URL}#${caso}|6.2476,-75.5658|Medell%C3%ADn" target="_blank" rel="noopener"
+    title="Simular este sismo: cuándo llega la sacudida a Medellín y cuánto aviso habría">▶ Ver en la simulación</a>`;
+}
+
 function ciudadesLine(d) {
   const c = Object.entries(d.ciudades || {});
   if (!c.length) return "";
@@ -1017,6 +1035,7 @@ function renderDets() {
       <div class="muted">Primer disparo: ${fmtTime(d.first_onset)} · Estaciones: ${esc(sts)}</div>
       ${lejanoLine(d)}
       ${ciudadesLine(d)}
+      ${lv === "alerta" ? simLink(d) : ""}
       ${d.discarded ? `<div class="muted" style="margin-top:8px"><b>Descartada:</b> ${esc(d.discarded)}</div>` : ""}
       ${cat.length ? `<div class="table-wrap"><table><tr><th>Fuente</th><th>Mag.</th><th>Lugar</th><th>Distancia</th><th>Prioridad</th></tr>${rows}</table></div>`
                    : `<div class="muted" style="margin-top:8px">${catalogStatus(d)}</div>`}
