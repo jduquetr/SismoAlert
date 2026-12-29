@@ -176,6 +176,9 @@ class Ubicacion:
                 "origin": str(self.origin),
                 "incertidumbre_km": round(self.uncertainty_km),
                 "residuos_s": {s: round(r, 1) for s, r in self.residuals.items()},
+                **({"coherencia": {k: v for k, v in self.coherencia.items()
+                                   if k != "estaciones_calladas"}}
+                   if getattr(self, "coherencia", None) else {}),
                 **({"residuos_m": {s: round(r, 1) for s, (r, _) in self.mag[2].items()}}
                    if self.mag else {})}
 
@@ -195,7 +198,7 @@ def _station_magnitude(mag, malla, sta, amps, idx=None):
             + k["correccion"].get(sta, 0.0))
 
 
-def ubicar(malla, picks, now, alive=None, weak=(), amps=None, mag=None):
+def ubicar(malla, picks, now, alive=None, weak=(), amps=None, mag=None, hasta=None):
     """Ubica un sismo a partir de sus disparos.
 
     picks: {estación: UTCDateTime del disparo}. now: hora a la que se evalúa (sirve para
@@ -204,6 +207,8 @@ def ubicar(malla, picks, now, alive=None, weak=(), amps=None, mag=None):
     (STA/LTA < MIN_RATIO), que suelen ser ruido: casi no mueven la solución.
     amps: {estación: (amplitudes como magnitud.medir, ventana de 5 s completa)} y mag: un
     magnitud.Magnitud, para el término de amplitud (config.UBICADOR_AMPLITUD).
+    hasta(estación): hora de la última muestra recibida de esa estación, para la coherencia
+    (una estación cuyos datos aún no llegan no cuenta como callada); por omisión, now.
     """
     picks = {s: t for s, t in picks.items() if s in malla.stations}
     if not picks:
@@ -288,4 +293,41 @@ def ubicar(malla, picks, now, alive=None, weak=(), amps=None, mag=None):
     if mterm:
         ms, mm = mterm
         mres = (mag, mm[keep], {s: (float(m[best] - mm[best]), c) for s, (m, c) in ms.items()})
-    return Ubicacion(malla, ref, keep, w, t0[keep], best, residuals, mres)
+    loc = Ubicacion(malla, ref, keep, w, t0[keep], best, residuals, mres)
+    loc.coherencia = _coherencia(malla, picks, alive, now, ref, t0[best], best,
+                                 float(reach[best]), D, row, sts, hasta)
+    return loc
+
+
+def _coherencia(malla, picks, alive, now, ref, t0b, b, reach_b, D, row, sts, hasta):
+    """Cuántas de las estaciones que debieron registrar el sismo lo registraron.
+
+    En el mejor epicentro, las estaciones más cercanas que la segunda que disparó con fuerza
+    debieron disparar (como en el término de calladas). Cada una pesa la probabilidad de que
+    dispare, 1 − su piso de "callada" (parametros_estaciones.json). Las calladas cuentan solo
+    si ya pasó UBICADOR_NYAD_MARGEN_S desde su P y sus datos ya llegaron hasta ahí.
+    Con 11 estaciones casi nunca hay a quién preguntar; con la red del SGC sí: un sismo de
+    verdad hace disparar a sus vecinas, y el ruido que coincide en estaciones a cientos de
+    kilómetros deja calladas a casi todas las de en medio.
+    """
+    esperadas = calladas = 0.0
+    lista = []
+    vivas = set(alive)
+    for s in sts:
+        if D[row[s], b] >= reach_b:
+            continue
+        p = 1.0 - config.UBICADOR_PISO_CALLADA.get(s, config.UBICADOR_PISO_CALLADA_OTRA)
+        if s in picks:
+            esperadas += p
+            continue
+        if s not in vivas:
+            continue
+        tp = ref + t0b + float(malla.tt(s)[b])
+        limite = hasta(s) if hasta else now
+        if limite is None or min(limite, now) - tp < config.UBICADOR_NYAD_MARGEN_S:
+            continue
+        esperadas += p
+        calladas += p
+        lista.append(s)
+    return {"esperadas": round(esperadas, 2), "calladas": round(calladas, 2),
+            "estaciones_calladas": sorted(lista)}

@@ -135,6 +135,50 @@ mmi_n, sig_n = prevision._nube(_Nube, [5.0, 5.0], 0.0, 0.3)
 a0 = intensidad.mmi_medellin(5.0, (prevision._km_a_medellin(6.25, -75.0) ** 2 + 900) ** 0.5, 30, 0.3)
 check("la nube de epicentros agranda la sigma", sig_n > a0[1], f"{sig_n:.2f}")
 
+
+# Registro de medidas para aprender (clasificador.REGISTRO): un disparo sintético deja su vector
+# de medidas en el archivo aunque no haya modelo
+import json as _json
+import tempfile as _tempfile
+import numpy as _np2
+from obspy import Trace as _Trace, UTCDateTime as _UTC
+import clasificador
+
+_t0 = _UTC(2026, 1, 1)
+_rng = _np2.random.default_rng(1)
+_datos = _rng.normal(0, 100, 100 * 80)
+_datos[100 * 60:100 * 63] += 5000 * _np2.sin(_np2.arange(300) * 0.6)
+_z = _Trace(_datos, header={"sampling_rate": 100.0, "starttime": _t0, "channel": "HHZ"})
+with _tempfile.TemporaryDirectory() as _d:
+    _antes = (clasificador.REGISTRO, dict(clasificador._modelo))
+    clasificador.REGISTRO, clasificador._modelo["m"] = Path(_d) / "medidas.jsonl", None
+    _p = clasificador.evaluar(_z, [], _t0 + 60, 1e9, False, 12.0, station="HEL")
+    _lineas = (Path(_d) / "medidas.jsonl").read_text(encoding="utf-8").splitlines()
+    clasificador.REGISTRO = _antes[0]
+    clasificador._modelo.clear(); clasificador._modelo.update(_antes[1])
+_r = _json.loads(_lineas[0]) if _lineas else {}
+check("sin modelo no hay probabilidad", _p is None)
+check("pero las medidas del disparo quedan registradas",
+      len(_lineas) == 1 and _r.get("station") == "HEL" and len(_r.get("medidas", [])) == len(clasificador.NOMBRES))
+
+# Juicio de la detección completa: suma de evidencias de los disparos con p_sismo
+_j = clasificador.juicio_deteccion({"A": {"amps": {"p_sismo": 0.9}}, "B": {"amps": {"p_sismo": 0.4}}, "C": {}})
+check("juicio de la detección: un disparo claro y otro dudoso pasan juntos",
+      _j["pasa"] is True and _j["con_p"] == 2 and _j["disparos"] == 3)
+_j = clasificador.juicio_deteccion({"A": {"amps": {"p_sismo": 0.2}}, "B": {"amps": {"p_sismo": 0.3}}})
+check("juicio de la detección: dos disparos de ruido no pasan", _j["pasa"] is False)
+_j = clasificador.juicio_deteccion({"A": {"amps": {"p_sismo": 0.99}}, "B": {}})
+check("juicio de la detección: con un solo disparo con p no se juzga", _j["pasa"] is None)
+from asociador import BayesAssociator as _BA
+import decisiones as _decs
+_det = {"id": "DETX"}
+_BA._anotar_juicio(_det, {"suma": -1.0, "con_p": 2, "disparos": 2, "pasa": False}, _UTC(2026, 1, 1))
+_BA._anotar_juicio(_det, {"suma": 2.0, "con_p": 3, "disparos": 3, "pasa": True}, _UTC(2026, 1, 1, 0, 0, 2))
+_jd = _decs.linea(_det, "x", _UTC(2026, 1, 1)).get("juicio_deteccion") or {}
+check("juicio de la detección: se anota al declarar, el último y desde cuándo pasa",
+      _jd.get("al_declarar", {}).get("pasa") is False and _jd.get("ultimo", {}).get("pasa") is True
+      and _jd.get("pasa_desde", {}).get("disparos") == 3)
+
 print()
 if failures:
     print(f"{len(failures)} prueba(s) fallaron: {', '.join(failures)}")

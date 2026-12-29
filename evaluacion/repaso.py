@@ -44,6 +44,10 @@ from .fuentes import ClienteMixto
 PASO_S = 2.0       # trozos de señal, como los paquetes de SeedLink
 REFRESCO_S = config.REFRESCO_S  # como server.refresh_loop
 ANTES_S = 90       # el STA/LTA necesita ~35 s para estabilizarse
+MAX_S = 400        # la duración máxima del repaso (duracion())
+# Caché en disco de la señal archivada: con ella se repasan los mismos sismos con otras redes
+# o parámetros sin volver a bajar nada
+CACHE = os.environ.get("REPASO_CACHE")
 
 
 def _copia(linea):
@@ -53,13 +57,13 @@ def _copia(linea):
 class _Repaso:
     """Los dos asociadores alimentados con los mismos disparos, con reloj simulado."""
 
-    def __init__(self, malla, estaciones, amps=None):
+    def __init__(self, malla, estaciones, amps=None, hasta=None):
         self.reloj = UTCDateTime(0)
         self.lineas = []
         self.bayes = BayesAssociator(self._anota("bayesiano", "nueva"),
                                      self._anota("bayesiano", "actualizacion"), malla=malla,
                                      alive=lambda: estaciones, clock=lambda: self.reloj,
-                                     amps=amps)
+                                     amps=amps, hasta=hasta)
         self.ventana = Associator(self._anota("ventana", "nueva"),
                                   self._anota("ventana", "actualizacion"))
 
@@ -84,13 +88,43 @@ def duracion(ev):
     return min(1.75 * tp + 60, 400)
 
 
+def _con_cache(client, bulk, ev):
+    """La señal de cada estación desde REPASO_CACHE/<sismo>/<estación>.mseed; solo se baja la
+    que falta (con la ventana más larga, ANTES_S antes y MAX_S después del origen, para que
+    sirva con cualquier red). Una estación sin datos queda marcada con <estación>.vacio."""
+    from obspy import read
+    d = os.path.join(CACHE, clave(ev).replace(":", "_"))
+    os.makedirs(d, exist_ok=True)
+    t0 = ev["time"]
+    st, faltan = Stream(), []
+    for b in bulk:
+        f = os.path.join(d, b[1])
+        if os.path.exists(f + ".mseed"):
+            st += read(f + ".mseed")
+        elif not os.path.exists(f + ".vacio"):
+            faltan.append(b[:4] + (t0 - ANTES_S, t0 + MAX_S))
+    if faltan:
+        nuevo = client.get_waveforms_bulk(faltan)
+        for b in faltan:
+            f = os.path.join(d, b[1])
+            trs = nuevo.select(network=b[0], station=b[1])
+            if len(trs):
+                trs.write(f + ".mseed.tmp", format="MSEED")
+                os.replace(f + ".mseed.tmp", f + ".mseed")
+            else:
+                open(f + ".vacio", "w").close()
+        st += nuevo
+    return st
+
+
 def con_senal(ev, client, malla):
     """Decisiones de la alerta para un sismo, pasando su señal archivada."""
     t0 = ev["time"]
     ini, fin = t0 - ANTES_S, t0 + duracion(ev)
     bulk = [(n, s, loc or "--", ch[:2] + "?", ini, fin)
             for s, (n, loc, ch, *_) in config.STATIONS.items()]
-    st = client.get_waveforms_bulk(bulk)
+    st = _con_cache(client, bulk, ev) if CACHE else client.get_waveforms_bulk(bulk)
+    st.trim(ini, fin)
     st.merge(method=1, fill_value="interpolate")
     con_datos = sorted({tr.stats.station for tr in st if tr.stats.channel.endswith("Z")})
     st = Stream([tr for tr in st if tr.stats.station in con_datos])
@@ -100,7 +134,7 @@ def con_senal(ev, client, malla):
         t = trig.get(s)
         return (t.onset, t.amps) if t and t.onset is not None else None
 
-    r = _Repaso(malla, con_datos, amps)
+    r = _Repaso(malla, con_datos, amps, hasta=lambda s: trig[s].last_sample if s in trig else None)
     t, refresco = ini, ini
     while t < fin:
         r.reloj = t + PASO_S  # la decisión sale cuando el trozo terminó de llegar

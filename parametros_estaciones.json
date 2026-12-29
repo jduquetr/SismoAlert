@@ -1,0 +1,50 @@
+{
+ "descripcion": "Parámetros medidos de cada estación (tools/parametros_estaciones.py)",
+ "origen": "manual: config.py de Japon2, registro de la VM 25-sep a 21-oct (764 casos)",
+ "estaciones": {
+  "HEL": {
+   "piso_callada": 0.15,
+   "origen": "manual"
+  },
+  "RUS": {
+   "piso_callada": 0.13,
+   "origen": "manual"
+  },
+  "OCA": {
+   "piso_callada": 0.62,
+   "origen": "manual"
+  },
+  "ARGC": {
+   "piso_callada": 0.81,
+   "origen": "manual"
+  },
+  "SMAR": {
+   "piso_callada": 0.8,
+   "origen": "manual"
+  },
+  "URI": {
+   "piso_callada": 0.85,
+   "origen": "manual"
+  },
+  "PRV": {
+   "piso_callada": 0.38,
+   "origen": "manual"
+  },
+  "TUM": {
+   "piso_callada": 0.9,
+   "origen": "manual"
+  },
+  "CRJC": {
+   "piso_callada": 0.42,
+   "origen": "manual"
+  },
+  "OTAV": {
+   "piso_callada": 0.9,
+   "origen": "manual"
+  },
+  "PUYO": {
+   "piso_callada": 0.9,
+   "origen": "manual"
+  }
+ }
+}

@@ -22,13 +22,26 @@ import intensidad
 from .catalogo import clave, tiempo_p
 from .fuentes import ClienteMixto
 
-MEDELLIN = config.LOCAL_STATION
+# El sitio principal de la evaluación (por omisión HEL, Medellín). Con
+# SISMOALERT_SITIO_PRINCIPAL=BOG y SISMOALERT_SITIOS_EXTRA=BOG se evalúa Bogotá con la estación
+# BOG aunque no sea parte de la red que se repasa (sus datos se miden aparte, como observación)
+MEDELLIN = os.environ.get("SISMOALERT_SITIO_PRINCIPAL", config.LOCAL_STATION)
+NOMBRE = os.environ.get("SISMOALERT_SITIO_NOMBRE", "Medellín")
 NIVELES = [round(x, 1) for x in np.arange(1.5, 7.01, 0.5)]
 
 
 def sitios():
-    """{estación: (red, ubicación, canal vertical, lat, lon)}."""
-    return dict(config.STATIONS)
+    """{estación: (red, ubicación, canal vertical, lat, lon)}: las de la red y las de
+    SISMOALERT_SITIOS_EXTRA (separadas por comas, del inventario red.json)."""
+    out = dict(config.STATIONS)
+    extra = [x.strip() for x in os.environ.get("SISMOALERT_SITIOS_EXTRA", "").split(",") if x.strip()]
+    if extra:
+        import red
+        est = red.cargar()["estaciones"]
+        for x in extra:
+            e = est[x]
+            out[x] = (e["red"], e["ubicacion"], e["canal"], e["lat"], e["lon"])
+    return out
 
 
 def fin_ventana(ev):
