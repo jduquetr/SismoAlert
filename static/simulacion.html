@@ -743,13 +743,27 @@ const guardar = () => { try { localStorage.setItem(LS, JSON.stringify(op)); } ca
 let ev = null, sim = null, ciudades = [], t = 0, fin = 60, jugando = false, ultimo = 0, alertado = false;
 
 const porId = Object.fromEntries(M.sismos.map((s) => [s.id, s]));
+// Sismos mandados desde SismoAlert (botón "Ver en la simulación"): los guarda el servidor en
+// vivos.json y se listan con los demás. Sin el archivo (copia local) no pasa nada.
+async function cargarVivos() {
+  try {
+    const r = await fetch("vivos.json", { cache: "no-store" });
+    if (!r.ok) return;
+    for (const s of await r.json()) {
+      if (porId[s.id] || ![s.lat, s.lon, s.z, s.m].every(isFinite)) continue;
+      M.sismos.push(s); porId[s.id] = s;
+    }
+  } catch (e) { /* sin lista de sismos en vivo */ }
+}
 // Sismo en vivo enviado desde SismoAlert: #vivo,<detección>,<hora>,<lat>,<lon>,<prof>,<M>,<lugar>|…
-// No está entre los sismos calculados: se simula con el origen y la magnitud que trae el enlace.
-if (ENLACE.id && ENLACE.id.startsWith("vivo,")) {
+// Si ya está guardado se usa ese; si no, se simula con el origen y la magnitud del enlace.
+function enlaceVivo() {
+  if (!ENLACE.id || !ENLACE.id.startsWith("vivo,")) return;
   const [, did, tt, la, lo, zz, mm, lu] = ENLACE.id.split(",");
   const s = { id: ENLACE.id, t: tt, lat: Number(la), lon: Number(lo), z: Number(zz), m: Number(mm),
               lugar: lu ? decodeURIComponent(lu) : `Detección ${did} de SismoAlert`, fuente: "SismoAlert en vivo" };
-  if ([s.lat, s.lon, s.z, s.m].every(isFinite) && !isNaN(Date.parse(tt))) porId[s.id] = s;
+  if (porId[`vivo-${did}`]) ENLACE.id = `vivo-${did}`;
+  else if ([s.lat, s.lon, s.z, s.m].every(isFinite) && !isNaN(Date.parse(tt))) porId[s.id] = s;
 }
 const fmtFecha = (iso) => new Date(iso).toLocaleString("es-CO", { timeZone: "America/Bogota", hour12: false,
   year: "numeric", month: "short", day: "numeric", hour: "2-digit", minute: "2-digit" });
@@ -1559,10 +1573,14 @@ if (location.protocol.startsWith("http")) {
 initMap();
 llenarCiudades(); dibujarSitio();
 document.querySelectorAll(".nom-sitio").forEach((el) => { el.textContent = op.sitio.nombre; });
-destacados();
 // Sin enlace, arranca con el sismo más grande ya cargado y su resultado en una frase
-const inicial = porId[ENLACE.id] || M.sismos.reduce((a, b) => (b.m > a.m ? b : a));
-elegir(inicial.id);
+(async () => {
+  await cargarVivos();
+  enlaceVivo();
+  destacados();
+  const inicial = porId[ENLACE.id] || M.sismos.reduce((a, b) => (b.m > a.m ? b : a));
+  elegir(inicial.id);
+})();
 </script>
 </body>
 </html>

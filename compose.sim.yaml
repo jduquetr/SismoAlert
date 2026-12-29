@@ -8,6 +8,7 @@ services:
     volumes:
       - ./static:/sim:ro
       - ./nginx-sim.conf:/etc/nginx/conf.d/default.conf:ro
+      - ../sismoalert/datos/simulacion:/vivos:ro
     networks: [homenet]
     mem_limit: 64m
 networks:
